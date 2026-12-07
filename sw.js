@@ -1,8 +1,8 @@
 // Guarda la app en el celular para que abra sin internet. El modelo de IA lo guarda aparte la libreria.
 const V = 'hl-v1';
-const BASE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'documentos.js', 'voz.js', 'llamada.js', 'plantillas.json'];
+const BASE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'plantillas.json', 'word.js', 'sonidos.js', 'estilo.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(async c => { for (const f of BASE) if (!await c.match(f)) await c.add(f); }).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hl-') && k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
 // Cabeceras que permiten usar varios nucleos del procesador (GitHub Pages no las manda)
 function aislar(r) {
   const h = new Headers(r.headers);
@@ -22,12 +22,9 @@ self.addEventListener('fetch', e => {
     // lo pesado, ya guardado, nunca se vuelve a bajar (no gasta datos)
     if (guardado && /\/(lib\/|icono-)/.test(u.pathname)) return aislar(guardado);
     const red = fetch(e.request).then(r => { if (r.ok) c.put(u.origin + u.pathname, r.clone()); return r; });
-    // las paginas se piden primero a internet (para recibir cambios); lo pesado sale del celular
-    if (e.request.mode === 'navigate') {
-      try { return aislar(await Promise.race([red, new Promise((_, no) => setTimeout(no, 3500))])); }
-      catch { return aislar(guardado || await red); }
-    }
-    if (guardado) { red.catch(() => {}); return aislar(guardado); }
-    return aislar(await red);
+    // la app se pide primero a internet (para que sus partes cambien juntas); sin red sale del celular
+    if (!guardado) return aislar(await red);
+    try { const r = await Promise.race([red, new Promise((_, no) => setTimeout(no, 3500))]); return aislar(r.ok ? r : guardado); }
+    catch { return aislar(guardado); }
   })());
 });

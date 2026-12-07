@@ -1,54 +1,63 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Pragmus sin internet</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#071528">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Highlight · Pragmus sin internet</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#050a1d">
+<link rel="stylesheet" href="estilo.css">
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{font-family:system-ui;background:#071528;color:#e8f1ff;margin:0;height:100dvh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid #1d3454}
-header b{flex:1;white-space:nowrap}header a,header button{color:#7fd0ff;background:none;border:0;font:inherit;font-size:14px;text-decoration:none;padding:4px}
-#bajar{flex:1;overflow:auto;padding:20px;max-width:480px;margin:0 auto;width:100%}
-.op{display:block;width:100%;text-align:center;background:#12263f;color:#fff;border:1px solid #2b4a73;border-radius:16px;padding:14px;margin:12px 0;font:inherit;text-decoration:none}
-.op b{display:block;font-size:18px}.op span{color:#cfe0f7;font-size:13px}.op:disabled{opacity:.5}.op.azul{background:#1668c7;border:0}
-progress{width:100%;height:14px}#est,.nota{color:#9fb6d6;font-size:14px;text-align:center;line-height:1.55}
-details{margin-top:22px;color:#9fb6d6}summary{padding:8px 0;text-align:center}
-nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f;color:#9fb6d6;border:1px solid #2b4a73;border-radius:12px;padding:9px;font:inherit;font-size:14px}nav button[aria-pressed=true]{background:#1668c7;color:#fff}
-#chat{flex:1;display:none;flex-direction:column;min-height:0}#msgs{flex:1;overflow:auto;padding:14px}
-.m{max-width:88%;padding:10px 14px;border-radius:16px;margin:6px 0;white-space:pre-wrap;word-wrap:break-word;line-height:1.45;width:fit-content}
-.u{background:#1668c7;margin-left:auto}.a{background:#12263f}.m img{display:block;max-width:200px;border-radius:10px;margin-bottom:6px}
-.pdf{display:block;margin:0 0 8px;background:#0e3b2a;color:#c9f5dd;border:1px solid #2c7a57;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px}
-.ok{background:#0e3b2a;color:#c9f5dd;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center;margin-bottom:6px}
-#adj{display:flex;gap:10px;align-items:center;padding:6px 14px 0}#adj img{height:54px;border-radius:8px}#adj button{background:none;border:0;color:#ff9c9c;font:inherit}
-form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-textarea{flex:1;min-width:0;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:none}
-form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 16px;font:inherit;font-weight:600}#clip{background:#12263f;padding:0 12px}
-#llamada{position:fixed;inset:0;background:#071528;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
-.bola{width:130px;height:130px;border-radius:50%;background:#12263f;display:grid;place-items:center;font-size:52px;transition:transform .1s}.bola.escucha{background:#0e5a3c}.bola.habla{background:#1668c7;animation:late 1s infinite alternate}@keyframes late{to{transform:scale(1.15)}}
-#llTxt{max-height:26vh;overflow:auto;color:#cfe0f7;margin:0}#llEst{margin:0;color:#9fb6d6}#llVoz{background:#12263f;color:#fff;border:1px solid #2b4a73;border-radius:10px;padding:8px;font:inherit}
-#llColgar{background:#c62828;color:#fff;border:0;border-radius:30px;padding:14px 40px;font:inherit;font-weight:600}
-</style></head><body>
-<header><a href="./">‹ Inicio</a><b>📴 Pragmus</b><button id="llamarBtn" title="Llamada" hidden>📞</button><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="archivos" hidden>Archivos</button></header>
-<div id="bajar">
-  <button class="op azul" id="todo"><b>⬇️ Descargar todo</b><span>2.6 GB una sola vez · usa WiFi</span></button>
-  <button class="op azul" id="abrir"><b>📂 Ya tengo el archivo (0 datos)</b><span>pragmus-completo.pragmus que le pasaron</span></button>
+[hidden]{display:none!important}
+#bajar{position:relative;z-index:1;flex:1;overflow:auto;padding:12px}
+#bajar .bt{display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none}#bajar .bt small{display:block;font-weight:600;font-size:12px;opacity:.75}
+#bajar .bt.sec{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--borde)}#bajar .bt:disabled{opacity:.5}
+progress{width:100%;height:14px;margin-top:12px}details{margin-top:16px;color:var(--mut)}summary{text-align:center;padding:6px}
+#memoria{position:fixed;inset:0;z-index:25;display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 20px;background:rgba(3,6,20,.92)}#memoria.on{display:block}
+#memForm{display:flex;gap:8px}#memForm input{flex:1;min-width:0}#memForm button{width:auto;margin:0;padding:0 16px}
+#memLista .persona{grid-template-columns:minmax(0,1fr) auto}#memLista b{font-weight:500;font-size:14.5px}
+.doc{flex-wrap:wrap}.doc *{white-space:normal!important}.doc .b2{cursor:pointer;background:rgba(255,255,255,.07);font:inherit;font-size:13.5px}.doc .b2.si{background:var(--acc)}
+header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}header .chip{margin-right:auto;padding-left:6px;padding-right:6px}header button.b{width:36px;min-width:36px;height:36px;padding:0}
+</style></head><body class="m-pragmus">
+<div id="cielo" aria-hidden="true"><div class="luna"></div><div class="monte"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0,60 L40,38 L80,55 L120,30 L170,52 L210,26 L260,50 L300,34 L350,54 L400,40 L400,100 L0,100 Z" fill="#1c1538"/><path d="M0,78 L50,62 L100,76 L150,58 L210,76 L260,60 L320,78 L370,64 L400,72 L400,100 L0,100 Z" fill="#0b0819"/></svg></div></div>
+<div id="capa" aria-hidden="true"></div>
+<div id="aurora" aria-hidden="true"><b></b><b></b><b></b></div><div id="grano" aria-hidden="true"></div><div id="vineta" aria-hidden="true"></div>
+<header><h1><span>Highlight</span></h1><span class="chip" title="Funciona sin internet">📴</span><span id="pulso"></span><button class="b" id="llamar" title="Llamada de voz" hidden>📞</button><button class="b" id="memBtn" title="Memoria">🧠</button><button class="b" id="sonido" title="Sonidos">🔊</button><button class="b" id="archivos" title="Archivos" hidden>📁</button><button class="b" id="nuevo" title="Chat nuevo" hidden>🧹</button><span class="modos"><button class="modo" data-m="pragmus" aria-pressed="true">⚖️ Pragmus</button><button class="modo" data-m="tareas" aria-pressed="false">📚 Pragmus tareas</button></span></header>
+<div id="bajar"><div class="tarjeta">
+  <h2><span>Pragmus</span></h2><p id="nota">Se instala una sola vez y después funciona sin internet. Recomendado: 8 GB de RAM (mínimo 6) y 6 GB libres.</p>
+  <button class="bt op" id="todo">⬇️ Descargar todo<small>2.6 GB · use WiFi</small></button>
+  <button class="bt op sec" id="abrir">📂 Ya tengo el archivo (0 datos)<small>pragmus-completo.pragmus</small></button>
   <input type="file" id="archivo" multiple hidden>
-  <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
-  <p class="nota" id="nota">Solo se hace una vez; después funciona sin internet.<br>Celular recomendado: 8 GB de RAM (mínimo 6) y 6 GB libres.</p>
-  <a class="op" href="./"><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
+  <progress id="barra" max="1" value="0" hidden></progress><div class="aviso" id="est"></div>
+  <button class="bt" id="volver" hidden>← Volver al chat</button>
+  <a class="bt sec" href="./">💻 Usar el de la computadora<small>Necesita internet y la PC encendida</small></a>
   <details><summary>Otras opciones</summary>
-    <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda UN archivo en Descargas para enviarlo.</span></button>
-    <button class="op" id="quitar" hidden><b>🗑️ Desinstalar</b><span>Libera el espacio.</span></button>
+    <button class="bt op sec" id="guardar" hidden>💾 Pasarlo a un amigo<small>Guarda un solo archivo en Descargas</small></button>
+    <button class="bt op sec" id="quitar" hidden>🗑️ Desinstalar<small>Libera el espacio</small></button>
   </details>
+</div></div>
+<main id="hilo" hidden></main>
+<div id="espera" aria-live="polite"><span id="esperaTxt"></span></div>
+<footer id="pie" hidden><div id="fotos"></div><div id="formatos"><button type="button" class="fmt on" data-f="chat">💬 Chat</button><button type="button" class="fmt" data-f="pdf">📕 PDF</button><button type="button" class="fmt" data-f="docx">📘 Word</button></div>
+<form id="f"><button type="button" class="b" id="adjuntar" title="Foto" style="display:inline-block">📎</button><input type="file" id="foto" accept="image/*" hidden><textarea id="t" rows="1" placeholder="Escriba aquí…"></textarea><button class="b" id="enviar">➤</button></form></footer>
+<div id="memoria" role="dialog" aria-label="Memoria de Pragmus"><div class="adm-top"><h2>🧠 Memoria</h2><button id="memCerrar">✕</button></div>
+  <div class="adm"><div class="tarjeta"><p>Se guarda solo en este celular. También puede escribir en el chat "recuerda que…".</p>
+    <form id="memForm"><input id="memNuevo" placeholder="Ej. el viernes tengo examen" maxlength="160"><button class="bt">Añadir</button></form></div><div id="memLista" class="adm"></div></div></div>
+<div id="llamada" data-e="escucha" role="dialog" aria-label="Llamada con Pragmus">
+  <div style="text-align:center"><h2>📞 Llamada con Pragmus</h2><div class="sub" id="llEstado">Conectando…</div></div>
+  <button id="orbe" title="Toca para hablar o para interrumpir"><svg viewBox="0 0 200 200"><defs><radialGradient id="gOrbe" cx="40%" cy="36%"><stop offset="0" stop-color="#bff6ff"/><stop offset=".45" stop-color="#3fb6e6"/><stop offset="1" stop-color="#0b3a7a"/></radialGradient><radialGradient id="gHalo"><stop offset=".55" stop-color="rgba(80,200,255,.35)"/><stop offset="1" stop-color="rgba(80,200,255,0)"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="98" fill="url(#gHalo)"/>
+    <circle class="onda" cx="100" cy="100" r="62" fill="none" stroke="#ffb86b" stroke-width="3" opacity="0"/><circle class="onda" cx="100" cy="100" r="62" fill="none" stroke="#ffd54d" stroke-width="2" opacity="0" style="animation-delay:.5s"/>
+    <circle class="giro" cx="100" cy="100" r="74" fill="none" stroke="#7fe0d4" stroke-width="4" stroke-linecap="round" stroke-dasharray="60 400"/>
+    <g class="anillo"><circle cx="100" cy="100" r="60" fill="url(#gOrbe)"/>
+      <path d="M58,100 Q72,80 86,100 T114,100 T142,100" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M58,100 Q72,80 86,100 T114,100 T142,100;M58,100 Q72,118 86,100 T114,100 T142,100;M58,100 Q72,80 86,100 T114,100 T142,100"/></path>
+      <ellipse cx="82" cy="76" rx="16" ry="9" fill="rgba(255,255,255,.35)" transform="rotate(-25 82 76)"/></g></svg></button>
+  <div class="ll-txt"><div class="tu" id="llTu"></div><div class="ella" id="llElla"></div><div class="accs" id="llAccs" style="justify-content:center"></div></div>
+  <div class="ll-bot"><button id="llVoz" title="Cambiar voz">🗣️ Pragmus</button><button id="colgar">📵 Colgar</button></div>
 </div>
-<div id="chat">
-  <nav><button data-modo="pragmus">⚖️ Pragmus · rápido</button><button data-modo="tareas">📚 Tareas · explica</button></nav>
-  <div id="msgs"></div>
-  <div id="adj" hidden><img id="adjImg" alt=""><span>Foto lista</span><button id="adjNo">Quitar</button></div>
-  <form id="f"><button type="button" id="clip" title="Foto">📎</button><input type="file" id="foto" accept="image/*" hidden><textarea id="t" rows="1" placeholder="Escribe aquí…"></textarea><button id="env">Enviar</button></form>
-</div>
+<script src="sonidos.js"></script>
 <script src="lib/jspdf.js"></script>
 <script type="module">
 import { Wllama, LoggerWithoutDebug } from './lib/wllama.js';
-import { cargarPlantillas, elegirPlantilla, guia, hacerPDF, arreglar } from './documentos.js';
+import { cargarPlantillas, elegirPlantilla, guia, hacerPDF, arreglar, ordenDeCompra } from './docs.js';
 import { ARCHIVOS_VOZ, MOTOR_VOZ, cacheVoz, vozInstalada, bajarVoz } from './voz.js';
-import { llamar } from './llamada.js';
+import { llamar } from './llamar.js';
+import { hacerWord } from './word.js';
+const sfx = n => { try { window.SFX?.play(n); } catch {} };
 const BASE = 'https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/';
 const CEREBRO = BASE + 'LFM2.5-VL-3B-Q4_0.gguf', OJOS = BASE + 'mmproj-LFM2.5-VL-3B-Q8_0.gguf';
 // la misma personalidad que Pragmus en el Highlight completo
@@ -58,6 +67,13 @@ const MODOS = {
   tareas: { extra: 'Estás en modo tareas y ayudas a estudiantes. Explica con calma y a detalle: primero cómo se resuelve en pocas viñetas, después la solución completa paso a paso y al final haz 1 o 2 preguntas breves sobre esa tarea. Sé ordenado y paciente, nivel bachillerato.', max: 4000, hola: 'Soy Pragmus en modo tareas. Escriba su tarea o adjunte una foto.' },
 };
 const $ = id => document.getElementById(id);
+let formato = 'chat';
+  // cielo
+  const al = (a, b) => a + Math.random() * (b - a); let h = '';
+  for (let i = 0; i < 50; i++) h += `<i style="left:${al(0, 100)}%;top:${al(0, 50)}%;animation-delay:${-al(0, 4)}s"></i>`;
+  for (let i = 0; i < 4; i++) h += `<div class="nube" style="top:${al(6, 55)}%;animation-duration:${al(70, 130)}s;animation-delay:${-al(0, 130)}s"></div>`;
+  for (let i = 0; i < 3; i++) h += `<svg class="ave" viewBox="0 0 44 22" style="top:${al(14, 45)}%;animation-duration:${al(22, 36)}s;animation-delay:${-al(0, 36)}s"><path fill="none" stroke="#0b0a1d" stroke-width="3" stroke-linecap="round" d="M2,12 Q12,2 22,12 Q32,2 42,12"><animate attributeName="d" dur=".7s" repeatCount="indefinite" values="M2,12 Q12,2 22,12 Q32,2 42,12;M2,8 Q12,16 22,12 Q32,16 42,8;M2,12 Q12,2 22,12 Q32,2 42,12"/></path></svg>`;
+  $('cielo').insertAdjacentHTML('beforeend', h);
 const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const poner = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const lista = k => { try { const v = JSON.parse(leer(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -70,7 +86,7 @@ const RECUERDA = /(?:^|[.!?¡¿]\s*)((?:recuerda|acu[eé]rdate|no olvides)\b.+|(
 function aprender(t) {
   const m = t.match(RECUERDA); if (!m) return;
   const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').replace(/^(me llamo|mi nombre es) /i, 'La persona que te escribe se llama ').trim().slice(0, 160);
-  if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-20); poner('hl-memoria', JSON.stringify(memoria)); }
+  if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-30); poner('hl-memoria', JSON.stringify(memoria)); }
 }
 const sistema = () => [COMUN, MODOS[modo].extra, memoria.length ? 'Memoria: datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
 
@@ -90,14 +106,14 @@ const modelos = async () => { try { return await nueva().modelManager.getModels(
 const instalado = async () => (await modelos()).find(m => m.url === CEREBRO);
 async function botonesArchivo() { $('quitar').hidden = !(await modelos()).length; $('guardar').hidden = !(await instalado()); }
 function ver(cual) {
-  $('bajar').style.display = cual === 'bajar' ? 'block' : 'none';
-  $('chat').style.display = cual === 'chat' ? 'flex' : 'none';
-  $('borrar').hidden = $('archivos').hidden = $('llamarBtn').hidden = cual !== 'chat';
+  $('bajar').hidden = cual !== 'bajar'; $('hilo').hidden = cual !== 'chat'; $('pie').hidden = cual !== 'chat';
+  $('nuevo').hidden = $('archivos').hidden = $('llamar').hidden = cual !== 'chat';
+  $('llamar').style.display = cual === 'chat' ? 'inline-block' : 'none'; $('pulso').className = cual === 'chat' ? 'on' : '';
 }
 // revisa que todo lo necesario para entrar sin internet este guardado en el celular
 async function revisar() {
   try {
-    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'documentos.js', 'voz.js', 'llamada.js', 'plantillas.json', ...MOTOR_VOZ];
+    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'word.js', 'sonidos.js', 'estilo.css', 'plantillas.json', ...MOTOR_VOZ];
     if (!('Suspending' in WebAssembly)) falta.push('lib/wllama-compat.wasm');
     const c = await caches.open('hl-v1');
     for (const f of falta) if (!await c.match(f, { ignoreSearch: true })) await c.add(f);
@@ -105,7 +121,7 @@ async function revisar() {
   } catch { return false; }
 }
 async function cargar(soloCpu, ctx = 8192) {
-  const est = $('est'), botones = document.querySelectorAll('button.op'); botones.forEach(b => b.disabled = true);
+  const est = $('est'), botones = document.querySelectorAll('#bajar .op'); botones.forEach(b => b.disabled = true);
   try {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
     const modelo = await instalado(); if (!modelo) { ver('bajar'); return; }
@@ -118,13 +134,13 @@ async function cargar(soloCpu, ctx = 8192) {
       if (ctx > 4096) return cargar(true, 4096);
       throw e;
     }
-    ia = w; ojos = !!modelo.mmprojUrl; est.textContent = ''; poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
+    ia = w; ojos = !!modelo.mmprojUrl; est.textContent = ''; sfx('conecta'); poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
     ver('chat'); pintar();
     const listo = await revisar();
     if (!hist.length) {
-      const d = document.createElement('div'); d.className = 'ok';
+      const d = document.createElement('div'); d.className = 'meta';
       d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ' Faltan los ojos para ver fotos.') + (await vozInstalada() ? '' : ' Faltan las voces para llamar.');
-      $('msgs').prepend(d);
+      $('hilo').prepend(d);
     }
   } catch (e) {
     console.error(e); est.textContent = 'No se pudo encender: ' + (e.message || e) + '. Cierre otras apps; si sigue igual, a este celular le falta memoria.'; ver('bajar');
@@ -134,24 +150,35 @@ async function cargar(soloCpu, ctx = 8192) {
 // ---- texto ----
 const sanear = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
   .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => [a, b].map(x => /^\w+$/.test(x) ? x : `(${x})`).join('/')).replace(/\\times|\\cdot/g, '×').replace(/\\div/g, '÷')
-  .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\(boxed|text)\{([^{}]*)\}/g, '$2').replace(/\\[()\[\]]/g, '').replace(/\$/g, '').trimStart();
-const vista = s => s.replace(/^(@\w+:.*|```.*)\n?/gm, '').replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');
+  .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\(boxed|text)\{([^{}]*)\}/g, '$2').replace(/\\[()\[\]]/g, '').replace(/\$\$/g, '').replace(/\$([^$\n\d|\s][^$\n|]*)\$/g, '$1').replace(/\$(\d[^$\n|]*[=+×÷^][^$\n|]*)\$/g, '$1').trimStart();   // solo quita los $ de fórmulas; los precios se quedan
+const vista = s => s.replace(/^(@\w+:.*|```.*|\|[-:| ]+\|[ \t]*$)\n?/gm, '').replace(/^\|(.*)\|[ \t]*$/gm, (_, f) => f.split('|').map(c => c.trim()).filter(Boolean).join('  ·  ')).replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');
 function burbuja(rol, texto, imagen) {
-  const d = document.createElement('div'); d.className = 'm ' + (rol === 'user' ? 'u' : 'a');
-  if (imagen) { const i = document.createElement('img'); i.src = imagen; d.append(i); }
-  d.append(document.createTextNode(texto)); $('msgs').append(d); $('msgs').scrollTop = 1e9; return d;
+  const d = document.createElement('div'); d.className = 'msg' + (rol === 'user' ? ' yo' : '');
+  if (imagen) { const m = document.createElement('div'); m.className = 'mini'; const i = document.createElement('img'); i.src = imagen; m.append(i); d.append(m); }
+  const t = document.createElement('div'); t.style.whiteSpace = 'pre-wrap'; t.textContent = texto; d.append(t); d.texto = t;
+  $('hilo').append(d); bajarVista(); return d;
 }
-function botonPDF(tras, texto, pedido) {
-  if (texto.length < 200 && !/pdf|```/i.test(texto + pedido)) return;
-  const b = document.createElement('button'); b.className = 'pdf'; b.textContent = '📄 Guardar como PDF';
-  b.onclick = () => hacerPDF(texto, pedido.slice(0, 70) || 'Documento'); tras.after(b); $('msgs').scrollTop = 1e9;
+const bajarVista = () => { $('hilo').scrollTop = 1e9; };
+// tarjeta para guardar la respuesta como PDF o Word
+function tarjeta(msg, texto, pedido, quiere) {
+  if (texto.length < 200 && !/pdf|word|docx|```|\|/i.test(texto + pedido)) return;
+  const titulo = pedido.slice(0, 70) || 'Documento';
+  const prefiere = quiere && quiere !== 'chat' ? quiere : /\b(word|docx)\b/i.test(pedido) ? 'docx' : 'pdf';
+  const c = document.createElement('div'); c.className = 'doc';
+  c.innerHTML = `<span class="ico">${prefiere === 'docx' ? '📘' : '📕'}</span><span class="nom">Su documento<small>Toque para guardarlo</small></span>`;
+  for (const [f, nombre, hacer] of [['pdf', 'PDF', hacerPDF], ['docx', 'Word', hacerWord]]) {
+    const b = document.createElement('button'); b.className = 'b2' + (f === prefiere ? ' si' : ''); b.textContent = nombre; b.style.background ||= '';
+    b.onclick = () => { try { hacer(texto, titulo); sfx('archivo'); } catch (e) { console.error(e); alert('No pude crear el archivo: ' + e.message); } };
+    c.append(b);
+  }
+  msg.append(c); bajarVista();
 }
 function pintar() {
-  $('msgs').textContent = '';
-  if (!hist.length) burbuja('assistant', MODOS[modo].hola);
+  $('hilo').textContent = '';
+  if (!hist.length) { const b = document.createElement('div'); b.className = 'bienvenida'; b.innerHTML = '<b>⚖️ Pragmus</b><br>'; b.append(document.createTextNode(MODOS[modo].hola)); $('hilo').append(b); }
   hist.forEach((m, i) => {
     const d = burbuja(m.role, m.role === 'user' ? (m.conFoto ? '📷 ' : '') + m.content : vista(m.content), m.url);
-    if (m.role === 'assistant') botonPDF(d, m.content, hist[i - 1]?.content || '');
+    if (m.role === 'assistant') tarjeta(d, m.content, hist[i - 1]?.content || '');
   });
 }
 
@@ -167,17 +194,22 @@ async function responder(texto, adjunta) {
   const mio = { role: 'user', content: texto };
   if (adjunta) Object.assign(mio, { conFoto: true, datos: adjunta.datos, url: adjunta.url });
   hist.push(mio); burbuja('user', texto, adjunta?.url);
+  $('hilo').querySelector('.bienvenida')?.remove(); sfx('enviar');
+  const quiere = formato;
   const d = burbuja('assistant', adjunta ? 'Mirando la foto…' : '…'); let todo = '', plantilla = null;
-  ocupada = true; parar = new AbortController(); $('env').textContent = 'Parar';
+  document.body.classList.add('ocupado'); $('esperaTxt').textContent = '🦈 Pragmus piensa…';
+  ocupada = true; parar = new AbortController(); $('enviar').textContent = '⏹';
   let candado; try { candado = await navigator.wakeLock?.request('screen'); } catch {}   // que no se apague la pantalla
   try {
     // el nombre se contesta directo de la memoria
     const nombre = memoria.map(m => m.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();
     const recientes = hist.slice(-7);
     plantilla = !adjunta && elegirPlantilla(texto);
-    if (plantilla) d.textContent = `Usando plantilla de ${plantilla.tipo.toLowerCase()}…`;
+    if (plantilla) d.texto.textContent = `Usando plantilla de ${plantilla.tipo.toLowerCase()}…`;
     const conFoto = [...recientes].reverse().find(m => m.datos);   // solo se vuelve a mirar la ultima foto reciente
-    const trozos = nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto)
+    const esOrden = plantilla?.tipo === 'Orden de compra';
+    const trozos = esOrden ? [{ choices: [{ delta: { content: ordenDeCompra(texto) } }] }]
+      : nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto)
       ? [{ choices: [{ delta: { content: `Usted se llama ${nombre[1]}.` } }] }]
       : await ia.createChatCompletion({
         messages: [{ role: 'system', content: sistema() }, ...recientes.map(m => ({ role: m.role,
@@ -187,25 +219,25 @@ async function responder(texto, adjunta) {
       });
     for await (const c of trozos) {
       todo += c.choices?.[0]?.delta?.content || '';
-      const abajo = $('msgs').scrollHeight - $('msgs').scrollTop - $('msgs').clientHeight < 60;
-      d.textContent = vista(sanear(todo)) || '…'; if (abajo) $('msgs').scrollTop = 1e9;
+      const abajo = $('hilo').scrollHeight - $('hilo').scrollTop - $('hilo').clientHeight < 60;
+      d.texto.textContent = vista(sanear(todo)) || '…'; document.body.classList.remove('ocupado'); if (abajo) bajarVista();
     }
   } catch (e) {
-    if (!parar.signal.aborted) { console.error(e); d.textContent = 'Algo falló: ' + (e.message || e) + '. Pruebe "Borrar chat".'; }
+    if (!parar.signal.aborted) { console.error(e); sfx('error'); d.classList.add('error'); d.texto.textContent = 'Algo falló: ' + (e.message || e) + '. Pruebe el botón de chat nuevo 🧹.'; }
   }
   todo = sanear(todo); if (plantilla) todo = arreglar(todo);
-  if (todo) { hist.push({ role: 'assistant', content: todo }); d.textContent = vista(todo); botonPDF(d, todo, texto); }
-  else { hist.pop(); if (parar.signal.aborted) d.textContent = '(detenido)'; }
+  document.body.classList.remove('ocupado');
+  if (todo) { hist.push({ role: 'assistant', content: todo }); d.texto.textContent = vista(todo); tarjeta(d, todo, texto, quiere); sfx(d.querySelector('.doc') ? 'archivo' : 'llega'); }
+  else { hist.pop(); if (parar.signal.aborted) d.texto.textContent = '(detenido)'; }
   hist = hist.slice(-30);
   poner('hl-chat', JSON.stringify(hist.map(({ datos, url, ...m }) => m)));   // las fotos no se guardan
   candado?.release().catch(() => {});
-  ocupada = false; $('env').textContent = 'Enviar';
+  ocupada = false; $('enviar').textContent = '➤';
 }
 
 // ---- fotos ----
-function sinFoto() { foto = null; $('adj').hidden = true; }
-$('clip').onclick = () => ojos ? $('foto').click() : alert('Para ver fotos falta el archivo de los ojos: toque "Archivos" y ábralo.');
-$('adjNo').onclick = sinFoto;
+function sinFoto() { foto = null; $('fotos').textContent = ''; }
+$('adjuntar').onclick = () => ojos ? $('foto').click() : alert('Para ver fotos falta el archivo de los ojos: toque "Archivos" y ábralo.');
 $('foto').onchange = async () => {
   const f = $('foto').files[0]; $('foto').value = ''; if (!f) return;
   try {
@@ -214,7 +246,7 @@ $('foto').onchange = async () => {
     lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
     const blob = await new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.88));
     foto = { datos: await blob.arrayBuffer(), url: lienzo.toDataURL('image/jpeg', 0.7) };
-    $('adjImg').src = foto.url; $('adj').hidden = false;
+    $('fotos').innerHTML = '<span><img alt=""><button type="button">✕</button></span>'; $('fotos').querySelector('img').src = foto.url; $('fotos').querySelector('button').onclick = sinFoto; sfx('modo');
   } catch { alert('No pude abrir esa foto.'); }
 };
 $('f').onsubmit = e => {
@@ -223,14 +255,14 @@ $('f').onsubmit = e => {
   const t = $('t').value.trim() || (foto ? 'Explica o resuelve lo que se ve en la foto.' : ''); if (!t || !ia) return;
   const f = foto; sinFoto(); $('t').value = ''; responder(t, f);
 };
-$('llamarBtn').onclick = () => {
-  if (ocupada || !ia) return; ocupada = true;
+$('llamar').onclick = () => {
+  if (ocupada || !ia) return; ocupada = true; sfx('conecta');
   llamar({
     responder: (charla, signal) => ia.createChatCompletion({
       messages: [{ role: 'system', content: sistema() + '\nEstás en una llamada de voz: contesta con 1 a 3 frases cortas y naturales, sin listas ni símbolos.' }, ...charla],
       max_tokens: 220, temperature: 0.4, top_k: 30, repeat_penalty: 1.05, stream: true, abortSignal: signal,
     }),
-    alColgar: () => { ocupada = false; },
+    alColgar: () => { ocupada = false; sfx('cuelga'); },
   });
 };
 $('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('f').requestSubmit(); } };
@@ -245,7 +277,7 @@ async function unirOjos(cache) {
   return !!c;
 }
 async function instalar(pasos) {
-  const est = $('est'), barra = $('barra'), botones = document.querySelectorAll('button.op');
+  const est = $('est'), barra = $('barra'), botones = document.querySelectorAll('#bajar .op');
   try {
     botones.forEach(b => b.disabled = true); navigator.storage?.persist?.();
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
@@ -310,18 +342,36 @@ $('quitar').onclick = async () => {
 
 function ponerModo(m) {
   modo = m; poner('hl-modo', m);
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
+  document.body.className = 'm-' + m;
+  document.querySelectorAll('.modo').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (ocupada) return; ponerModo(b.dataset.modo); if (!hist.length) pintar(); });
-$('memBtn').onclick = () => {
-  if (!memoria.length) return alert('Memoria vacía. Escriba por ejemplo: "recuerda que el viernes tengo examen". Se guarda solo en este celular.');
-  if (confirm('Esto recuerdo (solo en este celular):\n\n- ' + memoria.join('\n- ') + '\n\n¿Borrar la memoria?')) { memoria = []; poner('hl-memoria', null); }
+document.querySelectorAll('.modo').forEach(b => b.onclick = () => { if (ocupada) return; sfx('modo'); ponerModo(b.dataset.m); if (!hist.length) pintar(); });
+document.querySelectorAll('.fmt').forEach(b => b.onclick = () => { formato = b.dataset.f; document.querySelectorAll('.fmt').forEach(x => x.classList.toggle('on', x === b)); sfx('modo'); });
+const guardarMemoria = () => poner('hl-memoria', memoria.length ? JSON.stringify(memoria) : null);
+function pintarMemoria() {
+  const l = $('memLista'); l.textContent = '';
+  if (!memoria.length) l.innerHTML = '<div class="vacio">Todavía no recuerdo nada.</div>';
+  memoria.forEach((dato, i) => {
+    const f = document.createElement('div'); f.className = 'persona'; const t = document.createElement('b'); t.textContent = dato;
+    const x = document.createElement('button'); x.className = 'b'; x.textContent = '✕'; x.onclick = () => { memoria.splice(i, 1); guardarMemoria(); pintarMemoria(); };
+    f.append(t, x); l.append(f);
+  });
+}
+$('memBtn').onclick = () => { pintarMemoria(); $('memoria').classList.add('on'); sfx('modo'); };
+$('memCerrar').onclick = () => $('memoria').classList.remove('on');
+$('memForm').onsubmit = e => {
+  e.preventDefault(); const v = $('memNuevo').value.trim().slice(0, 160); if (!v) return;
+  if (!memoria.includes(v)) memoria = [...memoria, v].slice(-30); $('memNuevo').value = ''; guardarMemoria(); pintarMemoria(); sfx('llega');
 };
-$('borrar').onclick = () => { if (ocupada) return; hist = []; sinFoto(); poner('hl-chat', null); pintar(); };
-$('archivos').onclick = () => { if (ocupada) return; ver('bajar'); botonesArchivo(); };
+const pintarSonido = () => { $('sonido').textContent = !window.SFX || window.SFX.on ? '🔊' : '🔇'; };
+$('sonido').onclick = () => { window.SFX?.toggle(); pintarSonido(); }; pintarSonido();
+$('nuevo').onclick = () => { if (ocupada) return; hist = []; sinFoto(); poner('hl-chat', null); sfx('modo'); pintar(); };
+$('archivos').onclick = () => { if (ocupada) return; ver('bajar'); $('volver').hidden = !ia; botonesArchivo(); };
+$('volver').onclick = () => ver('chat');
 ponerModo(modo);
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('nota').textContent = 'En iPhone: primero toque Compartir ⬆️ → "Añadir a inicio", abra ese ícono y ahí descargue.';
 await cargarPlantillas();
 if (navigator.onLine) revisar();   // guarda la app completa en la primera visita
 if (await instalado()) cargar(leer('hl-cpu') === '1'); else botonesArchivo();
-</script></body></html>
+</script>
+</body></html>

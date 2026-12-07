@@ -29,6 +29,27 @@ export function arreglar(texto) {
   return sale.join('\n').replace(/```\w*\n```\n?/g, '');
 }
 
+// La orden de compra NO la escribe el modelo (inventaba nombres y precios): se arma solo con lo que dijo la persona
+export function ordenDeCompra(pedido) {
+  const dato = re => (pedido.match(re)?.[1] || '').trim() || 'Por definir';
+  const proveedor = dato(/proveedor(?: es)?:?\s+([^,.;\n]+)/i), comprador = dato(/(?:comprador|cliente|a nombre de)(?: es)?:?\s+([^,.;\n]+)/i);
+  const entrega = dato(/(?:fecha de entrega|entrega(?:r)?(?: el| para el| para)):?\s+([^,.;\n]+)/i), lugar = dato(/(?:lugar de entrega|entregar en):?\s+([^,.;\n]+)/i);
+  const pago = dato(/(?:forma de pago|pago (?:con|en|por)):?\s+([^,.;\n]+)/i);
+  const num = s => Number(s.replace(/,(?=\d{3}\b)/g, '').replace(',', '.')) || 0;
+  const dinero = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const filas = []; let sub = 0;
+  for (const m of pedido.matchAll(/(\d+(?:[.,]\d+)?)\s+([^\d,;:\n][^,;:\n]*?)\s+(?:a|de a|por)\s+\$?\s*(\d+(?:[.,]\d+)*)(?:\s*(?:pesos|mxn))?(?:\s*(?:cada (?:uno|una)|c\/u))?/gi)) {
+    const c = num(m[1]), p = num(m[3]), que = m[2].trim(); sub += c * p;
+    filas.push(`| ${c} | ${que[0].toUpperCase() + que.slice(1)} | ${dinero(p)} | ${dinero(c * p)} |`);
+  }
+  if (!filas.length) filas.push('|  |  |  |  |', '|  |  |  |  |', '|  |  |  |  |');
+  const total = sub ? [`|  |  | Subtotal | ${dinero(sub)} |`, `|  |  | IVA 16 % | ${dinero(sub * 0.16)} |`, `|  |  | TOTAL | ${dinero(sub * 1.16)} |`] : ['|  |  | TOTAL |  |'];
+  return ['@paleta: mar', '# Orden de compra', `Folio: OC-${String(Date.now()).slice(-5)} · Fecha: ${new Date().toLocaleDateString('es-MX')}`, '',
+    '| Dato | Comprador | Proveedor |', '|---|---|---|', `| Nombre | ${comprador} | ${proveedor} |`, '| Contacto | Por definir | Por definir |', '| Dirección | Por definir | Por definir |', '',
+    '## Productos', '| Cantidad | Descripción | Precio unitario | Importe |', '|---|---|---|---|', ...filas, ...total, '',
+    '## Condiciones', `- Forma de pago: ${pago}`, `- Fecha de entrega: ${entrega}`, `- Lugar de entrega: ${lugar}`, '', '', 'Autoriza: ______________________      Recibe: ______________________'].join('\n');
+}
+
 const PALETAS = { indigo: [63, 81, 181], vino: [136, 14, 79], turquesa: [0, 131, 143], mar: [21, 101, 192], coral: [216, 67, 21], oro: [158, 111, 0], bosque: [46, 125, 50], uva: [106, 27, 154] };
 const limpiar = s => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[•●]/g, '·').replace(/√/g, 'raíz ').replace(/→/g, '->').replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
 const plano = s => s.replace(/\*\*/g, '').replace(/^\*|\*$/g, '').replace(/^[-*·] /, '').replace(/^[[(<]|[\])>]$/g, '').trim();

@@ -1,21 +1,22 @@
-// Llamada de voz: escucha, entiende, contesta y habla, todo en el celular
+// Llamada de voz: escucha, entiende, contesta y habla, todo en el celular. Usa la misma pantalla del Highlight completo.
 import { VOCES, vozInstalada, encender, hablar, entender } from './voz.js';
+const $ = id => document.getElementById(id);
 
 export async function llamar({ responder, alColgar }) {
-  const caja = document.createElement('div'); caja.id = 'llamada';
-  caja.innerHTML = '<div class="bola">📞</div><h2>Pragmus</h2><p id="llEst">Preparando…</p><p id="llTxt"></p><select id="llVoz"></select><button id="llColgar">Colgar</button>';
-  document.body.append(caja);
-  const est = caja.querySelector('#llEst'), txt = caja.querySelector('#llTxt'), bola = caja.querySelector('.bola'), sel = caja.querySelector('#llVoz');
-  for (const [k, n] of Object.entries(VOCES)) sel.add(new Option(n, k));
-  try { sel.value = localStorage.getItem('hl-voz') || 'M1'; } catch {}
-  sel.onchange = () => { try { localStorage.setItem('hl-voz', sel.value); } catch {} };
+  const caja = $('llamada'), est = $('llEstado'), tu = $('llTu'), ella = $('llElla'), botonVoz = $('llVoz');
+  caja.classList.add('on'); caja.dataset.e = 'piensa'; tu.textContent = ''; ella.textContent = ''; est.textContent = 'Conectando…';
+  let voz = 'M1'; try { voz = localStorage.getItem('hl-voz') || 'M1'; } catch {} if (!VOCES[voz]) voz = 'M1';
+  const nombreVoz = () => { botonVoz.textContent = '🗣️ ' + VOCES[voz]; };
+  nombreVoz();
+  botonVoz.onclick = () => { const k = Object.keys(VOCES); voz = k[(k.indexOf(voz) + 1) % k.length]; try { localStorage.setItem('hl-voz', voz); } catch {} nombreVoz(); };
 
-  let vivo = true, mic = null, ctx = null, fuente = null, candado = null;
+  let vivo = true, mic = null, ctx = null, fuente = null, candado = null, interrumpido = false;
   const control = new AbortController();
   const colgar = () => {
-    if (!vivo) return; vivo = false; control.abort(); fuente?.stop(); mic?.getTracks().forEach(t => t.stop()); ctx?.close(); candado?.release().catch(() => {}); caja.remove(); alColgar?.();
+    if (!vivo) return; vivo = false; control.abort(); fuente?.stop(); mic?.getTracks().forEach(t => t.stop()); ctx?.close(); candado?.release().catch(() => {}); caja.classList.remove('on'); alColgar?.();
   };
-  caja.querySelector('#llColgar').onclick = colgar;
+  $('colgar').onclick = colgar;
+  $('orbe').onclick = () => { interrumpido = true; fuente?.stop(); };   // tocar la esfera lo calla
 
   const sonar = (audio, hz) => new Promise(listo => {
     if (!vivo) return listo();
@@ -23,9 +24,9 @@ export async function llamar({ responder, alColgar }) {
     fuente = ctx.createBufferSource(); fuente.buffer = b; fuente.connect(ctx.destination); fuente.onended = listo; fuente.start();
   });
   const decir = async s => {
-    const limpio = s.replace(/[*#`>_|\[\]]/g, '').trim(); if (!limpio || !vivo) return;
-    const a = await hablar(limpio, sel.value); if (!vivo) return;
-    bola.className = 'bola habla'; est.textContent = 'Hablando…'; await sonar(a.audio, a.sampling_rate);
+    const limpio = s.replace(/[*#`>_|\[\]]/g, '').trim(); if (!limpio || !vivo || interrumpido) return;
+    const a = await hablar(limpio, voz); if (!vivo || interrumpido) return;
+    caja.dataset.e = 'habla'; est.textContent = 'Hablando…'; await sonar(a.audio, a.sampling_rate);
   };
   // escucha hasta que la persona deja de hablar
   const escuchar = () => new Promise(listo => {
@@ -40,11 +41,10 @@ export async function llamar({ responder, alColgar }) {
     control.signal.addEventListener('abort', fin);
     nodo.onaudioprocess = e => {
       const d = e.inputBuffer.getChannelData(0); let s = 0; for (const v of d) s += v * v; const vol = Math.sqrt(s / d.length), paso = d.length / ctx.sampleRate;
-      const voz = vol > Math.max(0.015, ruido * 3);
-      if (!hablo && !voz) ruido = ruido * 0.9 + vol * 0.1;
-      if (voz) { hablo = true; silencio = 0; } else if (hablo) silencio += paso;
+      const hay = vol > Math.max(0.015, ruido * 3);
+      if (!hablo && !hay) ruido = ruido * 0.9 + vol * 0.1;
+      if (hay) { hablo = true; silencio = 0; } else if (hablo) silencio += paso;
       trozos.push(new Float32Array(d)); if (!hablo && trozos.length > 5) trozos.shift();
-      bola.style.transform = `scale(${1 + Math.min(vol * 4, 0.35)})`;
       if (hablo) dur += paso;
       if ((hablo && silencio > 1.3) || dur > 28) fin();
     };
@@ -52,7 +52,7 @@ export async function llamar({ responder, alColgar }) {
   });
 
   try {
-    if (!await vozInstalada()) throw new Error('Faltan las voces. Toque "Archivos" y después "Descargar todo".');
+    if (!await vozInstalada()) throw new Error('Faltan las voces. Toque 📁 y después "Descargar todo".');
     ctx = new AudioContext(); await ctx.resume();
     mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     try { candado = await navigator.wakeLock?.request('screen'); } catch {}
@@ -60,24 +60,24 @@ export async function llamar({ responder, alColgar }) {
     await decir('Hola, soy Pragmus. ¿En qué puedo ayudarle?');
     const charla = [];
     while (vivo) {
-      bola.className = 'bola escucha'; est.textContent = 'Le escucho…';
-      const audio = await escuchar(); bola.style.transform = ''; if (!vivo) break; if (!audio) continue;
-      bola.className = 'bola'; est.textContent = 'Entendiendo…';
+      caja.dataset.e = 'escucha'; est.textContent = 'Le escucho…'; interrumpido = false;
+      const audio = await escuchar(); if (!vivo) break; if (!audio) continue;
+      caja.dataset.e = 'piensa'; est.textContent = 'Entendiendo…';
       const dicho = await entender(audio); if (!vivo) break;
       if (dicho.replace(/[^a-záéíóúñ]/gi, '').length < 2 || /^\[.*\]$|^\(.*\)$|subtítulos/i.test(dicho)) continue;
-      txt.textContent = '«' + dicho + '»'; est.textContent = 'Pensando…';
+      tu.textContent = '«' + dicho + '»'; ella.textContent = ''; est.textContent = 'Pensando…';
       charla.push({ role: 'user', content: dicho });
       // habla frase por frase conforme se va escribiendo
       let todo = '', dichas = 0, cola = Promise.resolve();
       for await (const parte of await responder(charla.slice(-6), control.signal)) {
         todo += parte.choices?.[0]?.delta?.content || '';
         let m; while ((m = todo.slice(dichas).match(/^[\s\S]{12,}?[.!?;:](\s|$)/))) { const frase = m[0]; dichas += frase.length; cola = cola.then(() => decir(frase)); }
-        txt.textContent = todo;
+        ella.textContent = todo;
       }
       const resto = todo.slice(dichas); cola = cola.then(() => decir(resto)); await cola;
       charla.push({ role: 'assistant', content: todo });
     }
   } catch (e) {
-    if (vivo) { console.error(e); est.textContent = e.name === 'NotAllowedError' ? 'Permita el micrófono para poder llamar.' : (e.message || String(e)); bola.className = 'bola'; }
+    if (vivo) { console.error(e); caja.dataset.e = 'piensa'; est.textContent = e.name === 'NotAllowedError' ? 'Permita el micrófono para poder llamar.' : (e.message || String(e)); }
   }
 }
