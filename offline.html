@@ -16,18 +16,18 @@ textarea{flex:1;background:#12263f;color:inherit;border:1px solid #2b4a73;border
 form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:600}form button:disabled{opacity:.4}
 nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f;color:#9fb6d6;border:1px solid #2b4a73;border-radius:12px;padding:8px;font:inherit;font-size:14px}nav button[aria-pressed=true]{background:#1668c7;color:#fff}
 a.op{text-decoration:none}
-.op.grande{background:#1668c7;border:0;text-align:center;padding:28px;margin-top:14vh}.op.grande b{font-size:28px}.op.grande span{color:#dbe9ff}
+.op.grande{background:#1668c7;border:0;text-align:center;padding:24px;margin-top:20px;color:#fff}.op.grande b{font-size:22px}.op.grande span{color:#dbe9ff}
 details{margin-top:30px;color:#9fb6d6}summary{padding:8px 0;text-align:center}#est,#iphone{text-align:center}#iphone{line-height:1.6}
 </style></head><body>
 <header><a href="./">‹ Inicio</a><b>📴 Highlight</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Descarga</button></header>
 <div id="bajar">
-  <button class="op grande" data-m="normal"><b>📥 Instalar</b><span>Un toque y listo · 730 MB, mejor con WiFi</span></button>
+  <a class="op grande" id="bajarArchivo" href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_K_M.gguf?download=true" download><b>1. ⬇️ Descargar archivo</b><span>730 MB · se guarda en Descargas (usa WiFi)</span></a>
+  <button class="op grande" id="cargarArchivo"><b>2. 📂 Abrir el archivo</b><span>Elige el archivo que termina en .gguf</span></button>
+  <input type="file" id="archivo" hidden>
   <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
-  <p id="iphone" hidden><b>En iPhone, primero:</b> toca Compartir <b>⬆️</b> → <b>Añadir a inicio</b>. Abre el ícono nuevo y ahí se instala solo.</p>
+  <p id="iphone">Solo se hace una vez. Si un amigo ya te pasó el archivo, ve directo al paso 2.</p>
   <a class="op" id="pc" href="./" hidden><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
   <details><summary>Otras opciones</summary>
-    <button class="op" id="cargarArchivo"><b>📂 Ya tengo el archivo (0 datos)</b><span>El archivo highlight-ia.gguf que te pasaron.</span></button>
-    <input type="file" id="archivo" hidden>
     <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda el archivo en Descargas para enviarlo.</span></button>
     <button class="op" id="quitar" hidden><b>🗑️ Desinstalar</b><span>Libera el espacio.</span></button>
   </details>
@@ -93,7 +93,7 @@ async function cargar(clave, soloCpu) {
     const w = nueva();
     let modelo = (await w.modelManager.getModels()).find(m => m.url === url);
     if (!modelo) {
-      if (!navigator.onLine) throw new Error('No hay internet. Usa "Usar un archivo del celular".');
+      if (!navigator.onLine) throw new Error('Falta el archivo: usa "Abrir el archivo".');
       navigator.storage?.persist?.();
       barra.hidden = false;
       modelo = await w.modelManager.downloadModel(url, { progressCallback: ({ loaded, total }) => {
@@ -200,13 +200,7 @@ const previo = leer('hl-modelo');
 if (previo && (await guardados()).some(m => m.url === MODELOS[previo])) cargar(previo, leer('hl-cpu') === '1');
 else {
   botonesArchivo();
-  const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent), instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  // en iPhone lo que baja Safari no pasa al icono: primero se agrega a inicio
-  if (esIphone && !instalada) $('iphone').hidden = false;
-  else if ((new URLSearchParams(location.search).has('auto') || (esIphone && instalada)) && navigator.onLine) {
-    const datos = navigator.connection?.type === 'cellular';
-    // espera a que la pagina quede lista (se recarga sola una vez) y no gasta datos moviles sin preguntar
-    setTimeout(() => { if (!ia && (!datos || confirm('Estás usando datos móviles. ¿Descargar 730 MB de todos modos?'))) cargar('normal'); }, 2500);
-  }
+  // en iPhone el archivo se abre desde el icono de inicio
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('iphone').textContent = 'En iPhone: después del paso 1, toca Compartir ⬆️ → "Añadir a inicio", abre ese ícono y haz el paso 2.';
 }
 </script></body></html>
