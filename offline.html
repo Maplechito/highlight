@@ -96,7 +96,7 @@ function pintar() {
   if (!hist.length) burbuja('assistant', 'Listo, ya funciono sin internet. ¿En qué te ayudo?');
   hist.forEach(m => burbuja(m.role, m.content));
 }
-const limpio = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/\*\*/g, '').trimStart();
+const limpio = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/\*\*/g, '').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\$/g, '').replace(/^#{1,6} /gm, '').trimStart();
 async function responder(texto) {
   hist.push({ role: 'user', content: texto }); burbuja('user', texto);
   const d = burbuja('assistant', '…'); let todo = '';
