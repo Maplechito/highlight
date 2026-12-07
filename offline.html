@@ -51,7 +51,7 @@ let modo = new URLSearchParams(location.search).get('modo') || leer('hl-modo'); 
 const RECUERDA = /(?:^|[.!?¡¿]\s*)((?:recuerda|acu[eé]rdate|no olvides)\b.+|(?:me llamo|mi nombre es|tengo \d+ años|vivo en|me gusta|mi .{2,25} favorit[oa] es)\b[^.!?]*)/i;
 function aprender(t) {
   const m = t.match(RECUERDA); if (!m) return;
-  const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').replace(/^(me llamo|mi nombre es) /i, 'El nombre del usuario es ').trim().slice(0, 140);
+  const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').replace(/^(me llamo|mi nombre es) /i, 'La persona que te escribe se llama ').trim().slice(0, 140);
   if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-12); poner('hl-memoria', JSON.stringify(memoria)); }
 }
 const sistema = () => [soy(MODOS[modo].nombre), MODOS[modo].extra,
