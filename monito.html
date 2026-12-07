@@ -16,7 +16,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixela
 button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;color:#3b2314;font:700 12px system-ui;padding:6px 2px;box-shadow:0 4px 0 #3b2314;touch-action:manipulation}
 </style></head><body>
 <div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div>
-  <div id="elegir" hidden><div><b>Falta Peach 🍑</b><p>Descarga su GIF y elígelo aquí. Solo una vez: se queda guardado en tu celular.</p><a href="https://tenor.com/ejCYPjTVV5d.gif" target="_blank" rel="noopener">1. Descargar el GIF</a><button id="escoger">2. Elegir el GIF</button></div></div>
+  <div id="elegir" hidden><div><b>Falta Peach 🍑</b><p id="pasos">Descarga su GIF y elígelo aquí. Solo una vez: se queda guardado en tu celular.</p><button id="bajar">1. Descargar el GIF</button><button id="escoger">2. Elegir el GIF</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
 <script>
 // Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
@@ -355,6 +355,14 @@ function guardado(modo, valor) {
     a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
 }
 const archivo = $('archivo');
+// descarga directa desde Tenor a la carpeta de Descargas
+$('bajar').onclick = async () => {
+  try {
+    const r = await fetch('https://media.tenor.com/MF5a-DpJBAUAAAAj/monkeypls-monkey-dancing.gif'); if (!r.ok) throw 0;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'peach.gif'; document.body.append(a); a.click(); a.remove();
+    $('pasos').textContent = 'Listo: se guardó como peach.gif en Descargas. Ahora toca el 2 y elígelo.';
+  } catch { location.href = 'https://tenor.com/ejCYPjTVV5d.gif'; }
+};
 $('escoger').onclick = () => { audio(); archivo.click(); };
 archivo.onchange = async () => {
   const f = archivo.files[0]; archivo.value = ''; if (!f) return;
