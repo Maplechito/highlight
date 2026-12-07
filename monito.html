@@ -1,50 +1,56 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Coco, mi monito</title>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content"><title>Peach</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#8fd3ff">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:system-ui;-webkit-user-select:none;user-select:none}
 body{display:flex;flex-direction:column;height:100dvh}
 #caja{flex:1;min-height:0;position:relative}
-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-#globo{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:80%;background:#fff;border:3px solid #3b2314;border-radius:14px;padding:8px 14px;font-weight:700;color:#3b2314;text-align:center;white-space:nowrap}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#globo{position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:86%;max-height:34%;overflow:auto;box-sizing:border-box;background:#fff;border:3px solid #3b2314;border-radius:16px;padding:9px 14px;font-weight:700;color:#3b2314;text-align:center}
 #globo:empty{display:none}
-#salir{position:absolute;left:10px;top:calc(12px + env(safe-area-inset-top));text-decoration:none;background:#fff;border:3px solid #3b2314;border-radius:12px;padding:6px 10px;color:#3b2314;font-weight:700}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#6b4a2b;border-top:4px solid #3b2314}
-button{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;color:#3b2314;font:700 13px system-ui;padding:8px 2px;box-shadow:0 4px 0 #3b2314;touch-action:manipulation}
-button b{display:block;font-size:24px;line-height:1.2}
+.chico{position:absolute;top:calc(10px + env(safe-area-inset-top));text-decoration:none;background:#fff;border:3px solid #3b2314;border-radius:12px;padding:6px 10px;color:#3b2314;font:700 13px system-ui}
+#elegir{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(30,60,90,.55);padding:20px}
+#elegir[hidden]{display:none}
+#elegir div{background:#fff;border:3px solid #3b2314;border-radius:18px;padding:18px;max-width:320px;text-align:center;color:#3b2314}
+#elegir a,#elegir button{display:block;width:100%;box-sizing:border-box;margin-top:10px;text-decoration:none;font-size:15px;padding:11px}
+form{display:flex;gap:8px;padding:8px 10px 0;background:#6b4a2b;border-top:4px solid #3b2314}
+form input{flex:1;min-width:0;border:3px solid #3b2314;border-radius:12px;padding:9px 12px;font-size:15px;-webkit-user-select:text;user-select:text}
+form button{width:52px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#6b4a2b}
+button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;color:#3b2314;font:700 12px system-ui;padding:6px 2px;box-shadow:0 4px 0 #3b2314;touch-action:manipulation}
+button b{display:block;font-size:22px;line-height:1.2}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314}
-button.on{background:#ffcf3f}
-#migif{position:absolute;right:10px;bottom:10px;padding:7px 10px;font-size:12px}
+button.on{background:#ff8fa3}
 </style></head><body>
-<div id="caja"><canvas id="c"></canvas><a id="salir" href="./">←</a><div id="globo" aria-live="polite"></div><button id="migif">🖼️ Usar mi GIF</button><input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
+<div id="caja"><canvas id="c"></canvas><a class="chico" href="./" style="left:10px">←</a><button class="chico" id="cambiar" style="right:10px" title="Cambiar GIF">🖼️</button><div id="globo" aria-live="polite"></div>
+  <div id="elegir" hidden><div><b>Falta Peach 🍑</b><p>Descarga su GIF y elígelo aquí. Solo una vez: se queda guardado en tu celular.</p><a href="https://tenor.com/ejCYPjTVV5d.gif" target="_blank" rel="noopener">1. Descargar el GIF</a><button id="escoger">2. Elegir el GIF</button></div></div>
+  <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
+<form id="f"><input id="t" placeholder="Dile algo a Peach…" autocomplete="off" maxlength="300"><button>➤</button></form>
 <nav>
-  <button id="baila"><b>🎵</b><span>Baila</span></button>
-  <button id="cabeza"><b>⚽</b><span>A la cabeza</span></button>
-  <button id="lanza"><b>🤾</b><span>Lanzar</span></button>
-  <button id="oye"><b>🎤</b><span>Háblale</span></button>
+  <button data-a="baila"><b>🎵</b>Baila</button>
+  <button data-a="saluda"><b>👋</b>Saluda</button>
+  <button data-a="cabeza"><b>🏖️</b>Cabeza</button>
+  <button data-a="agarra"><b>🤲</b>Agarra</button>
+  <button id="oye"><b>🎤</b>Hablar</button>
 </nav>
 <script>
-// Coco: un monito en un jardín, dibujado todo por código (sin imágenes, funciona sin internet)
-const cv = document.getElementById('c'), g = cv.getContext('2d'), globo = document.getElementById('globo');
-const ANCHO = 120;
-let W = ANCHO, H = 200, SUELO = 170, fondo;
-const C = { linea: '#3b2314' };
+// Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
+const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), globo = $('globo');
+let W = 120, H = 200, SUELO = 170, fondo, mio = null, reloj = 0;
+const mono = { x: 60, dir: -1, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, meta: null, hx: 60, hy: 120 };
+const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 9, giro: 0, estado: 'libre' };
 
 function elipse(x, y, rx, ry, color, d = g) {
   d.fillStyle = color;
-  for (let j = -Math.ceil(ry); j <= ry; j++) {
-    const k = 1 - (j * j) / (ry * ry); if (k < 0) continue;
-    const a = Math.round(rx * Math.sqrt(k));
-    d.fillRect(Math.round(x) - a, Math.round(y) + j, a * 2 + 1, 1);
-  }
+  for (let j = -Math.ceil(ry); j <= ry; j++) { const k = 1 - (j * j) / (ry * ry); if (k < 0) continue; const a = Math.round(rx * Math.sqrt(k)); d.fillRect(Math.round(x) - a, Math.round(y) + j, a * 2 + 1, 1); }
 }
-const bola = (x, y, rx, ry, color) => { elipse(x, y, rx + 1, ry + 1, C.linea); elipse(x, y, rx, ry, color); };
-const cuadro = (x, y, w, h, color, d = g) => { d.fillStyle = color; d.fillRect(Math.round(x), Math.round(y), w, h); };
+const cuadro = (x, y, w, h, color, d = g) => { d.fillStyle = color; d.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
 // ---- jardín ----
 function jardin() {
   fondo = document.createElement('canvas'); fondo.width = W; fondo.height = H; const d = fondo.getContext('2d');
-  ['#6cc3ff', '#83ceff', '#9cd9ff', '#b8e6ff'].forEach((c, i) => cuadro(0, i * SUELO / 4, W, Math.ceil(SUELO / 4), c, d));
-  elipse(W - 18, 22, 11, 11, '#ffd93b', d); elipse(W - 18, 22, 8, 8, '#fff08a', d);
-  for (const [x, y] of [[22, 38], [76, 58]]) { elipse(x, y, 12, 5, '#fff', d); elipse(x + 8, y - 3, 8, 5, '#fff', d); elipse(x - 7, y - 2, 6, 4, '#fff', d); }
+  ['#6cc3ff', '#83ceff', '#9cd9ff', '#b8e6ff'].forEach((c, i) => cuadro(0, i * SUELO / 4, W, Math.ceil(SUELO / 4) + 1, c, d));
+  elipse(W - 18, 34, 11, 11, '#ffd93b', d); elipse(W - 18, 34, 8, 8, '#fff08a', d);
+  for (const [x, y] of [[22, 46], [76, 66]]) { elipse(x, y, 12, 5, '#fff', d); elipse(x + 8, y - 3, 8, 5, '#fff', d); elipse(x - 7, y - 2, 6, 4, '#fff', d); }
   const base = SUELO - 22;
   for (let x = 4; x < W; x += 14) { cuadro(x - 1, base - 17, 9, 25, '#8a6a45', d); cuadro(x, base - 16, 7, 24, '#e8c99a', d); cuadro(x + 1, base - 19, 5, 3, '#e8c99a', d); }
   cuadro(0, base - 9, W, 3, '#c9a574', d);
@@ -55,89 +61,18 @@ function jardin() {
   for (let i = 0; i < 14; i++) { const x = 4 + az(W - 8), y = i < 7 ? base + 12 + az(10) : SUELO + 8 + az(Math.max(1, H - SUELO - 12)), c = ['#ff6fa5', '#fff', '#ffd93b', '#b388ff'][i % 4]; cuadro(x, y + 2, 1, 3, '#2f7d2f', d); cuadro(x - 2, y, 5, 1, c, d); cuadro(x, y - 2, 1, 5, c, d); cuadro(x, y, 1, 1, '#ff9e2c', d); }
 }
 function medir() {
-  const r = cv.getBoundingClientRect(); W = ANCHO; H = Math.max(110, Math.round(ANCHO * r.height / r.width));
-  if (r.width > r.height) { H = 150; W = Math.round(H * r.width / r.height); }
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  W = 120; H = Math.max(110, Math.round(120 * r.height / r.width)); if (r.width > r.height) { H = 150; W = Math.round(H * r.width / r.height); }
   cv.width = W; cv.height = H; SUELO = H - Math.max(14, Math.round(H * 0.14)); g.imageSmoothingEnabled = false; jardin();
-  mono.x = W / 2; pelota.x = Math.min(pelota.x, W - 10); pelota.y = Math.min(pelota.y, SUELO - pelota.r);
+  mono.x = Math.min(mono.x, W - 25); pelota.x = Math.min(pelota.x, W - 12); pelota.y = Math.min(pelota.y || H, SUELO - pelota.r);
 }
 
-// ---- estado ----
-const mono = { x: 60, hx: 60, hy: 100, baile: 0, golpe: 0, feliz: 0, dir: 1, camina: 0 };
-const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 8, giro: 0, estado: 'libre', quieta: 0 };
-let reloj = 0, toques = 0, hablaHasta = 0;
-const di = (t, ms = 1800) => { globo.textContent = t; hablaHasta = reloj + ms / 1000; };
-
-// ---- el monito (sprite de pixeles grandes) ----
-const S = 3;
-const TINTA = { o: '#5a2408', b: '#b8743c', c: '#ffedc2', r: '#ff9d9d', k: '#14080a', y: '#ffc21c', R: '#e6232a', B: '#1747a6', g: '#0c8f55' };
-const CABEZA = [
-  '....oooooooooo....',
-  '..oobbbbbbbbbboo..',
-  '..obbbbbbbbbbbbo..',
-  '.obbcccbbbbcccbbo.',
-  'oobcccccbbcccccboo',
-  'oroccccccccccccoro',
-  'orocckcccccckccoro',
-  'oobcckcccccckccboo',
-  '.obrrcccoocccrrbo.',
-  '.obccoccccccoccbo.',
-  '..obccooooooccbo..',
-  '...obbccccccbbo...',
-  '....oooooooooo....'];
-const CUERPO = ['..oooooooo..', '.obbbbbbbbo.', '.obbccccbbo.', '.obccccccbo.', '.obbccccbbo.', '..obbbbbbo..'];
-const BRAZO_ABAJO = ['..oo', '.obo', 'obo.', 'oco.', '.o..'];
-const BRAZO_ARRIBA = ['.oo....', 'occo...', 'occbo..', '.obbo..', '..obbo.', '...obbo', '....ooo'];
-const PIE = ['obbo..', 'occcco', '.oooo.'];
-const COLA = ['.ooo..', 'obbbo.', 'ob.obo', '.o.obo', '..obbo', 'obbbo.', '.ooo..'];
-function sprite(filas, x, y, espejo, corre, t0 = S) {
-  filas.forEach((f, j) => {
-    const d = corre ? corre(j) : 0;
-    for (let i = 0; i < f.length; i++) { const t = f[espejo ? f.length - 1 - i : i]; if (t !== '.') cuadro(x + (i + d) * t0, y + j * t0, t0, t0, TINTA[t]); }
-  });
-}
-function dibujaMono() {
-  if (mio) return dibujaMio();
-  const bailando = mono.baile > 0, paso = Math.floor(reloj * 9) % 8;
-  // 8 poses: se mece de lado a lado, rebota y alterna brazos
-  const lado = bailando ? [-3, -2, 0, 2, 3, 2, 0, -2][paso] : 0;
-  const salto = bailando ? [0, 1, 2, 1, 0, 1, 2, 1][paso] : mono.golpe > 0 ? -1 : (Math.sin(reloj * 2.4) > 0.6 ? 1 : 0);
-  const anda = mono.camina ? (Math.floor(reloj * 8) % 2 ? 1 : -1) : 0;
-  const x = Math.round(mono.x), pie = SUELO + 2;
-  const cx = x + Math.round(lado / 2) * S, cy = pie - 8 * S - salto * S;        // arriba del cuerpo
-  const hx = x + lado * S, tope = cy - 11 * S;                                  // arriba de la cabeza
-  mono.hx = hx; mono.hy = tope + 14;
-  elipse(x, pie, 22 - salto * 2, 3, '#4a9e36');
-  const mueve = Math.round(bailando ? -lado / 3 : Math.sin(reloj * 1.7));
-  sprite(COLA, mono.dir > 0 ? cx - 11 * S : cx + 5 * S, cy - S + mueve * S, mono.dir < 0);
-  const sube = bailando ? [lado > 1 ? 1 : 0, lado < -1 ? 1 : 0] : [Math.max(0, anda), Math.max(0, -anda)];
-  sprite(PIE, x - 7 * S, pie - 3 * S - sube[0] * S, true);
-  sprite(PIE, x + S, pie - 3 * S - sube[1] * S, false);
-  sprite(CUERPO, cx - 6 * S, cy);
-  // cabeza: al bailar se ladea
-  const ladea = j => Math.abs(lado) >= 2 ? Math.sign(lado) * (j < 5 ? 1 : 0) : 0;
-  const cara = CABEZA.slice();
-  const cierra = (bailando && Math.abs(lado) >= 2) || mono.feliz > 0 || mono.golpe > 0 || reloj % 3.4 < 0.14;
-  if (cierra) { cara[6] = 'oroccccccccccccoro'; cara[7] = 'oobckkkcccckkkcboo'; }
-  if (bailando || mono.feliz > 0) { cara[9] = '.obccooooooooccbo.'; cara[10] = '..obccorrrroccbo..'; }
-  sprite(cara, hx - 9 * S, tope, false, ladea);
-  // brazos
-  let arriba = [false, false];
-  if (bailando) arriba = [lado > 0, lado <= 0];
-  else if (mono.feliz > 0) arriba = [true, true];
-  const abre = pelota.estado === 'cabeza' && !bailando ? 1 : 0;
-  [0, 1].forEach(i => {
-    const der = i === 1;
-    if (arriba[i]) sprite(BRAZO_ARRIBA, der ? cx + 5 * S : cx - 12 * S, cy - 5 * S, der);
-    else sprite(BRAZO_ABAJO, der ? cx + (4 + abre) * S : cx - (8 + abre) * S, cy + (1 - abre) * S, der);
-  });
-}
-// ---- tu propio GIF: se lee del celular y se guarda solo ahí (no se sube a ningún lado) ----
-let mio = null;
+// ---- lectura del GIF ----
 function prepara(imagen, w, h, dur) {
   const k = Math.min(1, 128 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
   const d = c.getContext('2d', { willReadFrequently: true }); d.imageSmoothingEnabled = false; d.drawImage(imagen, 0, 0, c.width, c.height);
   const W2 = c.width, H2 = c.height, datos = d.getImageData(0, 0, W2, H2), px = datos.data;
-  if (px[3] > 200) {   // trae fondo liso: se quita desde las orillas
+  if (px[3] > 200) {   // fondo liso: se quita desde las orillas
     const f = [px[0], px[1], px[2]], cola = [], visto = new Uint8Array(W2 * H2), mira = i => { if (!visto[i] && Math.abs(px[i * 4] - f[0]) + Math.abs(px[i * 4 + 1] - f[1]) + Math.abs(px[i * 4 + 2] - f[2]) < 40) { visto[i] = 1; cola.push(i); } };
     for (let x = 0; x < W2; x++) { mira(x); mira((H2 - 1) * W2 + x); } for (let y = 0; y < H2; y++) { mira(y * W2); mira(y * W2 + W2 - 1); }
     while (cola.length) { const i = cola.pop(), x = i % W2; px[i * 4 + 3] = 0; if (x > 0) mira(i - 1); if (x < W2 - 1) mira(i + 1); if (i >= W2) mira(i - W2); if (i < W2 * (H2 - 1)) mira(i + W2); }
@@ -146,9 +81,36 @@ function prepara(imagen, w, h, dur) {
   let x0 = W2, x1 = 0, y0 = H2, y1 = 0;
   for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (px[(y * W2 + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
   if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W2; y1 = H2; }
-  let suma = 0, n = 0;   // dónde está la cabeza, para ponerle el gorro
+  let suma = 0, n = 0;
   for (let y = y0; y < y0 + (y1 - y0) * 0.3; y++) for (let x = 0; x < W2; x++) if (px[(y * W2 + x) * 4 + 3] > 128) { suma += x; n++; }
-  return { c, dur: Math.max(0.03, dur), x0, x1, y0, y1, centro: n ? suma / n : (x0 + x1) / 2 };
+  return { c, px, dur: Math.max(0.03, dur), x0, x1, y0, y1, centro: n ? suma / n : (x0 + x1) / 2 };
+}
+// busca los ojos y los colores para animar la boca, el parpadeo y el saludo
+function rasgos(q) {
+  const { px, c, x0, x1, y0, y1 } = q, negros = [], veces = {};
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * c.width + x) * 4; if (px[i + 3] < 128) continue;
+    const s = px[i] + px[i + 1] + px[i + 2];
+    if (s < 90 && y < y0 + (y1 - y0) * 0.7) negros.push([x, y]);
+    else { const k = `rgb(${px[i]},${px[i + 1]},${px[i + 2]})`; veces[k] = veces[k] || { n: 0, s }; veces[k].n++; }
+  }
+  const orden = Object.entries(veces).sort((a, b) => b[1].n - a[1].n);
+  const oscuro = orden.slice(0, 4).sort((a, b) => a[1].s - b[1].s)[0], borde = oscuro?.[0] || '#903000';
+  const pelo = orden.find(([k, v]) => k !== borde && v.s > oscuro[1].s && v.s < 600)?.[0] || '#c89060';
+  let ojos = null;
+  if (negros.length > 1) {
+    const medio = (Math.min(...negros.map(p => p[0])) + Math.max(...negros.map(p => p[0]))) / 2;
+    const lados = [negros.filter(p => p[0] < medio), negros.filter(p => p[0] >= medio)];
+    if (lados[0].length && lados[1].length) {
+      const marco = l => ({ x0: Math.min(...l.map(p => p[0])), x1: Math.max(...l.map(p => p[0])) + 1, y0: Math.min(...l.map(p => p[1])), y1: Math.max(...l.map(p => p[1])) + 1 });
+      const [a, b] = lados.map(marco), sep = (b.x0 + b.x1) / 2 - (a.x0 + a.x1) / 2;
+      if (sep > (x1 - x0) * 0.12) {
+        const i = (Math.max(0, a.y0 - 1) * c.width + a.x0) * 4;
+        ojos = { a, b, sep, piel: `rgb(${px[i]},${px[i + 1]},${px[i + 2]})` };
+      }
+    }
+  }
+  return { pelo, borde, ojos };
 }
 async function leerGif(blob) {
   const cuadros = [];
@@ -158,70 +120,214 @@ async function leerGif(blob) {
     for (let i = 0; i < Math.min(d.tracks.selectedTrack.frameCount, 150); i++) { const { image } = await d.decode({ frameIndex: i }); cuadros.push(prepara(image, image.displayWidth, image.displayHeight, (image.duration || 100000) / 1e6)); image.close(); }
   } else { const b = await createImageBitmap(blob); cuadros.push(prepara(b, b.width, b.height, 0.1)); }
   const u = { x0: Math.min(...cuadros.map(q => q.x0)), x1: Math.max(...cuadros.map(q => q.x1)), y0: Math.min(...cuadros.map(q => q.y0)), y1: Math.max(...cuadros.map(q => q.y1)) };
-  return { cuadros, u, total: cuadros.reduce((a, q) => a + q.dur, 0) };
+  return { cuadros, u, total: cuadros.reduce((a, q) => a + q.dur, 0), r: rasgos(cuadros[0]) };
 }
-function dibujaMio() {
-  const bailando = mono.baile > 0, { cuadros, u, total } = mio;
+
+// ---- dibujo de Peach ----
+function dibujaPeach() {
+  if (!mio) return;
+  const { cuadros, u, total, r } = mio, bailando = mono.baile > 0, corre = !!mono.meta, habla = hablando();
   let q = cuadros[0];
   if (bailando) { let t = reloj % total; for (const f of cuadros) { q = f; if ((t -= f.dur) < 0) break; } }
-  const k = 58 / Math.max(u.x1 - u.x0, u.y1 - u.y0), quieto = cuadros.length < 2;
-  const lado = bailando && quieto ? Math.round(Math.sin(reloj * 9) * 7) : 0, bote = bailando && quieto ? Math.round(Math.abs(Math.sin(reloj * 9)) * 5) : !bailando && Math.sin(reloj * 2.4) > 0.6 ? 1 : 0;
-  const x = mono.x - (u.x0 + u.x1) / 2 * k + lado, y = SUELO + 2 - u.y1 * k - bote;
-  elipse(mono.x, SUELO + 2, 22, 3, '#4a9e36');
-  g.drawImage(q.c, Math.round(x), Math.round(y), Math.round(q.c.width * k), Math.round(q.c.height * k));
-  mono.hx = Math.round(x + q.centro * k); mono.hy = Math.round(y + q.y0 * k) + 14;
+  const k = 60 / Math.max(u.x1 - u.x0, u.y1 - u.y0), fijo = cuadros.length < 2;
+  let alto = 0, gira = 0, anchoX = 1, altoY = 1;
+  if (mono.salto > 0) alto = Math.sin((1 - mono.salto / 0.7) * Math.PI) * 30;
+  else if (corre) { alto = Math.abs(Math.sin(reloj * 16)) * 5; gira = mono.dir * 0.12; }
+  else if (bailando && fijo) { alto = Math.abs(Math.sin(reloj * 9)) * 5; gira = Math.sin(reloj * 9) * 0.15; }
+  else if (mono.saludo > 0) gira = Math.sin(reloj * 7) * 0.07;
+  else if (habla) { alto = Math.abs(Math.sin(reloj * 11)) * 2; altoY = 1 + Math.sin(reloj * 22) * 0.025; anchoX = 2 - altoY; }
+  else if (mono.golpe > 0) { altoY = 0.9; anchoX = 1.08; }
+  else altoY = 1 + Math.sin(reloj * 2.4) * 0.015;
+  const cx = (u.x0 + u.x1) / 2, ancho = (u.x1 - u.x0) * k, estatura = (u.y1 - u.y0) * k;
+  elipse(mono.x, SUELO + 2, Math.max(8, 20 - alto / 3), 3, '#4a9e36');
+  g.save(); g.translate(Math.round(mono.x), Math.round(SUELO + 3 - alto)); g.rotate(gira); g.scale((mono.dir > 0 ? -1 : 1) * anchoX, altoY);
+  const X = x => (x - cx) * k, Y = y => (y - u.y1) * k;
+  if (mono.saludo > 0) {   // patita que saluda
+    const a = Math.sin(reloj * 13) * 6, x = ancho / 2 + 2, y = -estatura * 0.5;
+    for (const [dx, dy] of [[-10, 8], [-6, 4], [-2, 0], [1 + a / 3, -5], [3 + a / 2, -10]]) elipse(x + dx, y + dy, 4, 4, r.borde);
+    for (const [dx, dy] of [[-10, 8], [-6, 4], [-2, 0], [1 + a / 3, -5]]) elipse(x + dx, y + dy, 2, 2, r.pelo);
+    elipse(x + 4 + a, y - 15, 6, 6, r.borde); elipse(x + 4 + a, y - 15, 4, 4, '#ffe9c4');
+  }
+  g.drawImage(q.c, X(0), Y(0), q.c.width * k, q.c.height * k);
+  if (r.ojos && !bailando) {
+    const { a, b, sep, piel } = r.ojos;
+    if (mono.duerme > 0 || reloj % 3.6 < 0.13) for (const o of [a, b]) { cuadro(X(o.x0) - 1, Y(o.y0) - 1, (o.x1 - o.x0) * k + 2, (o.y1 - o.y0) * k + 2, piel); cuadro(X(o.x0) - 1, Y((o.y0 + o.y1) / 2), (o.x1 - o.x0) * k + 2, 2, '#2a1208'); }
+    if (habla && Math.floor(reloj * 8) % 2) {   // boca que se abre al hablar
+      const mx = X((a.x0 + a.x1 + b.x0 + b.x1) / 4), my = Y((a.y0 + a.y1) / 2) + sep * k * 0.47, rx = Math.max(3, sep * k * 0.2);
+      elipse(mx, my, rx + 1, rx, r.borde); elipse(mx, my, rx - 1, rx - 2, '#3a0d05'); elipse(mx, my + rx / 2, rx - 2, 1, '#ff7b86');
+    }
+  }
+  g.restore();
+  mono.hx = mono.x + (q.centro - cx) * k * (mono.dir > 0 ? -1 : 1); mono.hy = SUELO + 3 - alto + (q.y0 - u.y1) * k + 14;
+  if (mono.duerme > 0) { g.fillStyle = '#1e3a6e'; g.font = 'bold 9px monospace'; for (let i = 0; i < 3; i++) { const f = (reloj * 0.5 + i / 3) % 1; g.fillText('z', mono.hx + 16 + f * 12, mono.hy - 6 - f * 22); } }
 }
-const archivoGif = document.getElementById('archivo'), botonGif = document.getElementById('migif');
-function caja(modo, valor) {
-  return new Promise((ok, mal) => { const a = indexedDB.open('coco', 1); a.onupgradeneeded = () => a.result.createObjectStore('c'); a.onerror = () => mal(a.error);
-    a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : modo === 'borrar' ? c.delete('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
-}
-const pintaGif = () => { botonGif.textContent = mio ? '↩️ Volver a Coco' : '🖼️ Usar mi GIF'; };
-botonGif.onclick = () => { if (mio) { mio = null; pintaGif(); caja('borrar').catch(() => {}); di('¡Soy Coco otra vez!'); } else archivoGif.click(); };
-archivoGif.onchange = async () => {
-  const f = archivoGif.files[0]; archivoGif.value = ''; if (!f) return;
-  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); pintaGif(); caja('guardar', f).catch(() => {}); di('¡Mira mi nuevo yo!'); } catch { di('No pude abrir esa imagen'); }
-};
-caja('leer').then(async f => { if (f) { mio = await leerGif(f); pintaGif(); } }).catch(() => {});
-
+// pelota de playa de gajos de colores
+const GAJOS = ['#ef2f3c', '#ffffff', '#1f6fe0', '#ffd21f', '#ffffff', '#21b35a', '#ff8a1f', '#ffffff'];
 function dibujaPelota() {
-  const { x, y, r, giro } = pelota;
-  elipse(x, SUELO + 2, Math.max(2, r - (SUELO - y) / 25), 2, '#4a9e36');
-  bola(x, y, r, r, '#fff');
-  for (let i = 0; i < 3; i++) { const a = giro + i * 2.094; elipse(x + Math.cos(a) * 4.5, y + Math.sin(a) * 4.5, 2, 2, '#e8453c'); }
-  elipse(x, y, 2, 2, '#2f6bd8');
+  const { x, y, r, giro } = pelota, X = Math.round(x), Y = Math.round(y);
+  if (pelota.estado === 'libre') elipse(x, SUELO + 2, Math.max(2, r - (SUELO - y) / 25), 2, '#4a9e36');
+  elipse(X, Y, r + 1, r + 1, '#3b2314');
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+    if (i * i + j * j > r * r + r) continue;
+    const a = (Math.atan2(j, i) + giro) / (Math.PI * 2);
+    cuadro(X + i, Y + j, 1, 1, GAJOS[Math.floor((a - Math.floor(a)) * 8)]);
+  }
+  elipse(X, Y, 2, 2, '#fff'); cuadro(X - r + 3, Y - r + 3, 2, 2, '#fff');
 }
+
+// ---- voz tierna ----
+let vozEs = null, finHabla = 0, hastaGlobo = 0, actual = null;
+const buscaVoz = () => { const v = speechSynthesis.getVoices(); vozEs = v.find(x => /es[-_](MX|US)/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; };
+if (window.speechSynthesis) { buscaVoz(); speechSynthesis.onvoiceschanged = buscaVoz; }
+const hablando = () => reloj < finHabla;
+function di(texto) {
+  globo.textContent = texto; const seg = Math.max(1.4, texto.length * 0.075); finHabla = reloj + seg; hastaGlobo = reloj + seg + 3;
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = actual = new SpeechSynthesisUtterance(texto.replace(/peach/gi, 'Pich').replace(/\p{Extended_Pictographic}/gu, ''));
+  u.lang = vozEs?.lang || 'es-MX'; if (vozEs) u.voice = vozEs; u.pitch = 1.85; u.rate = 1.08;
+  u.onstart = () => { if (actual === u) finHabla = reloj + seg * 2; }; u.onend = () => { if (actual === u) { finHabla = 0; hastaGlobo = reloj + 3; } };
+  speechSynthesis.speak(u);
+}
+const al = l => l[Math.floor(Math.random() * l.length)];
+
+// ---- acciones ----
+const FRASES = {
+  baila: ['¡Mírame, humano, estoy bailando!', '¡Esta es mi canción favorita, humano!', '¡Baila conmigo, humano!'],
+  saluda: ['¡Hola, humano! Soy Peach.', '¡Holiii, humano! Qué bueno verte.', 'Te saludo con mi patita, humano.'],
+  cabeza: ['¡Mira, humano, sin manos!', 'La pelota en mi cabecita. ¡No me muevas!'],
+  corre: ['¡Voy corriendo, humano!', '¡Allá voy, allá voy!'],
+  agarra: ['¡Yo la agarro, humano!', '¡Esa pelota es mía!'],
+  lanza: ['¡Ahí te va, humano!', '¡Atrápala, humano!'],
+  salta: ['¡Wiii! ¿Viste qué alto, humano?', '¡Brinco!'],
+  duerme: ['Me dio sueñito, humano… buenas noches.', 'Voy a cerrar mis ojitos un ratito.'],
+  ven: ['¡Ya voy contigo, humano!', 'Aquí estoy, humano.'],
+  para: ['Ya me quedo quietecito, humano.', 'Está bien, humano, me calmo.']
+};
+let musica = null, ac = null;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+function sonar(hz, dur, tipo = 'square', vol = 0.035) {
+  if (!ac) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
+  o.type = tipo; o.frequency.value = hz; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+function tocar() {
+  parar(); let n = 0; const notas = [523, 0, 659, 784, 0, 659, 880, 784, 698, 0, 587, 698, 0, 784, 659, 587];
+  musica = setInterval(() => { const f = notas[n % 16], baja = hablando() ? 0.3 : 1; if (f) sonar(f, 0.14, 'square', 0.03 * baja); if (n % 2 === 0) sonar(n % 4 ? 196 : 131, 0.18, 'triangle', 0.1 * baja); n++; }, 150);
+}
+function parar() { clearInterval(musica); musica = null; }
+function soltar(vx, vy) { pelota.estado = 'libre'; pelota.vx = vx; pelota.vy = vy; }
+function aLaCabeza() { pelota.estado = 'cabeza'; pelota.vx = pelota.vy = 0; sonar(520, 0.09); }
+function hacer(a, callado) {
+  if (a !== 'duerme') mono.duerme = 0;
+  if (a !== 'cabeza') { mono.baile = 0; mono.saludo = 0; parar(); }
+  mono.meta = null;
+  if (a === 'baila') { mono.baile = 15; tocar(); }
+  if (a === 'saluda') mono.saludo = 3;
+  if (a === 'cabeza') aLaCabeza();
+  if (a === 'corre' || a === 'agarra') {
+    if (pelota.estado === 'libre') mono.meta = { pelota: true, agarrar: a === 'agarra' };
+    else if (a === 'agarra') pelota.estado = 'agarrada';
+    else { soltar(pelota.x > W / 2 ? -90 : 90, -150); mono.meta = { pelota: true }; }
+  }
+  if (a === 'lanza') soltar((mono.x < W / 2 ? 1 : -1) * (30 + Math.random() * 40), -240);
+  if (a === 'salta') { mono.salto = 0.7; sonar(660, 0.15); }
+  if (a === 'duerme') mono.duerme = 12;
+  if (a === 'ven') mono.meta = { x: W / 2 };
+  if (!callado) di(al(FRASES[a]));
+}
+
+// ---- entender lo que dice el humano ----
+const ORDENES = [['para', /\b(para|quieto|alto|detente|basta|calmate)\b(?! (la|tu|su) cabeza)/], ['baila', /\bbail/], ['cabeza', /\bcabeza\b/], ['agarra', /agarr|atrapa|recoge|toma la/],
+  ['corre', /\bcorre\b|ve por|ve a la pelota|busca la pelota/], ['saluda', /salud|\bhola\b|\badios\b|\bbye\b/], ['salta', /\bsalta|brinca/], ['duerme', /duerm|a dormir|descansa/],
+  ['lanza', /lanza|avienta|\btira|patea|suelta|pasa(me)? la/], ['ven', /\bven\b|acercate|al centro/]];
+const llano = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿¡]/g, '').trim();
+const chat = 'peach' + Math.random().toString(36).slice(2, 12);
+let pensando = false;
+async function platica(texto) {
+  let k = ''; try { k = localStorage.getItem('hk') || ''; } catch {}
+  if (!k || !navigator.onLine) throw 0;
+  const base = (await (await fetch('enlace.json?' + Date.now(), { cache: 'no-store' })).json()).url.replace(/\/?$/, '/');
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
+  try { const r = await fetch(base + 'api/peach', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ k, chat, texto }), signal: c.signal }); if (!r.ok) throw 0; return (await r.json()).txt; }
+  finally { clearTimeout(t); }
+}
+// respuestas propias para cuando la computadora no está
+function sola(t) {
+  if (/como estas|que tal|como te va/.test(t)) return '¡Muy bien, humano! Contento de que estés aquí. ¿Y tú?';
+  if (/como te llamas|quien eres|tu nombre/.test(t)) return 'Soy Peach, humano. Significa durazno en inglés.';
+  if (/te quiero|te amo|bonito|lindo|tierno/.test(t)) return '¡Aaaw, humano! Yo también te quiero mucho.';
+  if (/que haces|que estas haciendo/.test(t)) return 'Estoy en mi jardín cuidando mi pelota, humano.';
+  if (/gracias/.test(t)) return '¡De nada, humano!';
+  if (/triste|mal dia|cansad/.test(t)) return 'Ay, humano… si quieres te hago un bailecito para que sonrías.';
+  if (/comer|comida|hambre|platano|durazno/.test(t)) return '¡Mmm! A mí me encantan los duraznos, humano.';
+  return al(['Te escucho, humano. Cuéntame más.', '¡Uh uh! Dime otra cosa, humano.', 'Humano, ¿quieres que baile o que agarre la pelota?']);
+}
+async function oir(frase) {
+  const t = llano(frase); if (!t) return;
+  const orden = ORDENES.find(([, re]) => re.test(t)), pregunta = /\?|^(que|como|por que|porque|cual|quien|cuando|donde|sabes|te gusta)\b/.test(t) || t.split(/\s+/).length > 7;
+  if (orden && !pregunta) return hacer(orden[0]);
+  if (pensando) return;
+  pensando = true; globo.textContent = '…'; hastaGlobo = reloj + 45;
+  try {
+    let r = await platica(frase);
+    const marcas = [...r.matchAll(/\[(\w+)\]/g)].map(m => m[1]).filter(a => FRASES[a]);
+    r = r.replace(/\[\w+\]/g, '').replace(/[*#_`]/g, '').trim();
+    marcas.forEach(a => hacer(a, true)); di(r || al(FRASES[marcas[0] || 'saluda']));
+  } catch { if (orden) hacer(orden[0]); else di(sola(t)); }
+  pensando = false;
+}
+$('f').onsubmit = e => { e.preventDefault(); audio(); const v = $('t').value; $('t').value = ''; $('t').blur(); oir(v); };
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { audio(); hacer(b.dataset.a); });
+
+// ---- micrófono ----
+const Oido = window.SpeechRecognition || window.webkitSpeechRecognition, botonOye = $('oye');
+let oido = null, escuchando = false;
+function dejarDeOir(aviso) { escuchando = false; botonOye.classList.remove('on'); try { oido?.abort(); } catch {} oido = null; if (aviso) di(aviso); }
+botonOye.onclick = () => {
+  audio();
+  if (escuchando) return dejarDeOir('Ya no te escucho, humano.');
+  if (!Oido) return di('Este navegador no me deja oírte, humano. Escríbeme.');
+  escuchando = true; botonOye.classList.add('on'); di('Te escucho, humano.');
+  const empezar = () => {
+    if (!escuchando) return;
+    oido = new Oido(); oido.lang = 'es-MX'; oido.continuous = true;
+    oido.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal && !hablando()) oir(e.results[i][0].transcript); };   // no se oye a sí mismo
+    oido.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') dejarDeOir('Dame permiso del micrófono, humano.'); else if (e.error === 'network') dejarDeOir('Para oírte necesito internet, humano.'); };
+    oido.onend = () => { if (escuchando) setTimeout(empezar, 300); };
+    try { oido.start(); } catch { dejarDeOir('No pude usar el micrófono, humano.'); }
+  };
+  empezar();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); window.speechSynthesis?.cancel(); } });
 
 // ---- movimiento ----
-function aLaCabeza() { pelota.estado = 'cabeza'; pelota.vx = pelota.vy = 0; sonar(520, 0.08); di('¡Mira, sin manos!'); }
-function lanzar(vx, vy) { pelota.estado = 'libre'; pelota.vx = vx; pelota.vy = vy; pelota.quieta = 0; sonar(300, 0.08); }
 function mover(dt) {
-  mono.baile = Math.max(0, mono.baile - dt); mono.golpe = Math.max(0, mono.golpe - dt); mono.feliz = Math.max(0, mono.feliz - dt); mono.camina = 0;
-  if (!mono.baile && botonBaile.classList.contains('on')) pintaBaile();
-  if (hablaHasta && reloj > hablaHasta) { globo.textContent = ''; hablaHasta = 0; }
-  const p = pelota;
-  if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 14 - p.r; p.giro += dt; return; }
-  if (p.estado === 'mano') return;
-  p.vy += 330 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vx * dt / p.r;
-  if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.8; sonar(180, 0.04); }
-  if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * 0.8; sonar(180, 0.04); }
-  if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * 0.6; }
-  if (p.y > SUELO - p.r) { p.y = SUELO - p.r; if (p.vy > 40) sonar(140, 0.05); p.vy = p.vy > 30 ? -p.vy * 0.68 : 0; p.vx *= 0.985; }
-  // cabezazo
-  const dx = p.x - mono.hx, dy = p.y - mono.hy, dist = Math.hypot(dx, dy);
-  if (p.vy > 20 && dy < 0 && dist < 24 + p.r) {
-    p.vx = dx * 6 + (Math.random() - 0.5) * 20; p.vy = -Math.max(130, p.vy * 0.8); mono.golpe = 0.2; toques++; sonar(620, 0.07);
-    di(toques === 1 ? '¡Boing!' : '¡' + toques + ' cabezazos!');
+  for (const k of ['baile', 'saludo', 'salto', 'duerme', 'golpe']) mono[k] = Math.max(0, mono[k] - dt);
+  if (!mono.baile && musica) parar();
+  if (hastaGlobo && reloj > hastaGlobo) { globo.textContent = ''; hastaGlobo = 0; }
+  const p = pelota, m = mono.meta;
+  if (m) {
+    const destino = m.pelota ? p.x : m.x, d = destino - mono.x, cerca = m.pelota ? 22 : 2;
+    const pared = (d > 0 && mono.x >= W - 24) || (d < 0 && mono.x <= 24);
+    if (Math.abs(d) > cerca && !pared) { mono.dir = Math.sign(d); mono.x = Math.max(24, Math.min(W - 24, mono.x + mono.dir * 55 * dt)); }
+    else llega(m);
   }
-  if (p.y >= SUELO - p.r - 1 && Math.abs(p.vy) < 1) {
-    toques = 0; p.quieta += dt;
-    // va por la pelota y la patea
-    if (p.quieta > 2.5 && !mono.baile) {
-      const lejos = p.x - mono.x;
-      if (Math.abs(lejos) > 17) { mono.dir = Math.sign(lejos); mono.x += mono.dir * 22 * dt; mono.camina = 1; }
-      else { lanzar((mono.x < W / 2 ? 1 : -1) * (40 + Math.random() * 40), -170 - Math.random() * 60); mono.feliz = 0.5; di('¡Ahí te va!'); }
-    }
-  } else p.quieta = 0;
+  if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 14 - p.r; p.giro += dt * 0.6; return; }
+  if (p.estado === 'agarrada') { p.x = mono.x + mono.dir * 6; p.y = mono.hy + 22 + Math.sin(reloj * 4); return; }
+  if (p.estado === 'mano') return;
+  p.vy += 240 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vx * dt / p.r;   // de playa: cae despacio
+  if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.8; }
+  if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * 0.8; }
+  if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * 0.6; }
+  if (p.y > SUELO - p.r) { p.y = SUELO - p.r; if (p.vy > 40) sonar(140, 0.05); p.vy = p.vy > 30 ? -p.vy * 0.68 : 0; p.vx *= 0.98; }
+  const dx = p.x - mono.hx, dy = p.y - mono.hy;
+  if (mio && !mono.meta && p.vy > 20 && dy < 0 && Math.hypot(dx, dy) < 22 + p.r) { p.vx = dx * 5 + (Math.random() - 0.5) * 20; p.vy = -Math.max(110, p.vy * 0.8); mono.golpe = 0.15; sonar(620, 0.07); }
+}
+function llega(m) {
+  mono.meta = null;
+  if (!m.pelota || pelota.estado !== 'libre') return;
+  if (m.agarrar) { pelota.estado = 'agarrada'; sonar(700, 0.1); di('¡La tengo, humano!'); }
+  else { soltar((mono.x < W / 2 ? 1 : -1) * 45, -150); di('¡Llegué, humano!'); }
 }
 
 // ---- tocar y arrastrar ----
@@ -229,73 +335,37 @@ let agarre = null;
 const punto = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, t: performance.now() }; };
 cv.onpointerdown = e => {
   const q = punto(e); audio();
-  if (Math.hypot(q.x - pelota.x, q.y - pelota.y) < pelota.r + 7) { cv.setPointerCapture(e.pointerId); pelota.estado = 'mano'; agarre = [q]; }
-  else if (Math.hypot(q.x - mono.hx, q.y - mono.hy - 10) < 30) { mono.feliz = 1.2; sonar(700, 0.08); setTimeout(() => sonar(900, 0.08), 90); di(['¡Ji, ji!', '¡Me haces cosquillas!', '¡Uh, uh, ah!', 'Dime "baila" 🎵'][Math.floor(Math.random() * 4)]); }
+  if (Math.hypot(q.x - pelota.x, q.y - pelota.y) < pelota.r + 7) { cv.setPointerCapture(e.pointerId); pelota.estado = 'mano'; mono.meta = null; agarre = [q]; }
+  else if (Math.hypot(q.x - mono.hx, q.y - mono.hy - 10) < 30) { mono.duerme = 0; mono.salto = 0.7; di(al(['¡Ji, ji! Me haces cosquillas, humano.', '¡Uh uh ah! Hola, humano.', 'Dime que baile, humano.'])); }
 };
 cv.onpointermove = e => { if (!agarre) return; const q = punto(e); agarre.push(q); if (agarre.length > 6) agarre.shift(); pelota.x = Math.max(pelota.r, Math.min(W - pelota.r, q.x)); pelota.y = Math.max(pelota.r, Math.min(SUELO - pelota.r, q.y)); };
 cv.onpointerup = cv.onpointercancel = () => {
   if (!agarre) return; const a = agarre[0], b = agarre[agarre.length - 1], s = Math.max(0.016, (b.t - a.t) / 1000); agarre = null;
   const vx = (b.x - a.x) / s, vy = (b.y - a.y) / s, suave = Math.hypot(vx, vy) < 90 || performance.now() - b.t > 120;
-  if (suave && Math.hypot(pelota.x - mono.hx, pelota.y - (mono.hy - 18)) < 22) return aLaCabeza();
-  lanzar(suave ? 0 : Math.max(-260, Math.min(260, vx)), suave ? 0 : Math.max(-320, Math.min(320, vy)));
+  if (suave && Math.hypot(pelota.x - mono.hx, pelota.y - (mono.hy - 18)) < 24) { aLaCabeza(); return di(al(FRASES.cabeza)); }
+  soltar(suave ? 0 : Math.max(-240, Math.min(240, vx)), suave ? 0 : Math.max(-300, Math.min(300, vy)));
 };
 
-// ---- sonido y música propia ----
-let ac = null, musica = null;
-function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} return ac; }
-function sonar(hz, dur, tipo = 'square', vol = 0.04, cuando = 0) {
-  if (!ac) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + cuando;
-  o.type = tipo; o.frequency.value = hz; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + dur);
+// ---- guardar el GIF en el celular ----
+function guardado(modo, valor) {
+  return new Promise((ok, mal) => { const a = indexedDB.open('coco', 1); a.onupgradeneeded = () => a.result.createObjectStore('c'); a.onerror = () => mal(a.error);
+    a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
 }
-function tocar() {
-  parar(); let n = 0; const notas = [523, 0, 659, 784, 0, 659, 880, 784, 698, 0, 587, 698, 0, 784, 659, 587];
-  musica = setInterval(() => { const f = notas[n % 16]; if (f) sonar(f, 0.14, 'square', 0.035); if (n % 2 === 0) sonar(n % 4 ? 196 : 131, 0.18, 'triangle', 0.12); n++; }, 150);
-}
-function parar() { clearInterval(musica); musica = null; }
-
-// ---- órdenes ----
-const botonBaile = document.getElementById('baila');
-function pintaBaile() { const b = mono.baile > 0; botonBaile.classList.toggle('on', b); botonBaile.querySelector('b').textContent = b ? '✋' : '🎵'; botonBaile.querySelector('span').textContent = b ? 'Para' : 'Baila'; if (!b) parar(); }
-function bailar() { audio(); mono.baile = 20; mono.x = W / 2; tocar(); pintaBaile(); di('¡A bailar! 🎵'); }
-function quieto() { mono.baile = 0; pintaBaile(); }
-botonBaile.onclick = () => { if (mono.baile > 0) { quieto(); di('Uf, qué buen baile'); } else bailar(); };
-document.getElementById('cabeza').onclick = () => { audio(); aLaCabeza(); };
-document.getElementById('lanza').onclick = () => { audio(); toques = 0; lanzar((Math.random() < 0.5 ? -1 : 1) * (15 + Math.random() * 45), -260); mono.feliz = 0.4; di('¡Arriba!'); };
-function orden(frase) {
-  const t = frase.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  if (/\b(para|quieto|alto|detente|ya no)\b/.test(t) && !/para (la|tu) cabeza/.test(t)) { quieto(); di('Ya, quietito'); }
-  else if (/bail/.test(t)) bailar();
-  else if (/cabeza/.test(t)) aLaCabeza();
-  else if (/lanza|avienta|tira|patea|pelota/.test(t)) document.getElementById('lanza').click();
-  else if (/hola|coco/.test(t)) { mono.feliz = 1.2; di('¡Hola! Soy Coco'); }
-  else di('¿Uh? ' + frase.slice(0, 18));
-}
-const Oido = window.SpeechRecognition || window.webkitSpeechRecognition, botonOye = document.getElementById('oye');
-let oido = null, escuchando = false;
-function dejarDeOir(aviso) { escuchando = false; botonOye.classList.remove('on'); try { oido && oido.abort(); } catch {} oido = null; if (aviso) di(aviso, 3500); }
-botonOye.onclick = () => {
-  audio();
-  if (escuchando) return dejarDeOir('Ya no escucho');
-  if (!Oido) { const t = prompt('Este navegador no escucha. Escríbele a Coco:', 'baila'); if (t) orden(t); return; }
-  escuchando = true; botonOye.classList.add('on'); di('Te escucho… di "baila"', 3000);
-  const empezar = () => {
-    if (!escuchando) return;
-    oido = new Oido(); oido.lang = 'es-MX'; oido.continuous = true;
-    oido.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) orden(e.results[i][0].transcript.trim()); };
-    oido.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') dejarDeOir('Dame permiso del micrófono'); else if (e.error === 'network') dejarDeOir('Para oírte necesito internet'); };
-    oido.onend = () => { if (escuchando) setTimeout(empezar, 300); };
-    try { oido.start(); } catch { dejarDeOir('No pude usar el micrófono'); }
-  };
-  empezar();
+const archivo = $('archivo');
+$('escoger').onclick = $('cambiar').onclick = () => { audio(); archivo.click(); };
+archivo.onchange = async () => {
+  const f = archivo.files[0]; archivo.value = ''; if (!f) return;
+  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); hacer('saluda'); } catch { di('No pude abrir esa imagen, humano.'); }
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { quieto(); dejarDeOir(); } });
+guardado('leer').then(async f => { if (f) mio = await leerGif(f); }).catch(() => {}).finally(() => { $('elegir').hidden = !!mio; });
 
 let antes = performance.now();
 function cuadroNuevo(ahora) {
   const dt = Math.min(0.04, (ahora - antes) / 1000); antes = ahora; reloj += dt;
-  mover(dt); g.drawImage(fondo, 0, 0); dibujaMono(); dibujaPelota();
+  mover(dt); g.drawImage(fondo, 0, 0);
+  if (pelota.estado === 'agarrada') { dibujaPeach(); dibujaPelota(); } else { dibujaPelota(); dibujaPeach(); }
   requestAnimationFrame(cuadroNuevo);
 }
-addEventListener('resize', medir); medir(); pelota.y = SUELO - pelota.r; di('¡Hola! Soy Coco 🐵', 2500); requestAnimationFrame(cuadroNuevo);
+new ResizeObserver(medir).observe($('caja')); medir(); pelota.y = SUELO - pelota.r; requestAnimationFrame(cuadroNuevo);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script></body></html>
