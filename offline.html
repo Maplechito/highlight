@@ -19,10 +19,13 @@ a.op{text-decoration:none}
 </style></head><body>
 <header><a href="./">‹ Inicio</a><b>📴 Highlight</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Descarga</button></header>
 <div id="bajar">
-  <p>Descarga la IA <b>una sola vez</b> (usa WiFi). Después funciona en modo avión.</p>
-  <button class="op" data-m="normal"><b>📥 Descargar IA · 730 MB</b><span>Necesita unos 4 GB de RAM y 1 GB libre en el celular.</span></button>
+  <p>Pon la IA <b>una sola vez</b> y después funciona en modo avión. Tú eliges cómo.</p>
+  <button class="op" id="cargarArchivo"><b>📂 Usar un archivo del celular · 0 datos</b><span>Elige el archivo highlight-ia.gguf que te pasaron por Quick Share, Bluetooth, USB o memoria.</span></button>
+  <input type="file" id="archivo" hidden>
+  <button class="op" data-m="normal"><b>📥 Descargar por internet · 730 MB</b><span>Necesita unos 4 GB de RAM y 1 GB libre en el celular.</span></button>
   <a class="op" id="pc" href="./" hidden><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
   <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
+  <button class="op" id="guardar" hidden><b>💾 Guardar el archivo para pasarlo</b><span>Lo deja en Descargas sin usar datos. Luego envíalo a otro celular.</span></button>
   <button class="op" id="quitar" hidden><b>🗑️ Borrar lo descargado</b><span>Libera el espacio del celular.</span></button>
   <small><b>iPhone:</b> antes de descargar, toca Compartir → "Añadir a inicio" y haz la descarga desde ese ícono.<br>
   No cierres la página mientras baja. Esta IA es mucho más pequeña que la de internet: se puede equivocar, revisa los datos importantes.</small>
@@ -73,6 +76,7 @@ if ('serviceWorker' in navigator) {
     if (!crossOriginIsolated && !sessionStorage.getItem('hl-r')) { sessionStorage.setItem('hl-r', '1'); location.reload(); }
   });
 }
+async function botonesArchivo() { $('quitar').hidden = $('guardar').hidden = !(await guardados()).length; }
 async function guardados() { try { return await nueva().modelManager.getModels(); } catch { return []; } }
 function ver(cual) {
   $('bajar').style.display = cual === 'bajar' ? 'block' : 'none';
@@ -87,7 +91,7 @@ async function cargar(clave, soloCpu) {
     const w = nueva();
     let modelo = (await w.modelManager.getModels()).find(m => m.url === url);
     if (!modelo) {
-      if (!navigator.onLine) throw new Error('Necesitas internet para descargarlo la primera vez.');
+      if (!navigator.onLine) throw new Error('No hay internet. Usa "Usar un archivo del celular".');
       navigator.storage?.persist?.();
       barra.hidden = false;
       modelo = await w.modelManager.downloadModel(url, { progressCallback: ({ loaded, total }) => {
@@ -106,7 +110,7 @@ async function cargar(clave, soloCpu) {
     console.error(e); barra.hidden = true;
     est.textContent = 'No se pudo: ' + (e.message || e); $('pc').hidden = !navigator.onLine;
     ver('bajar');
-  } finally { botones.forEach(b => b.disabled = false); $('quitar').hidden = !(await guardados()).length; }
+  } finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
 function burbuja(rol, texto) {
   const d = document.createElement('div'); d.className = 'm ' + (rol === 'user' ? 'u' : 'a'); d.textContent = texto;
@@ -159,14 +163,38 @@ $('memBtn').onclick = () => {
   if (confirm('Esto recuerdo (solo en este celular):\n\n- ' + memoria.join('\n- ') + '\n\n¿Borrar la memoria?')) { memoria = []; poner('hl-memoria', null); }
 };
 ponerModo(modo);
+// archivo propio: se copia dentro de la app sin tocar internet
+$('cargarArchivo').onclick = () => $('archivo').click();
+$('archivo').onchange = async () => {
+  const f = $('archivo').files[0]; $('archivo').value = ''; if (!f) return;
+  const est = $('est'), botones = document.querySelectorAll('.op');
+  try {
+    if (await f.slice(0, 4).text() !== 'GGUF') throw new Error('Ese no es el archivo de la IA (debe terminar en .gguf).');
+    botones.forEach(b => b.disabled = true); est.textContent = 'Copiando el archivo… no cierres la página.';
+    if (ia) { await ia.exit().catch(() => {}); ia = null; }
+    navigator.storage?.persist?.();
+    const cache = nueva().modelManager.cacheManager, url = MODELOS.normal;
+    await cache.write(await cache.getNameFromURL(url), f.stream(), { etag: 'archivo', originalSize: f.size, originalURL: url });
+    await cargar('normal');
+  } catch (e) { console.error(e); est.textContent = 'No se pudo: ' + (e.message || e); }
+  finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
+};
+$('guardar').onclick = async () => {
+  const m = (await guardados())[0]; if (!m) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL((await m.open())[0]); a.download = 'highlight-ia.gguf';
+  document.body.append(a); a.click(); a.remove();
+  $('est').textContent = 'Guardando highlight-ia.gguf en Descargas (730 MB, sin usar datos).';
+};
+// iPhone: su motor se guarda cuando hay internet, para que luego no falte
+if (!('Suspending' in WebAssembly) && navigator.onLine) caches.open('hl-v1').then(async c => { if (!await c.match('lib/wllama-compat.wasm')) await c.add('lib/wllama-compat.wasm'); }).catch(() => {});
 $('borrar').onclick = () => { if (ocupada) return; hist = []; poner('hl-chat', null); pintar(); };
-$('modelos').onclick = async () => { if (ocupada) return; ver('bajar'); $('quitar').hidden = !(await guardados()).length; };
+$('modelos').onclick = async () => { if (ocupada) return; ver('bajar'); botonesArchivo(); };
 $('quitar').onclick = async () => {
   if (!confirm('¿Borrar la IA descargada de este celular?')) return;
   if (ia) { await ia.exit().catch(() => {}); ia = null; }
-  await nueva().modelManager.clear(); poner('hl-modelo', null); poner('hl-cpu', null); $('quitar').hidden = true; $('est').textContent = 'Borrado.';
+  await nueva().modelManager.clear(); poner('hl-modelo', null); poner('hl-cpu', null); botonesArchivo(); $('est').textContent = 'Borrado.';
 };
 const previo = leer('hl-modelo');
 if (previo && (await guardados()).some(m => m.url === MODELOS[previo])) cargar(previo, leer('hl-cpu') === '1');
-else $('quitar').hidden = !(await guardados()).length;
+else botonesArchivo();
 </script></body></html>
