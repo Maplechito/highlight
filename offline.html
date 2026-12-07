@@ -248,7 +248,7 @@ $('archivo').onchange = async () => {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
     const cache = nueva().modelManager.cacheManager;
     for (const [i, f] of elegidos.entries()) {
-      const url = /mmproj|ojos/i.test(f.name) || f.size < 9e8 ? OJOS : CEREBRO;
+      const url = /mmproj|ojos/i.test(f.name) || f.size < 7e8 ? OJOS : CEREBRO;
       est.textContent = `Instalando archivo ${i + 1} de ${elegidos.length}… no cierre la página.`; barra.hidden = false; barra.value = i / elegidos.length;
       await cache.write(await cache.getNameFromURL(url), f.stream(), { etag: 'archivo', originalSize: f.size, originalURL: url });
     }
