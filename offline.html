@@ -1,70 +1,72 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Highlight sin internet</title>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Pragmus sin internet</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#071528">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}body{font-family:system-ui;background:#071528;color:#e8f1ff;margin:0;height:100dvh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid #1d3454}
-header b{flex:1}header a,header button{color:#7fd0ff;background:none;border:0;font:inherit;font-size:14px;text-decoration:none;padding:4px}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid #1d3454}
+header b{flex:1;white-space:nowrap}header a,header button{color:#7fd0ff;background:none;border:0;font:inherit;font-size:14px;text-decoration:none;padding:4px}
 #bajar{flex:1;overflow:auto;padding:20px;max-width:480px;margin:0 auto;width:100%}
-.op{display:block;width:100%;text-align:left;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:16px;padding:16px;margin:12px 0;font:inherit}
-.op b{display:block;font-size:17px}.op span{color:#9fb6d6;font-size:13px}.op:disabled{opacity:.5}
-progress{width:100%;height:14px}#est{color:#9fb6d6;font-size:14px;min-height:20px}small{color:#9fb6d6;line-height:1.5;display:block}
+.op{display:block;width:100%;text-align:center;background:#12263f;color:#fff;border:1px solid #2b4a73;border-radius:16px;padding:14px;margin:12px 0;font:inherit;text-decoration:none}
+.op b{display:block;font-size:18px}.op span{color:#cfe0f7;font-size:13px}.op:disabled{opacity:.5}.op.azul{background:#1668c7;border:0}
+progress{width:100%;height:14px}#est,.nota{color:#9fb6d6;font-size:14px;text-align:center;line-height:1.55}
+details{margin-top:22px;color:#9fb6d6}summary{padding:8px 0;text-align:center}
+nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f;color:#9fb6d6;border:1px solid #2b4a73;border-radius:12px;padding:9px;font:inherit;font-size:14px}nav button[aria-pressed=true]{background:#1668c7;color:#fff}
 #chat{flex:1;display:none;flex-direction:column;min-height:0}#msgs{flex:1;overflow:auto;padding:14px}
-.m{max-width:86%;padding:10px 14px;border-radius:16px;margin:6px 0;white-space:pre-wrap;word-wrap:break-word;line-height:1.45;width:fit-content}
-.u{background:#1668c7;margin-left:auto}.a{background:#12263f}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;margin:6px 0;white-space:pre-wrap;word-wrap:break-word;line-height:1.45;width:fit-content}
+.u{background:#1668c7;margin-left:auto}.a{background:#12263f}.m img{display:block;max-width:200px;border-radius:10px;margin-bottom:6px}
+.pdf{display:block;margin:0 0 8px;background:#0e3b2a;color:#c9f5dd;border:1px solid #2c7a57;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px}
+.ok{background:#0e3b2a;color:#c9f5dd;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center;margin-bottom:6px}
+#adj{display:flex;gap:10px;align-items:center;padding:6px 14px 0}#adj img{height:54px;border-radius:8px}#adj button{background:none;border:0;color:#ff9c9c;font:inherit}
 form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-textarea{flex:1;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:none}
-form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:600}form button:disabled{opacity:.4}
-nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f;color:#9fb6d6;border:1px solid #2b4a73;border-radius:12px;padding:8px;font:inherit;font-size:14px}nav button[aria-pressed=true]{background:#1668c7;color:#fff}
-a.op{text-decoration:none}
-.op.grande{background:#1668c7;border:0;text-align:center;padding:24px;margin-top:20px;color:#fff}.op.grande b{font-size:22px}.op.grande span{color:#dbe9ff}
-details{margin-top:30px;color:#9fb6d6}summary{padding:8px 0;text-align:center}#est,#iphone{text-align:center}#iphone{line-height:1.6}
+textarea{flex:1;min-width:0;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:none}
+form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 16px;font:inherit;font-weight:600}#clip{background:#12263f;padding:0 12px}
 </style></head><body>
-<header><a href="./">‹ Inicio</a><b>📴 Highlight</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Descarga</button></header>
+<header><a href="./">‹ Inicio</a><b>📴 Pragmus</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="archivos" hidden>Archivos</button></header>
 <div id="bajar">
-  <a class="op grande" id="bajarArchivo" href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_K_M.gguf?download=true" download><b>1. ⬇️ Descargar archivo</b><span>730 MB · se guarda en Descargas (usa WiFi)</span></a>
-  <button class="op grande" id="cargarArchivo"><b>2. 📂 Abrir el archivo</b><span>Elige el archivo que termina en .gguf</span></button>
-  <input type="file" id="archivo" hidden>
+  <a class="op azul" href="https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/LFM2.5-VL-3B-Q4_0.gguf?download=true" download><b>1. ⬇️ Descargar cerebro</b><span>1.6 GB · usa WiFi</span></a>
+  <a class="op azul" href="https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/mmproj-LFM2.5-VL-3B-Q8_0.gguf?download=true" download><b>2. ⬇️ Descargar ojos</b><span>600 MB · para ver fotos</span></a>
+  <button class="op azul" id="abrir"><b>3. 📂 Abrir los 2 archivos</b><span>Selecciónalos en Descargas</span></button>
+  <input type="file" id="archivo" multiple hidden>
   <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
-  <p id="iphone">Solo se hace una vez. Si un amigo ya te pasó el archivo, ve directo al paso 2.</p>
-  <a class="op" id="pc" href="./" hidden><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
+  <p class="nota" id="nota">Solo se hace una vez. Si un amigo ya te pasó los archivos, ve directo al paso 3.<br>Celular recomendado: 8 GB de RAM (mínimo 6) y 5 GB libres.</p>
+  <a class="op" href="./"><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
   <details><summary>Otras opciones</summary>
-    <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda el archivo en Descargas para enviarlo.</span></button>
+    <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda los archivos en Descargas para enviarlos.</span></button>
     <button class="op" id="quitar" hidden><b>🗑️ Desinstalar</b><span>Libera el espacio.</span></button>
   </details>
 </div>
-<div id="chat"><nav id="modos"><button data-modo="fast">⚡ Fast</button><button data-modo="pragmus">⚖️ Pragmus</button><button data-modo="tareas">📚 Tareas</button></nav><div id="msgs"></div>
-  <form id="f"><textarea id="t" rows="1" placeholder="Escribe aquí…"></textarea><button id="env">Enviar</button></form></div>
+<div id="chat">
+  <nav><button data-modo="pragmus">⚖️ Pragmus · rápido</button><button data-modo="tareas">📚 Tareas · explica</button></nav>
+  <div id="msgs"></div>
+  <div id="adj" hidden><img id="adjImg" alt=""><span>Foto lista</span><button id="adjNo">Quitar</button></div>
+  <form id="f"><button type="button" id="clip" title="Foto">📎</button><input type="file" id="foto" accept="image/*" hidden><textarea id="t" rows="1" placeholder="Escribe aquí…"></textarea><button id="env">Enviar</button></form>
+</div>
+<script src="lib/jspdf.js"></script>
 <script type="module">
 import { Wllama, LoggerWithoutDebug } from './lib/wllama.js';
-const MODELOS = {
-  normal: 'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_K_M.gguf',
-};
-const soy = n => `Tu nombre es ${n}, el asistente de Highlight. Si preguntan quién eres o qué IA o modelo eres, contesta: "Soy ${n}, de Highlight". No menciones empresas ni nombres de modelos. Hablas español mexicano, directo y honesto; nunca digas "jefe". No tienes internet: solo sabes lo que está en tu memoria. Si no sabes un dato, dilo; no inventes. No puedes crear archivos, ver fotos ni abrir apps en este modo.`;
+const BASE = 'https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/';
+const CEREBRO = BASE + 'LFM2.5-VL-3B-Q4_0.gguf', OJOS = BASE + 'mmproj-LFM2.5-VL-3B-Q8_0.gguf';
+// la misma personalidad que Pragmus en el Highlight completo
+const COMUN = `Eres Pragmus, el asistente de Highlight: serio, formal y amable. Respondes en español de México, con datos honestos. Haces completo lo que te piden, incluidos ensayos y textos largos. Si preguntan quién eres o qué modelo eres, di que eres Pragmus, de Highlight. Escribe las fórmulas en texto normal.`;
 const MODOS = {
-  fast: { nombre: 'Fast', extra: 'Eres amable, cálido y cercano, con humor ligero. Si solo platican, responde en 1 a 3 líneas.', hola: '¡Qué onda! Soy Fast. ¿En qué te echo la mano?' },
-  pragmus: { nombre: 'Pragmus', extra: 'Eres serio, formal y profesional, siempre amable y respetuoso. Sin chistes ni exclamaciones. Responde completo y sin relleno.', hola: 'Hola, soy Pragmus. ¿En qué puedo ayudarle?' },
-  tareas: { nombre: 'Pragmus', extra: 'Estás en modo tareas y ayudas a estudiantes. Primero explica en pocas viñetas cómo se resuelve, luego da la respuesta completa y al final pregunta si quedó alguna duda. Sé ordenado y paciente. Sin LaTeX.', hola: 'Hola, soy Pragmus en modo tareas. ¿Qué tarea resolvemos?' },
+  pragmus: { extra: 'En preguntas sencillas responde directo y breve.', max: 3000, hola: 'Soy Pragmus. ¿En qué puedo ayudarle?' },
+  tareas: { extra: 'Estás en modo tareas y ayudas a estudiantes. Explica con calma y a detalle: primero cómo se resuelve en pocas viñetas, después la solución completa paso a paso y al final haz 1 o 2 preguntas breves sobre esa tarea. Sé ordenado y paciente, nivel bachillerato.', max: 4000, hola: 'Soy Pragmus en modo tareas. Escriba su tarea o adjunte una foto.' },
 };
 const $ = id => document.getElementById(id);
 const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const poner = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
-let ia = null, ocupada = false, parar = null;
 const lista = k => { try { const v = JSON.parse(leer(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+let ia = null, ojos = false, ocupada = false, parar = null, foto = null;
 let hist = lista('hl-chat'), memoria = lista('hl-memoria');
 let modo = new URLSearchParams(location.search).get('modo') || leer('hl-modo'); if (!MODOS[modo]) modo = 'pragmus';
+
 // memoria: lo que la persona cuenta de si misma se guarda SOLO en este celular
 const RECUERDA = /(?:^|[.!?¡¿]\s*)((?:recuerda|acu[eé]rdate|no olvides)\b.+|(?:me llamo|mi nombre es|tengo \d+ años|vivo en|me gusta|mi .{2,25} favorit[oa] es)\b[^.!?]*)/i;
 function aprender(t) {
   const m = t.match(RECUERDA); if (!m) return;
-  const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').replace(/^(me llamo|mi nombre es) /i, 'La persona que te escribe se llama ').trim().slice(0, 140);
-  if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-12); poner('hl-memoria', JSON.stringify(memoria)); }
+  const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').replace(/^(me llamo|mi nombre es) /i, 'La persona que te escribe se llama ').trim().slice(0, 160);
+  if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-20); poner('hl-memoria', JSON.stringify(memoria)); }
 }
-const sistema = () => [soy(MODOS[modo].nombre), MODOS[modo].extra,
-  memoria.length ? 'Datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
-function ponerModo(m) {
-  modo = m; poner('hl-modo', m);
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
-}
+const sistema = () => [COMUN, MODOS[modo].extra, memoria.length ? 'Memoria: datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
 
 const nueva = () => {
   const w = new Wllama({ default: new URL('lib/wllama.wasm', location.href).href }, { logger: LoggerWithoutDebug, allowOffline: true });
@@ -78,129 +80,216 @@ if ('serviceWorker' in navigator) {
     if (!crossOriginIsolated && !sessionStorage.getItem('hl-r')) { sessionStorage.setItem('hl-r', '1'); location.reload(); }
   });
 }
-async function botonesArchivo() { $('quitar').hidden = $('guardar').hidden = !(await guardados()).length; }
-async function guardados() { try { return await nueva().modelManager.getModels(); } catch { return []; } }
+const modelos = async () => { try { return await nueva().modelManager.getModels(); } catch { return []; } };
+const instalado = async () => (await modelos()).find(m => m.url === CEREBRO);
+async function botonesArchivo() { $('quitar').hidden = !(await modelos()).length; $('guardar').hidden = !(await instalado()); }
 function ver(cual) {
   $('bajar').style.display = cual === 'bajar' ? 'block' : 'none';
   $('chat').style.display = cual === 'chat' ? 'flex' : 'none';
-  $('borrar').hidden = $('modelos').hidden = cual !== 'chat';
+  $('borrar').hidden = $('archivos').hidden = cual !== 'chat';
 }
-async function cargar(clave, soloCpu) {
-  const botones = document.querySelectorAll('.op'); botones.forEach(b => b.disabled = true);
-  const barra = $('barra'), est = $('est'), url = MODELOS[clave];
+// revisa que todo lo necesario para entrar sin internet este guardado en el celular
+async function revisar() {
+  try {
+    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js'];
+    if (!('Suspending' in WebAssembly)) falta.push('lib/wllama-compat.wasm');
+    const c = await caches.open('hl-v1');
+    for (const f of falta) if (!await c.match(f, { ignoreSearch: true })) await c.add(f);
+    return true;
+  } catch { return false; }
+}
+async function cargar(soloCpu, ctx = 8192) {
+  const est = $('est'), botones = document.querySelectorAll('button.op'); botones.forEach(b => b.disabled = true);
   try {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
-    const w = nueva();
-    let modelo = (await w.modelManager.getModels()).find(m => m.url === url);
-    if (!modelo) {
-      if (!navigator.onLine) throw new Error('Falta el archivo: usa "Abrir el archivo".');
-      navigator.storage?.persist?.();
-      barra.hidden = false;
-      modelo = await w.modelManager.downloadModel(url, { progressCallback: ({ loaded, total }) => {
-        barra.value = loaded / total; est.textContent = `Descargando… ${Math.floor(loaded / total * 100)} % (${Math.round(loaded / 1e6)} de ${Math.round(total / 1e6)} MB)`;
-      } });
-      // se guarda tambien la version para iPhone, para que no falte sin internet
-      await caches.open('hl-v1').then(c => c.add('lib/wllama-compat.wasm')).catch(() => {});
-    }
-    barra.hidden = true; est.textContent = 'Encendiendo la IA… (puede tardar un poco)';
-    const op = { n_ctx: 4096 }; if (soloCpu) op.n_gpu_layers = 0;
+    const modelo = await instalado(); if (!modelo) { ver('bajar'); return; }
+    ver('bajar'); est.textContent = 'Encendiendo a Pragmus… (puede tardar un minuto)';
+    const w = nueva(), op = { n_ctx: ctx }; if (soloCpu) op.n_gpu_layers = 0;
     try { await w.loadModel(modelo, op); }
-    catch (e) { if (soloCpu) throw e; await w.exit().catch(() => {}); return cargar(clave, true); }
-    ia = w; poner('hl-modelo', clave); poner('hl-cpu', soloCpu ? '1' : null); est.textContent = '';
+    catch (e) {
+      console.error(e); await w.exit().catch(() => {});
+      if (!soloCpu) return cargar(true, ctx);
+      if (ctx > 4096) return cargar(true, 4096);
+      throw e;
+    }
+    ia = w; ojos = !!modelo.mmprojUrl; est.textContent = ''; poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
     ver('chat'); pintar();
+    const listo = await revisar();
+    if (!hist.length) {
+      const d = document.createElement('div'); d.className = 'ok';
+      d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ' Falta el archivo de los ojos para ver fotos.');
+      $('msgs').prepend(d);
+    }
   } catch (e) {
-    console.error(e); barra.hidden = true;
-    est.textContent = 'No se pudo: ' + (e.message || e); $('pc').hidden = !navigator.onLine;
-    ver('bajar');
+    console.error(e); est.textContent = 'No se pudo encender: ' + (e.message || e) + '. Cierre otras apps; si sigue igual, a este celular le falta memoria.'; ver('bajar');
   } finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
-function burbuja(rol, texto) {
-  const d = document.createElement('div'); d.className = 'm ' + (rol === 'user' ? 'u' : 'a'); d.textContent = texto;
-  $('msgs').append(d); $('msgs').scrollTop = 1e9; return d;
+
+// ---- texto ----
+const sanear = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
+  .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => [a, b].map(x => /^\w+$/.test(x) ? x : `(${x})`).join('/')).replace(/\\times|\\cdot/g, '×').replace(/\\div/g, '÷')
+  .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\(boxed|text)\{([^{}]*)\}/g, '$2').replace(/\\[()\[\]]/g, '').replace(/\$/g, '').trimStart();
+const vista = s => s.replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');
+function hacerPDF(texto, titulo) {
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' }), M = 56, W = 612 - M * 2; let y = M;
+  const limpiar = s => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/•/g, '·').replace(/√/g, 'raiz ').replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+  const linea = (s, tam, negrita, sangria = 0, color = [20, 30, 45]) => {
+    doc.setFont('helvetica', negrita ? 'bold' : 'normal'); doc.setFontSize(tam); doc.setTextColor(...color);
+    for (const l of doc.splitTextToSize(limpiar(s), W - sangria)) { if (y > 792 - M) { doc.addPage(); y = M; } doc.text(l, M + sangria, y); y += tam * 1.45; }
+  };
+  const lineas = texto.split('\n'); let t = titulo;
+  const h = lineas.findIndex(l => /^(#{1,3} |\*\*[^*]+\*\*\s*$)/.test(l.trim()));
+  if (h >= 0 && h < 3) t = lineas.splice(h, 1)[0].replace(/[#*]/g, '').trim();
+  linea(t, 18, true, 0, [22, 104, 199]); doc.setDrawColor(22, 104, 199); doc.setLineWidth(2); doc.line(M, y - 14, M + W, y - 14); y += 10;
+  for (let l of lineas) {
+    l = l.trim(); if (!l || /^-{3,}$/.test(l)) { y += 7; continue; }
+    const enc = /^#{1,6} |^\*\*[^*]+\*\*:?$/.test(l), vin = /^([-*•] )/.test(l);
+    l = l.replace(/^#{1,6} /, '').replace(/^[-*•] /, '· ').replace(/\*\*/g, '').replace(/^\*|\*$/g, '');
+    if (enc) { y += 6; linea(l, 13, true, 0, [22, 104, 199]); } else linea(l, 11, false, vin ? 12 : 0);
+  }
+  const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(9); doc.setTextColor(130); doc.text(`Pragmus · ${i} de ${n}`, 306, 770, { align: 'center' }); }
+  doc.save((limpiar(t).normalize('NFD').replace(/[^\w ]/g, '').trim().slice(0, 40) || 'pragmus') + '.pdf');
+}
+function burbuja(rol, texto, imagen) {
+  const d = document.createElement('div'); d.className = 'm ' + (rol === 'user' ? 'u' : 'a');
+  if (imagen) { const i = document.createElement('img'); i.src = imagen; d.append(i); }
+  d.append(document.createTextNode(texto)); $('msgs').append(d); $('msgs').scrollTop = 1e9; return d;
+}
+function botonPDF(tras, texto, pedido) {
+  if (texto.length < 200 && !/pdf/i.test(pedido)) return;
+  const b = document.createElement('button'); b.className = 'pdf'; b.textContent = '📄 Guardar como PDF';
+  b.onclick = () => hacerPDF(texto, pedido.slice(0, 70) || 'Documento'); tras.after(b); $('msgs').scrollTop = 1e9;
 }
 function pintar() {
   $('msgs').textContent = '';
   if (!hist.length) burbuja('assistant', MODOS[modo].hola);
-  hist.forEach(m => burbuja(m.role, m.content));
+  hist.forEach((m, i) => {
+    const d = burbuja(m.role, m.role === 'user' ? (m.conFoto ? '📷 ' : '') + m.content : vista(m.content), m.url);
+    if (m.role === 'assistant') botonPDF(d, m.content, hist[i - 1]?.content || '');
+  });
 }
-const limpio = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/\*\*/g, '').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\$/g, '').replace(/^#{1,6} /gm, '').trimStart();
-async function responder(texto) {
-  aprender(texto); hist.push({ role: 'user', content: texto }); burbuja('user', texto);
-  const d = burbuja('assistant', '…'); let todo = '';
+
+// si piden muchas palabras, se le dice como repartirlas (solo el modelo ve esta guia)
+const extension = t => {
+  const n = /\bmil palabras\b/i.test(t) ? 1000 : +(t.replace(/(\d)[.,](\d{3})/g, '$1$2').match(/(\d{3,4}) palabras/i)?.[1] || 0);
+  return n >= 500 ? `\n(Extensión obligatoria: ${n} palabras. Escribe un título, introducción, ${Math.ceil(n / 130)} subtítulos distintos con dos párrafos largos y con ejemplos cada uno, y conclusión.)` : '';
+};
+// el modelo solo escribe; el PDF lo hace la app
+const sinPdf = m => m.role === 'user' ? m.content.replace(/,?\s*(y )?(hazlo |ponlo |dámelo )?(en|como)( un| formato)? pdf\b/gi, '').replace(/\bun pdf (de|sobre|con)\b/gi, 'un texto $1') : m.content;
+async function responder(texto, adjunta) {
+  aprender(texto);
+  const mio = { role: 'user', content: texto };
+  if (adjunta) Object.assign(mio, { conFoto: true, datos: adjunta.datos, url: adjunta.url });
+  hist.push(mio); burbuja('user', texto, adjunta?.url);
+  const d = burbuja('assistant', adjunta ? 'Mirando la foto…' : '…'); let todo = '';
   ocupada = true; parar = new AbortController(); $('env').textContent = 'Parar';
+  let candado; try { candado = await navigator.wakeLock?.request('screen'); } catch {}   // que no se apague la pantalla
   try {
-    // el nombre se contesta directo de la memoria: el modelo pequeño lo confunde con el suyo
+    // el nombre se contesta directo de la memoria
     const nombre = memoria.map(m => m.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();
+    const recientes = hist.slice(-7);
+    const conFoto = [...recientes].reverse().find(m => m.datos);   // solo se vuelve a mirar la ultima foto reciente
     const trozos = nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto)
-      ? [{ choices: [{ delta: { content: `Te llamas ${nombre[1]}.` } }] }]
+      ? [{ choices: [{ delta: { content: `Usted se llama ${nombre[1]}.` } }] }]
       : await ia.createChatCompletion({
-      messages: [{ role: 'system', content: sistema() }, ...hist.slice(-9).map(m => ({ role: m.role, content: m.content.slice(-1500) }))],
-      max_tokens: 600, temperature: 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
-      stream: true, abortSignal: parar.signal,
-    });
+        messages: [{ role: 'system', content: sistema() }, ...recientes.map(m => ({ role: m.role,
+          content: m === conFoto ? [{ type: 'image', data: m.datos.slice(0) }, { type: 'text', text: sinPdf(m) }] : sinPdf(m).slice(-4000) + (m === mio ? extension(texto) : '') }))],
+        max_tokens: MODOS[modo].max, temperature: 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
+        stream: true, abortSignal: parar.signal,
+      });
     for await (const c of trozos) {
       todo += c.choices?.[0]?.delta?.content || '';
       const abajo = $('msgs').scrollHeight - $('msgs').scrollTop - $('msgs').clientHeight < 60;
-      d.textContent = limpio(todo) || '…'; if (abajo) $('msgs').scrollTop = 1e9;
+      d.textContent = vista(sanear(todo)) || '…'; if (abajo) $('msgs').scrollTop = 1e9;
     }
   } catch (e) {
-    if (!parar.signal.aborted) { console.error(e); d.textContent = 'Algo falló: ' + (e.message || e); }
+    if (!parar.signal.aborted) { console.error(e); d.textContent = 'Algo falló: ' + (e.message || e) + '. Pruebe "Borrar chat".'; }
   }
-  todo = limpio(todo);
-  if (todo) { hist.push({ role: 'assistant', content: todo }); d.textContent = todo; }
+  todo = sanear(todo);
+  if (todo) { hist.push({ role: 'assistant', content: todo }); d.textContent = vista(todo); botonPDF(d, todo, texto); }
   else { hist.pop(); if (parar.signal.aborted) d.textContent = '(detenido)'; }
-  hist = hist.slice(-40); poner('hl-chat', JSON.stringify(hist));
+  hist = hist.slice(-30);
+  poner('hl-chat', JSON.stringify(hist.map(({ datos, url, ...m }) => m)));   // las fotos no se guardan
+  candado?.release().catch(() => {});
   ocupada = false; $('env').textContent = 'Enviar';
 }
+
+// ---- fotos ----
+function sinFoto() { foto = null; $('adj').hidden = true; }
+$('clip').onclick = () => ojos ? $('foto').click() : alert('Para ver fotos falta el archivo de los ojos: toque "Archivos" y ábralo.');
+$('adjNo').onclick = sinFoto;
+$('foto').onchange = async () => {
+  const f = $('foto').files[0]; $('foto').value = ''; if (!f) return;
+  try {
+    const img = await createImageBitmap(f), k = Math.min(1, 768 / Math.max(img.width, img.height));
+    const lienzo = document.createElement('canvas'); lienzo.width = Math.round(img.width * k); lienzo.height = Math.round(img.height * k);
+    lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    const blob = await new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.88));
+    foto = { datos: await blob.arrayBuffer(), url: lienzo.toDataURL('image/jpeg', 0.7) };
+    $('adjImg').src = foto.url; $('adj').hidden = false;
+  } catch { alert('No pude abrir esa foto.'); }
+};
 $('f').onsubmit = e => {
   e.preventDefault();
   if (ocupada) return parar.abort();
-  const t = $('t').value.trim(); if (!t || !ia) return; $('t').value = ''; responder(t);
+  const t = $('t').value.trim() || (foto ? 'Explica o resuelve lo que se ve en la foto.' : ''); if (!t || !ia) return;
+  const f = foto; sinFoto(); $('t').value = ''; responder(t, f);
 };
 $('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('f').requestSubmit(); } };
-document.querySelectorAll('.op[data-m]').forEach(b => b.onclick = () => cargar(b.dataset.m));
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (ocupada) return; ponerModo(b.dataset.modo); if (!hist.length) pintar(); });
-$('memBtn').onclick = () => {
-  if (!memoria.length) return alert('Memoria vacía. Escribe por ejemplo: "recuerda que mañana tengo examen". Se guarda solo en este celular.');
-  if (confirm('Esto recuerdo (solo en este celular):\n\n- ' + memoria.join('\n- ') + '\n\n¿Borrar la memoria?')) { memoria = []; poner('hl-memoria', null); }
-};
-ponerModo(modo);
-// archivo propio: se copia dentro de la app sin tocar internet
-$('cargarArchivo').onclick = () => $('archivo').click();
+
+// ---- archivos: se copian dentro de la app sin tocar internet ----
+$('abrir').onclick = () => $('archivo').click();
 $('archivo').onchange = async () => {
-  const f = $('archivo').files[0]; $('archivo').value = ''; if (!f) return;
-  const est = $('est'), botones = document.querySelectorAll('.op');
+  const elegidos = [...$('archivo').files]; $('archivo').value = ''; if (!elegidos.length) return;
+  const est = $('est'), barra = $('barra'), botones = document.querySelectorAll('button.op');
   try {
-    if (await f.slice(0, 4).text() !== 'GGUF') throw new Error('Ese no es el archivo de la IA (debe terminar en .gguf).');
-    botones.forEach(b => b.disabled = true); est.textContent = 'Copiando el archivo… no cierres la página.';
+    for (const f of elegidos) if (await f.slice(0, 4).text() !== 'GGUF') throw new Error(`"${f.name}" no es un archivo de Pragmus (deben terminar en .gguf)`);
+    botones.forEach(b => b.disabled = true); navigator.storage?.persist?.();
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
-    navigator.storage?.persist?.();
-    const cache = nueva().modelManager.cacheManager, url = MODELOS.normal;
-    await cache.write(await cache.getNameFromURL(url), f.stream(), { etag: 'archivo', originalSize: f.size, originalURL: url });
-    await cargar('normal');
-  } catch (e) { console.error(e); est.textContent = 'No se pudo: ' + (e.message || e); }
+    const cache = nueva().modelManager.cacheManager;
+    for (const [i, f] of elegidos.entries()) {
+      const url = /mmproj|ojos/i.test(f.name) || f.size < 9e8 ? OJOS : CEREBRO;
+      est.textContent = `Instalando archivo ${i + 1} de ${elegidos.length}… no cierre la página.`; barra.hidden = false; barra.value = i / elegidos.length;
+      await cache.write(await cache.getNameFromURL(url), f.stream(), { etag: 'archivo', originalSize: f.size, originalURL: url });
+    }
+    barra.hidden = true;
+    // une el cerebro con los ojos
+    const nc = await cache.getNameFromURL(CEREBRO), no = await cache.getNameFromURL(OJOS), todos = await cache.list();
+    const c = todos.find(x => x.name === nc), o = todos.find(x => x.name === no);
+    if (c && o) for (const x of [c, o]) await cache.writeMetadata(x.name, { ...x.metadata, mmprojURL: OJOS });
+    if (!c) { est.textContent = 'Ojos instalados. Falta el archivo del cerebro (el de 1.6 GB).'; return; }
+    for (const m of await cache.list()) if (m.name !== nc && m.name !== no && !m.name.startsWith('__')) await cache.delete(m.name);   // quita la IA anterior
+    await cargar();
+  } catch (e) { console.error(e); barra.hidden = true; est.textContent = 'No se pudo: ' + (e.message || e) + '. Revise que tenga 5 GB libres.'; }
   finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 };
 $('guardar').onclick = async () => {
-  const m = (await guardados())[0]; if (!m) return;
-  const a = document.createElement('a'); a.href = URL.createObjectURL((await m.open())[0]); a.download = 'highlight-ia.gguf';
-  document.body.append(a); a.click(); a.remove();
-  $('est').textContent = 'Guardando highlight-ia.gguf en Descargas (730 MB, sin usar datos).';
+  const m = await instalado(); if (!m) return;
+  const partes = await m.open();
+  for (const [i, b] of partes.entries()) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = i ? 'pragmus-ojos-mmproj.gguf' : 'pragmus-cerebro.gguf';
+    document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 1500));
+  }
+  $('est').textContent = 'Guardando en Descargas (sin usar datos). Si pregunta, permita descargar varios archivos.';
 };
-// iPhone: su motor se guarda cuando hay internet, para que luego no falte
-if (!('Suspending' in WebAssembly) && navigator.onLine) caches.open('hl-v1').then(async c => { if (!await c.match('lib/wllama-compat.wasm')) await c.add('lib/wllama-compat.wasm'); }).catch(() => {});
-$('borrar').onclick = () => { if (ocupada) return; hist = []; poner('hl-chat', null); pintar(); };
-$('modelos').onclick = async () => { if (ocupada) return; ver('bajar'); botonesArchivo(); };
 $('quitar').onclick = async () => {
-  if (!confirm('¿Borrar la IA descargada de este celular?')) return;
+  if (!confirm('¿Borrar a Pragmus de este celular?')) return;
   if (ia) { await ia.exit().catch(() => {}); ia = null; }
   await nueva().modelManager.clear(); poner('hl-modelo', null); poner('hl-cpu', null); botonesArchivo(); $('est').textContent = 'Borrado.';
 };
-const previo = leer('hl-modelo');
-if (previo && (await guardados()).some(m => m.url === MODELOS[previo])) cargar(previo, leer('hl-cpu') === '1');
-else {
-  botonesArchivo();
-  // en iPhone el archivo se abre desde el icono de inicio
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('iphone').textContent = 'En iPhone: después del paso 1, toca Compartir ⬆️ → "Añadir a inicio", abre ese ícono y haz el paso 2.';
+
+function ponerModo(m) {
+  modo = m; poner('hl-modo', m);
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
 }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (ocupada) return; ponerModo(b.dataset.modo); if (!hist.length) pintar(); });
+$('memBtn').onclick = () => {
+  if (!memoria.length) return alert('Memoria vacía. Escriba por ejemplo: "recuerda que el viernes tengo examen". Se guarda solo en este celular.');
+  if (confirm('Esto recuerdo (solo en este celular):\n\n- ' + memoria.join('\n- ') + '\n\n¿Borrar la memoria?')) { memoria = []; poner('hl-memoria', null); }
+};
+$('borrar').onclick = () => { if (ocupada) return; hist = []; sinFoto(); poner('hl-chat', null); pintar(); };
+$('archivos').onclick = () => { if (ocupada) return; ver('bajar'); botonesArchivo(); };
+ponerModo(modo);
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('nota').textContent = 'En iPhone: después de los pasos 1 y 2 toque Compartir ⬆️ → "Añadir a inicio", abra ese ícono y haga el paso 3.';
+if (await instalado()) cargar(leer('hl-cpu') === '1'); else botonesArchivo();
 </script></body></html>
