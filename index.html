@@ -12,12 +12,28 @@ var K=(location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)||[])[1]; try{ if(K) localSt
 var on=document.getElementById('on'), off=document.getElementById('off'), listo=false;
 try{ listo=!!localStorage.getItem('hl-modelo'); }catch(e){}
 if(listo) off.textContent='📴 Usar sin internet';
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-function apagado(){ on.textContent='El Highlight completo está apagado'; document.getElementById('m').textContent='La PC está apagada o reiniciándose. Mientras tanto puedes usar el modo sin internet.'; }
-if(!navigator.onLine){ if(listo) location.replace('offline.html'); else apagado(); }
-else fetch('enlace.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(async j=>{
-  var base=j.url.replace(/\/?$/,'/'); var c=new AbortController(); setTimeout(()=>c.abort(),8000);
-  var v=await (await fetch(base+'api/vivo',{signal:c.signal,cache:'no-store'})).json(); if(!v.ok) throw 0;
-  on.href=base+(K?'?k='+K:''); on.textContent='✨ Entrar a Highlight'; on.classList.remove('no');
-}).catch(apagado);
+// la copia para usar sin internet se guarda despues, para que no estorbe a la busqueda
+var guardando=false; function guardarApp(){ if(guardando || !('serviceWorker' in navigator)) return; guardando=true; navigator.serviceWorker.register('sw.js'); }
+setTimeout(guardarApp,15000);
+var m=document.getElementById('m'), hallado=false, vez=0;
+var barra=u=>u.replace(/\/?$/,'/'), conClave=u=>u+(K?'?k='+K:'');
+function pedir(url,ms,op){ var c=new AbortController(), t=setTimeout(()=>c.abort(),ms); return fetch(url,Object.assign({signal:c.signal,cache:'no-store'},op)).then(r=>r.json()).finally(()=>clearTimeout(t)); }
+function vivo(u){ return pedir(u+'api/vivo',10000).then(v=>{ if(!v.ok) throw 0; return u; }); }
+function entrar(u){ hallado=true; on.href=conClave(u); on.textContent='✨ Entrar a Highlight'; on.classList.remove('no'); m.textContent='Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.'; try{ localStorage.setItem('hl-url',u); }catch(e){} guardarApp(); }
+async function buscar(){
+  vez++;
+  var anterior; try{ anterior=localStorage.getItem('hl-url'); }catch(e){}
+  var publicado=pedir('enlace.json?'+Date.now(),8000).then(j=>barra(j.url));
+  var caminos=[publicado.then(vivo)]; if(anterior) caminos.push(vivo(anterior));   // gana el primero que conteste
+  // si la pagina aun trae un enlace viejo, GitHub ya tiene el nuevo
+  var respaldo=()=>pedir('https://api.github.com/repos/Maplechito/highlight/contents/enlace.json',8000,{headers:{Accept:'application/vnd.github.raw+json'}}).then(j=>vivo(barra(j.url)));
+  try{ return entrar(await Promise.any(caminos)); }catch(e){}
+  if(vez===2){ try{ return entrar(await respaldo()); }catch(e){} }
+  var u=await publicado.catch(()=>anterior);
+  if(u && vez>=2){ on.href=conClave(u); on.textContent='Intentar entrar de todos modos'; on.classList.remove('no'); m.textContent='No contesta todavía. Sigo buscando… Si la PC está apagada, usa el modo sin internet.'; }
+  else { on.textContent='Sigo buscando a Highlight…'; }
+  setTimeout(buscar, vez<10?3000:15000);
+}
+if(!navigator.onLine){ if(listo) location.replace('offline.html'); else { on.textContent='No hay internet'; m.textContent='Instala el modo sin internet cuando tengas conexión.'; addEventListener('online',()=>location.reload()); } }
+else buscar();
 </script></body></html>
