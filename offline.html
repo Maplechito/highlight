@@ -16,19 +16,21 @@ textarea{flex:1;background:#12263f;color:inherit;border:1px solid #2b4a73;border
 form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:600}form button:disabled{opacity:.4}
 nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f;color:#9fb6d6;border:1px solid #2b4a73;border-radius:12px;padding:8px;font:inherit;font-size:14px}nav button[aria-pressed=true]{background:#1668c7;color:#fff}
 a.op{text-decoration:none}
+.op.grande{background:#1668c7;border:0;text-align:center;padding:28px;margin-top:14vh}.op.grande b{font-size:28px}.op.grande span{color:#dbe9ff}
+details{margin-top:30px;color:#9fb6d6}summary{padding:8px 0;text-align:center}#est,#iphone{text-align:center}#iphone{line-height:1.6}
 </style></head><body>
 <header><a href="./">‹ Inicio</a><b>📴 Highlight</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Descarga</button></header>
 <div id="bajar">
-  <p>Pon la IA <b>una sola vez</b> y después funciona en modo avión. Tú eliges cómo.</p>
-  <button class="op" id="cargarArchivo"><b>📂 Usar un archivo del celular · 0 datos</b><span>Elige el archivo highlight-ia.gguf que te pasaron por Quick Share, Bluetooth, USB o memoria.</span></button>
-  <input type="file" id="archivo" hidden>
-  <button class="op" data-m="normal"><b>📥 Descargar por internet · 730 MB</b><span>Necesita unos 4 GB de RAM y 1 GB libre en el celular.</span></button>
-  <a class="op" id="pc" href="./" hidden><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
+  <button class="op grande" data-m="normal"><b>📥 Instalar</b><span>Un toque y listo · 730 MB, mejor con WiFi</span></button>
   <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
-  <button class="op" id="guardar" hidden><b>💾 Guardar el archivo para pasarlo</b><span>Lo deja en Descargas sin usar datos. Luego envíalo a otro celular.</span></button>
-  <button class="op" id="quitar" hidden><b>🗑️ Borrar lo descargado</b><span>Libera el espacio del celular.</span></button>
-  <small><b>iPhone:</b> antes de descargar, toca Compartir → "Añadir a inicio" y haz la descarga desde ese ícono.<br>
-  No cierres la página mientras baja. Esta IA es mucho más pequeña que la de internet: se puede equivocar, revisa los datos importantes.</small>
+  <p id="iphone" hidden><b>En iPhone, primero:</b> toca Compartir <b>⬆️</b> → <b>Añadir a inicio</b>. Abre el ícono nuevo y ahí se instala solo.</p>
+  <a class="op" id="pc" href="./" hidden><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
+  <details><summary>Otras opciones</summary>
+    <button class="op" id="cargarArchivo"><b>📂 Ya tengo el archivo (0 datos)</b><span>El archivo highlight-ia.gguf que te pasaron.</span></button>
+    <input type="file" id="archivo" hidden>
+    <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda el archivo en Descargas para enviarlo.</span></button>
+    <button class="op" id="quitar" hidden><b>🗑️ Desinstalar</b><span>Libera el espacio.</span></button>
+  </details>
 </div>
 <div id="chat"><nav id="modos"><button data-modo="fast">⚡ Fast</button><button data-modo="pragmus">⚖️ Pragmus</button><button data-modo="tareas">📚 Tareas</button></nav><div id="msgs"></div>
   <form id="f"><textarea id="t" rows="1" placeholder="Escribe aquí…"></textarea><button id="env">Enviar</button></form></div>
@@ -196,5 +198,15 @@ $('quitar').onclick = async () => {
 };
 const previo = leer('hl-modelo');
 if (previo && (await guardados()).some(m => m.url === MODELOS[previo])) cargar(previo, leer('hl-cpu') === '1');
-else botonesArchivo();
+else {
+  botonesArchivo();
+  const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent), instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  // en iPhone lo que baja Safari no pasa al icono: primero se agrega a inicio
+  if (esIphone && !instalada) $('iphone').hidden = false;
+  else if ((new URLSearchParams(location.search).has('auto') || (esIphone && instalada)) && navigator.onLine) {
+    const datos = navigator.connection?.type === 'cellular';
+    // espera a que la pagina quede lista (se recarga sola una vez) y no gasta datos moviles sin preguntar
+    setTimeout(() => { if (!ia && (!datos || confirm('Estás usando datos móviles. ¿Descargar 730 MB de todos modos?'))) cargar('normal'); }, 2500);
+  }
+}
 </script></body></html>
