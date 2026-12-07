@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
     const guardado = await c.match(e.request, { ignoreSearch: true });
     // lo pesado, ya guardado, nunca se vuelve a bajar (no gasta datos)
     if (guardado && /\/(lib\/|icono-)/.test(u.pathname)) return aislar(guardado);
-    const red = fetch(e.request).then(r => { if (r.ok) c.put(u.origin + u.pathname, r.clone()); return r; });
+    const red = fetch(u.href, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(u.origin + u.pathname, r.clone()); return r; });
     // la app se pide primero a internet (para que sus partes cambien juntas); sin red sale del celular
     if (!guardado) return aislar(await red);
     try { const r = await Promise.race([red, new Promise((_, no) => setTimeout(no, 3500))]); return aislar(r.ok ? r : guardado); }

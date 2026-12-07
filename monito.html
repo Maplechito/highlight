@@ -25,7 +25,7 @@ const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'
 const clave = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)?.[1];
 if (clave) try { localStorage.setItem('hk', clave); history.replaceState(null, '', location.pathname); } catch {}
 let ZOOM = 3, W = 120, H = 200, SUELO = 170, fondo, mio = null, reloj = 0;
-const mono = { x: 60, dir: -1, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, meta: null, hx: 60, hy: 120 };
+const mono = { x: 60, dir: -1, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, gira: 0, aplaude: 0, come: 0, beso: 0, risa: 0, escucha: 0, meta: null, hx: 60, hy: 120 };
 const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 9, giro: 0, estado: 'libre' };
 
 function elipse(x, y, rx, ry, color, d = g) {
@@ -123,22 +123,28 @@ function dibujaPeach() {
   // nunca se inclina: solo sube, baja y da pasos
   let alto = 0, anchoX = 1, altoY = 1;
   if (mono.salto > 0) { const t = 1 - mono.salto / 0.7; alto = Math.sin(t * Math.PI) * 30; altoY = t > 0.9 ? 0.94 : 1.03; anchoX = 2 - altoY; }
-  else if (corre) alto = Math.abs(Math.sin(reloj * 11)) * 2;
+  else if (corre) alto = Math.abs(Math.sin(reloj * 13)) * 3;
+  else if (mono.risa > 0) alto = Math.abs(Math.sin(reloj * 20)) * 3;
+  else if (mono.gira > 0) { anchoX = Math.cos((1.2 - mono.gira) / 1.2 * Math.PI * 4); alto = Math.sin((1.2 - mono.gira) / 1.2 * Math.PI) * 8; }
+  else if (mono.come > 0) alto = Math.abs(Math.sin(reloj * 8)) * 1;
   else if (bailando && fijo) alto = Math.abs(Math.sin(reloj * 9)) * 5;
-  else if (habla) alto = Math.abs(Math.sin(reloj * 7)) * 1.2;
+  else if (habla) alto = Math.abs(Math.sin(reloj * 7)) * 2;
   else if (mono.golpe > 0) { altoY = 0.95; anchoX = 1.04; }
   else if (mono.duerme > 0) altoY = 1 + Math.sin(reloj * 1.6) * 0.02;
   else alto = Math.max(0, Math.sin(reloj * 2.2)) * 0.8;   // respira
   const cx = (u.x0 + u.x1) / 2, ancho = (u.x1 - u.x0) * k, estatura = (u.y1 - u.y0) * k;
   elipse(mono.x, SUELO + 2, Math.max(8, 20 - alto / 3), 3, '#4a9e36');
-  g.save(); g.translate(mono.x, SUELO + 3 - alto); g.scale((mono.dir > 0 ? -1 : 1) * anchoX, altoY);
+  g.save(); g.translate(mono.x, SUELO + 3 - alto); g.scale((mono.dir > 0 ? -1 : 1) * (Math.abs(anchoX) < 0.12 ? 0.12 : anchoX), altoY);
   const X = x => (x - cx) * k, Y = y => (y - u.y1) * k;
-  if (mono.saludo > 0) {   // patita que saluda, pegada al cuerpo
-    const a = Math.sin(reloj * 11) * 3, x = ancho * 0.36, y = -estatura * 0.36, brazo = [[0, 0], [4, -2], [7, -5], [9 + a / 3, -9], [10 + a / 2, -13]];
-    for (const [dx, dy] of brazo) elipse(x + dx, y + dy, 4, 4, r.borde);
-    elipse(x + 10 + a, y - 17, 5, 5, r.borde);
-    for (const [dx, dy] of brazo) elipse(x + dx, y + dy, 2, 2, r.pelo);
-    elipse(x + 10 + a, y - 17, 3, 3, '#ffffcc');
+  const pata = (puntos, mx, my) => {
+    for (const [x, y] of puntos) elipse(x, y, 4, 4, r.borde); elipse(mx, my, 5, 5, r.borde);
+    for (const [x, y] of puntos) elipse(x, y, 2, 2, r.pelo); elipse(mx, my, 3, 3, '#ffffcc');
+  };
+  const brazo = (lado, hx, hy) => { const x = lado * ancho * 0.34, y = -estatura * 0.34, puntos = []; for (let t = 0; t <= 1; t += 0.25) puntos.push([x + (hx - x) * t * 0.9, y + (hy - y) * t * 0.9]); pata(puntos, hx, hy); };
+  if (mono.saludo > 0) { const a = Math.sin(reloj * 11) * 4; brazo(1, ancho * 0.36 + 10 + a, -estatura * 0.34 - 17); }
+  // al platicar mueve las patitas como explicando
+  else if (habla && !bailando && !corre && !mono.risa && !mono.come && !mono.aplaude && pelota.estado !== 'agarrada') {
+    const v = Math.sin(reloj * 4.2); if (v > 0.1) brazo(1, ancho * 0.52, -estatura * 0.34 - v * 9); else if (v < -0.1) brazo(-1, -ancho * 0.52, -estatura * 0.34 + v * 9);
   }
   if (corre) {   // pasos: levanta un pie y luego el otro
     const corte = Math.round(u.y1 - (u.y1 - u.y0) * 0.13), medio = Math.round(cx), paso = Math.sin(reloj * 11) > 0, an = q.c.width, pies = u.y1 - corte;
@@ -148,14 +154,33 @@ function dibujaPeach() {
   } else g.drawImage(q.c, X(0), Y(0), q.c.width * k, q.c.height * k);
   if (r.ojos && !bailando) {
     const { a, b, sep, piel } = r.ojos;
-    if (mono.duerme > 0 || reloj % 3.6 < 0.13) for (const o of [a, b]) { cuadro(X(o.x0) - 1, Y(o.y0) - 1, (o.x1 - o.x0) * k + 2, (o.y1 - o.y0) * k + 2, piel); cuadro(X(o.x0) - 1, Y((o.y0 + o.y1) / 2), (o.x1 - o.x0) * k + 2, 2, '#2a1208'); }
-    if (habla && Math.floor(reloj * 8) % 2) {   // boca que se abre al hablar
-      const mx = X((a.x0 + a.x1 + b.x0 + b.x1) / 4), my = Y((a.y0 + a.y1) / 2) + sep * k * 0.47, rx = Math.max(3, sep * k * 0.2);
-      elipse(mx, my, rx + 1, rx, r.borde); elipse(mx, my, rx - 1, rx - 2, '#3a0d05'); elipse(mx, my + rx / 2, rx - 2, 1, '#ff7b86');
+    const mx = X((a.x0 + a.x1 + b.x0 + b.x1) / 4), oy = Y((a.y0 + a.y1) / 2), my = oy + sep * k * 0.47, rx = Math.max(3, sep * k * 0.2);
+    const contento = mono.risa > 0 || mono.beso > 0;
+    if (mono.duerme > 0 || contento || reloj % 3.6 < 0.13) for (const o of [a, b]) {
+      const x = X(o.x0) - 1, w = (o.x1 - o.x0) * k + 2;
+      cuadro(x, Y(o.y0) - 1, w, (o.y1 - o.y0) * k + 2, piel);
+      cuadro(x, oy + (contento ? -1 : 0), w, 2, '#2a1208'); if (contento) { cuadro(x - 1, oy + 1, 2, 2, '#2a1208'); cuadro(x + w - 1, oy + 1, 2, 2, '#2a1208'); }
     }
+    // boca: cambia de tamaño al hablar, masticar o reír
+    let abre = 0;
+    if (mono.risa > 0) abre = 1.25; else if (mono.come > 0) abre = Math.floor(reloj * 6) % 2 ? 0.8 : 0; else if (habla) abre = [0, 0.7, 1.1, 0.8, 0, 1, 0.6][Math.floor(reloj * 11) % 7];
+    if (abre) { const q2 = rx * abre; elipse(mx, my, q2 + 1, q2, r.borde); elipse(mx, my, q2 - 1, q2 - 2, '#3a0d05'); if (q2 > 3) elipse(mx, my + q2 / 2, q2 - 2, 1, '#ff7b86'); }
+    if (mono.come > 0) {   // su durazno, cada vez más chico
+      const t = 2 + mono.come * 2, px = mx + 9, py = my + 5;
+      elipse(px, py, t + 1, t + 1, '#8a2f12'); elipse(px, py, t, t, '#ff9a62'); elipse(px - t / 3, py - t / 3, t / 2, t / 2, '#ffc08a'); cuadro(px + 1, py - t - 3, 3, 2, '#2fae66');
+      pata([[ancho * 0.3, -estatura * 0.28], [px + 6, py + 4]], px + 2, py + t);
+    }
+  }
+  if (mono.aplaude > 0) {
+    const sep = Math.abs(Math.sin(reloj * 11)) * 9 + 3, y = -estatura * 0.26;
+    pata([[-ancho * 0.3, y - 4], [-sep - 4, y - 1]], -sep, y); pata([[ancho * 0.3, y - 4], [sep + 4, y - 1]], sep, y);
+    if (sep < 5) for (const [dx, dy] of [[0, -10], [-7, -8], [7, -8]]) cuadro(dx, y + dy, 2, 3, '#fff08a');
   }
   g.restore();
   mono.hx = mono.x + (q.centro - cx) * k * (mono.dir > 0 ? -1 : 1); mono.hy = SUELO + 3 - alto + (q.y0 - u.y1) * k + 14;
+  if (mono.beso > 0) for (let i = 0; i < 4; i++) { const f = (reloj * 0.7 + i / 4) % 1, x = mono.hx + (i - 1.5) * 11 + Math.sin(f * 7) * 3, y = mono.hy + 12 - f * 40; for (const [dx, dy, w] of [[-3, -2, 3], [1, -2, 3], [-4, -1, 9], [-3, 1, 7], [-2, 2, 5], [-1, 3, 3], [0, 4, 1]]) cuadro(x + dx, y + dy, w, w === 3 && dy === -2 ? 1 : 2, '#ff4f7b'); }
+  if (mono.risa > 0) { g.fillStyle = '#3b2314'; g.font = 'bold 9px monospace'; g.fillText('ja', mono.hx + 22, mono.hy - 2 - Math.abs(Math.sin(reloj * 6)) * 4); g.fillText('ja', mono.hx - 34, mono.hy + 6 - Math.abs(Math.cos(reloj * 6)) * 4); }
+  if (mono.escucha > 0 && !habla) for (let i = 0; i < 3; i++) { const f = (reloj * 1.6 + i / 3) % 1, x = mono.hx + 26 + f * 8; cuadro(x, mono.hy + 8 - 3 - f * 5, 2, 6 + f * 10, '#ffffff'); }
   if (mono.duerme > 0) { g.fillStyle = '#1e3a6e'; g.font = 'bold 9px monospace'; for (let i = 0; i < 3; i++) { const f = (reloj * 0.5 + i / 3) % 1; g.fillText('z', mono.hx + 16 + f * 12, mono.hy - 6 - f * 22); } }
 }
 // pelota de playa de gajos de colores
@@ -200,7 +225,13 @@ const FRASES = {
   salta: ['¡Wiii! ¿Viste qué alto, humano?', '¡Brinco!'],
   duerme: ['Me dio sueñito, humano… buenas noches.', 'Voy a cerrar mis ojitos un ratito.'],
   ven: ['¡Ya voy contigo, humano!', 'Aquí estoy, humano.'],
-  para: ['Ya me quedo quietecito, humano.', 'Está bien, humano, me calmo.']
+  para: ['Ya me quedo quietecito, humano.', 'Está bien, humano, me calmo.'],
+  vueltas: ['¡Mírame correr, humano!', '¡No me alcanzas, humano!'],
+  gira: ['¡Giro, giro, giro!', '¡Mira mi vueltita, humano!'],
+  aplaude: ['¡Bravo, humano, bravo!', '¡Un aplauso para ti, humano!'],
+  come: ['¡Mmm, un duraznito! Ñam ñam.', 'Gracias por la comida, humano.'],
+  beso: ['¡Un besito para ti, humano!', '¡Yo también te quiero, humano!'],
+  risa: ['¡Ja, ja, ja! Qué risa, humano.', '¡Ji, ji, ji!']
 };
 let musica = null, ac = null;
 function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
@@ -231,11 +262,18 @@ function hacer(a, callado) {
   if (a === 'salta') { mono.salto = 0.7; sonar(660, 0.15); }
   if (a === 'duerme') mono.duerme = 12;
   if (a === 'ven') mono.meta = { x: W / 2 };
+  for (const k of ['gira', 'aplaude', 'come', 'beso', 'risa']) mono[k] = 0;
+  if (a === 'vueltas') mono.meta = { x: W - 24, vueltas: 4 };
+  if (a === 'gira') mono.gira = 1.2;
+  if (a === 'aplaude') { mono.aplaude = 2.5; for (let i = 0; i < 8; i++) setTimeout(() => sonar(900, 0.03), i * 285); }
+  if (a === 'come') { mono.come = 3; if (pelota.estado === 'agarrada') soltar(40, -80); }
+  if (a === 'beso') mono.beso = 2.5;
+  if (a === 'risa') mono.risa = 2;
   if (!callado) di(al(FRASES[a]));
 }
 
 // ---- entender lo que dice el humano ----
-const ORDENES = [['para', /\b(para|quieto|alto|detente|basta|calmate)\b(?! (la|tu|su) cabeza)/], ['baila', /\bbail/], ['cabeza', /\bcabeza\b/], ['agarra', /agarr|atrapa|recoge|toma la/],
+const ORDENES = [['vueltas', /por (todo )?el jardin|de un lado|corre mucho|ponte a correr|da una carrera/], ['gira', /\bgira|da(te)? (una )?(vuelta|vueltita)|voltea/], ['aplaude', /aplaud|aplauso/], ['come', /\bcome\b|\bcomer\b|come un|ten (un|una)|hambre/], ['beso', /beso|besito|te quiero|te amo/], ['risa', /\brie(te)?\b|risa|chiste/], ['para', /\b(para|quieto|alto|detente|basta|calmate)\b(?! (la|tu|su) cabeza)/], ['baila', /\bbail/], ['cabeza', /\bcabeza\b/], ['agarra', /agarr|atrapa|recoge|toma la/],
   ['corre', /\bcorre\b|ve por|ve a la pelota|busca la pelota/], ['saluda', /salud|\bhola\b|\badios\b|\bbye\b/], ['salta', /\bsalta|brinca/], ['duerme', /duerm|a dormir|descansa/],
   ['lanza', /lanza|avienta|\btira|patea|suelta|pasa(me)? la/], ['ven', /\bven\b|acercate|al centro/]];
 const llano = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿¡]/g, '').trim();
@@ -262,7 +300,7 @@ function sola(t) {
 }
 async function oir(frase) {
   const t = llano(frase); if (!t) return;
-  const orden = ORDENES.find(([, re]) => re.test(t)), pregunta = /\?|^(que|como|por que|porque|cual|quien|cuando|donde|sabes|te gusta)\b/.test(t) || t.split(/\s+/).length > 7;
+  const orden = ORDENES.find(([, re]) => re.test(t)), pregunta = /\?|^(que|como|por que|porque|cual|quien|cuando|donde|sabes|te gusta)\b/.test(t) || t.split(/\s+/).length > 7 || /chiste|cuenta|cuentame|explica|dime/.test(t);
   if (orden && !pregunta) return hacer(orden[0]);
   if (pensando) return;
   pensando = true; aviso.textContent = 'Peach está pensando…';
@@ -284,8 +322,15 @@ function escuchar() {
   escuchando = true; pintaOido();
   const empezar = () => {
     if (!escuchando) return;
-    oido = new Oido(); oido.lang = 'es-MX'; oido.continuous = true;
-    oido.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal && !hablando()) oir(e.results[i][0].transcript); };   // no se oye a sí mismo
+    oido = new Oido(); oido.lang = 'es-MX'; oido.continuous = true; oido.interimResults = true;
+    oido.onresult = e => {
+      if (hablando()) return;   // no se oye a sí mismo
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const dicho = e.results[i][0].transcript;
+        if (e.results[i].isFinal) { pintaOido(''); mono.escucha = 0; oir(dicho); }
+        else { mono.escucha = 1.5; mono.duerme = 0; pintaOido('🎤 ' + dicho.slice(-60)); }
+      }
+    };
     oido.onerror = e => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { escuchando = false; pintaOido('Toca la pantalla y permite el micrófono'); }
       else if (e.error === 'network') pintaOido('Para oírte necesito internet');
@@ -304,15 +349,23 @@ addEventListener('pointerdown', () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); window.speechSynthesis?.cancel(); } else escuchar(); });
 
 // ---- movimiento ----
+let proximo = 8;
 function mover(dt) {
-  for (const k of ['baile', 'saludo', 'salto', 'duerme', 'golpe']) mono[k] = Math.max(0, mono[k] - dt);
+  for (const k of ['baile', 'saludo', 'salto', 'duerme', 'golpe', 'gira', 'aplaude', 'come', 'beso', 'risa', 'escucha']) mono[k] = Math.max(0, mono[k] - dt);
   if (!mono.baile && musica) parar();
   if (hastaGlobo && reloj > hastaGlobo) { globo.textContent = ''; hastaGlobo = 0; }
   const p = pelota, m = mono.meta;
+  if (reloj > proximo) {
+    proximo = reloj + 6 + Math.random() * 7;
+    if (!m && !mono.baile && !mono.duerme && !mono.saludo && !mono.escucha && !hablando() && p.estado !== 'mano') {
+      const gusto = Math.random();
+      if (gusto < 0.3) mono.salto = 0.7; else if (gusto < 0.55) mono.dir = -mono.dir; else if (gusto < 0.75) mono.meta = { x: 30 + Math.random() * (W - 60) }; else if (gusto < 0.88) mono.gira = 1.2; else mono.aplaude = 1.2;
+    }
+  }
   if (m) {
     const destino = m.pelota ? p.x : m.x, d = destino - mono.x, cerca = m.pelota ? 22 : 2;
     const pared = (d > 0 && mono.x >= W - 24) || (d < 0 && mono.x <= 24);
-    if (Math.abs(d) > cerca && !pared) { mono.dir = Math.sign(d); mono.vel = Math.min(50, (mono.vel || 0) + 160 * dt); mono.x = Math.max(24, Math.min(W - 24, mono.x + mono.dir * Math.min(mono.vel, 14 + Math.abs(d) * 2.5) * dt)); }
+    if (Math.abs(d) > cerca && !pared) { mono.dir = Math.sign(d); mono.vel = Math.min(m.vueltas ? 80 : 55, (mono.vel || 0) + 190 * dt); mono.x = Math.max(24, Math.min(W - 24, mono.x + mono.dir * Math.min(mono.vel, 14 + Math.abs(d) * 2.5) * dt)); }
     else llega(m);
   }
   if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 14 - p.r; p.giro += dt * 0.6; return; }
@@ -328,6 +381,7 @@ function mover(dt) {
 }
 function llega(m) {
   mono.meta = null; mono.vel = 0;
+  if (m.vueltas > 1) { mono.meta = { x: m.x > W / 2 ? 24 : W - 24, vueltas: m.vueltas - 1 }; return; }
   if (!m.pelota || pelota.estado !== 'libre') return;
   if (m.agarrar) { pelota.estado = 'agarrada'; sonar(700, 0.1); di('¡La tengo, humano!'); }
   else { soltar((mono.x < W / 2 ? 1 : -1) * 45, -150); di('¡Llegué, humano!'); }
@@ -361,7 +415,7 @@ $('bajar').onclick = async () => {
     const r = await fetch('https://media.tenor.com/MF5a-DpJBAUAAAAj/monkeypls-monkey-dancing.gif'); if (!r.ok) throw 0;
     const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'peach.gif'; document.body.append(a); a.click(); a.remove();
     $('pasos').textContent = 'Listo: se guardó como peach.gif en Descargas. Ahora toca el 2 y elígelo.';
-  } catch { location.href = 'https://tenor.com/ejCYPjTVV5d.gif'; }
+  } catch { $('pasos').textContent = 'No se pudo descargar aquí. Abre esta página en Chrome (no dentro de WhatsApp) y toca otra vez.'; }
 };
 $('escoger').onclick = () => { audio(); archivo.click(); };
 archivo.onchange = async () => {
