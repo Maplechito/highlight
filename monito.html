@@ -7,35 +7,21 @@ body{display:flex;flex-direction:column;height:100dvh}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
 #globo{position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:86%;max-height:34%;overflow:auto;box-sizing:border-box;background:#fff;border:3px solid #3b2314;border-radius:16px;padding:9px 14px;font-weight:700;color:#3b2314;text-align:center}
 #globo:empty{display:none}
-.chico{position:absolute;top:calc(10px + env(safe-area-inset-top));text-decoration:none;background:#fff;border:3px solid #3b2314;border-radius:12px;padding:6px 10px;color:#3b2314;font:700 13px system-ui}
 #elegir{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(30,60,90,.55);padding:20px}
 #elegir[hidden]{display:none}
 #elegir div{background:#fff;border:3px solid #3b2314;border-radius:18px;padding:18px;max-width:320px;text-align:center;color:#3b2314}
 #elegir a,#elegir button{display:block;width:100%;box-sizing:border-box;margin-top:10px;text-decoration:none;font-size:15px;padding:11px}
-form{display:flex;gap:8px;padding:8px 10px 0;background:#6b4a2b;border-top:4px solid #3b2314}
-form input{flex:1;min-width:0;border:3px solid #3b2314;border-radius:12px;padding:9px 12px;font-size:15px;-webkit-user-select:text;user-select:text}
-form button{width:52px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#6b4a2b}
+#aviso{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90%;background:rgba(40,22,10,.75);color:#fff;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;text-align:center;pointer-events:none}
+#aviso:empty{display:none}
 button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;color:#3b2314;font:700 12px system-ui;padding:6px 2px;box-shadow:0 4px 0 #3b2314;touch-action:manipulation}
-button b{display:block;font-size:22px;line-height:1.2}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314}
-button.on{background:#ff8fa3}
 </style></head><body>
-<div id="caja"><canvas id="c"></canvas><a class="chico" href="./" style="left:10px">←</a><button class="chico" id="cambiar" style="right:10px" title="Cambiar GIF">🖼️</button><div id="globo" aria-live="polite"></div>
+<div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div>
   <div id="elegir" hidden><div><b>Falta Peach 🍑</b><p>Descarga su GIF y elígelo aquí. Solo una vez: se queda guardado en tu celular.</p><a href="https://tenor.com/ejCYPjTVV5d.gif" target="_blank" rel="noopener">1. Descargar el GIF</a><button id="escoger">2. Elegir el GIF</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
-<form id="f"><input id="t" placeholder="Dile algo a Peach…" autocomplete="off" maxlength="300"><button>➤</button></form>
-<nav>
-  <button data-a="baila"><b>🎵</b>Baila</button>
-  <button data-a="saluda"><b>👋</b>Saluda</button>
-  <button data-a="cabeza"><b>🏖️</b>Cabeza</button>
-  <button data-a="agarra"><b>🤲</b>Agarra</button>
-  <button id="oye"><b>🎤</b>Hablar</button>
-</nav>
 <script>
 // Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), globo = $('globo');
-let W = 120, H = 200, SUELO = 170, fondo, mio = null, reloj = 0;
+let ZOOM = 3, W = 120, H = 200, SUELO = 170, fondo, mio = null, reloj = 0;
 const mono = { x: 60, dir: -1, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, meta: null, hx: 60, hy: 120 };
 const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 9, giro: 0, estado: 'libre' };
 
@@ -63,7 +49,8 @@ function jardin() {
 function medir() {
   const r = cv.getBoundingClientRect(); if (!r.width) return;
   W = 120; H = Math.max(110, Math.round(120 * r.height / r.width)); if (r.width > r.height) { H = 150; W = Math.round(H * r.width / r.height); }
-  cv.width = W; cv.height = H; SUELO = H - Math.max(14, Math.round(H * 0.14)); g.imageSmoothingEnabled = false; jardin();
+  ZOOM = Math.max(3, Math.min(8, Math.round(r.width * devicePixelRatio / W)));
+  cv.width = W * ZOOM; cv.height = H * ZOOM; g.setTransform(ZOOM, 0, 0, ZOOM, 0, 0); SUELO = H - Math.max(14, Math.round(H * 0.14)); g.imageSmoothingEnabled = false; jardin();
   mono.x = Math.min(mono.x, W - 25); pelota.x = Math.min(pelota.x, W - 12); pelota.y = Math.min(pelota.y || H, SUELO - pelota.r);
 }
 
@@ -130,25 +117,32 @@ function dibujaPeach() {
   let q = cuadros[0];
   if (bailando) { let t = reloj % total; for (const f of cuadros) { q = f; if ((t -= f.dur) < 0) break; } }
   const k = 60 / Math.max(u.x1 - u.x0, u.y1 - u.y0), fijo = cuadros.length < 2;
-  let alto = 0, gira = 0, anchoX = 1, altoY = 1;
-  if (mono.salto > 0) alto = Math.sin((1 - mono.salto / 0.7) * Math.PI) * 30;
-  else if (corre) { alto = Math.abs(Math.sin(reloj * 16)) * 5; gira = mono.dir * 0.12; }
-  else if (bailando && fijo) { alto = Math.abs(Math.sin(reloj * 9)) * 5; gira = Math.sin(reloj * 9) * 0.15; }
-  else if (mono.saludo > 0) gira = Math.sin(reloj * 7) * 0.07;
-  else if (habla) { alto = Math.abs(Math.sin(reloj * 11)) * 2; altoY = 1 + Math.sin(reloj * 22) * 0.025; anchoX = 2 - altoY; }
-  else if (mono.golpe > 0) { altoY = 0.9; anchoX = 1.08; }
-  else altoY = 1 + Math.sin(reloj * 2.4) * 0.015;
+  // nunca se inclina: solo sube, baja y da pasos
+  let alto = 0, anchoX = 1, altoY = 1;
+  if (mono.salto > 0) { const t = 1 - mono.salto / 0.7; alto = Math.sin(t * Math.PI) * 30; altoY = t > 0.9 ? 0.94 : 1.03; anchoX = 2 - altoY; }
+  else if (corre) alto = Math.abs(Math.sin(reloj * 11)) * 2;
+  else if (bailando && fijo) alto = Math.abs(Math.sin(reloj * 9)) * 5;
+  else if (habla) alto = Math.abs(Math.sin(reloj * 7)) * 1.2;
+  else if (mono.golpe > 0) { altoY = 0.95; anchoX = 1.04; }
+  else if (mono.duerme > 0) altoY = 1 + Math.sin(reloj * 1.6) * 0.02;
+  else alto = Math.max(0, Math.sin(reloj * 2.2)) * 0.8;   // respira
   const cx = (u.x0 + u.x1) / 2, ancho = (u.x1 - u.x0) * k, estatura = (u.y1 - u.y0) * k;
   elipse(mono.x, SUELO + 2, Math.max(8, 20 - alto / 3), 3, '#4a9e36');
-  g.save(); g.translate(Math.round(mono.x), Math.round(SUELO + 3 - alto)); g.rotate(gira); g.scale((mono.dir > 0 ? -1 : 1) * anchoX, altoY);
+  g.save(); g.translate(mono.x, SUELO + 3 - alto); g.scale((mono.dir > 0 ? -1 : 1) * anchoX, altoY);
   const X = x => (x - cx) * k, Y = y => (y - u.y1) * k;
-  if (mono.saludo > 0) {   // patita que saluda
-    const a = Math.sin(reloj * 13) * 6, x = ancho / 2 + 2, y = -estatura * 0.5;
-    for (const [dx, dy] of [[-10, 8], [-6, 4], [-2, 0], [1 + a / 3, -5], [3 + a / 2, -10]]) elipse(x + dx, y + dy, 4, 4, r.borde);
-    for (const [dx, dy] of [[-10, 8], [-6, 4], [-2, 0], [1 + a / 3, -5]]) elipse(x + dx, y + dy, 2, 2, r.pelo);
-    elipse(x + 4 + a, y - 15, 6, 6, r.borde); elipse(x + 4 + a, y - 15, 4, 4, '#ffe9c4');
+  if (mono.saludo > 0) {   // patita que saluda, pegada al cuerpo
+    const a = Math.sin(reloj * 11) * 3, x = ancho * 0.36, y = -estatura * 0.36, brazo = [[0, 0], [4, -2], [7, -5], [9 + a / 3, -9], [10 + a / 2, -13]];
+    for (const [dx, dy] of brazo) elipse(x + dx, y + dy, 4, 4, r.borde);
+    elipse(x + 10 + a, y - 17, 5, 5, r.borde);
+    for (const [dx, dy] of brazo) elipse(x + dx, y + dy, 2, 2, r.pelo);
+    elipse(x + 10 + a, y - 17, 3, 3, '#ffffcc');
   }
-  g.drawImage(q.c, X(0), Y(0), q.c.width * k, q.c.height * k);
+  if (corre) {   // pasos: levanta un pie y luego el otro
+    const corte = Math.round(u.y1 - (u.y1 - u.y0) * 0.13), medio = Math.round(cx), paso = Math.sin(reloj * 11) > 0, an = q.c.width, pies = u.y1 - corte;
+    g.drawImage(q.c, 0, 0, an, corte, X(0), Y(0), an * k, corte * k + 0.3);
+    g.drawImage(q.c, 0, corte, medio, pies, X(0), Y(corte) - (paso ? 3 : 0), medio * k, pies * k);
+    g.drawImage(q.c, medio, corte, an - medio, pies, X(medio), Y(corte) - (paso ? 0 : 3), (an - medio) * k, pies * k);
+  } else g.drawImage(q.c, X(0), Y(0), q.c.width * k, q.c.height * k);
   if (r.ojos && !bailando) {
     const { a, b, sep, piel } = r.ojos;
     if (mono.duerme > 0 || reloj % 3.6 < 0.13) for (const o of [a, b]) { cuadro(X(o.x0) - 1, Y(o.y0) - 1, (o.x1 - o.x0) * k + 2, (o.y1 - o.y0) * k + 2, piel); cuadro(X(o.x0) - 1, Y((o.y0 + o.y1) / 2), (o.x1 - o.x0) * k + 2, 2, '#2a1208'); }
@@ -176,17 +170,18 @@ function dibujaPelota() {
 }
 
 // ---- voz tierna ----
-let vozEs = null, finHabla = 0, hastaGlobo = 0, actual = null;
+let vozEs = null, finHabla = 0, hastaGlobo = 0, actual = null, vozOk = true;
 const buscaVoz = () => { const v = speechSynthesis.getVoices(); vozEs = v.find(x => /es[-_](MX|US)/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; };
 if (window.speechSynthesis) { buscaVoz(); speechSynthesis.onvoiceschanged = buscaVoz; }
 const hablando = () => reloj < finHabla;
 function di(texto) {
-  globo.textContent = texto; const seg = Math.max(1.4, texto.length * 0.075); finHabla = reloj + seg; hastaGlobo = reloj + seg + 3;
+  globo.textContent = window.speechSynthesis && vozOk ? '' : texto; const seg = Math.max(1.4, texto.length * 0.075); finHabla = reloj + seg; hastaGlobo = reloj + seg + 3;
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = actual = new SpeechSynthesisUtterance(texto.replace(/peach/gi, 'Pich').replace(/\p{Extended_Pictographic}/gu, ''));
   u.lang = vozEs?.lang || 'es-MX'; if (vozEs) u.voice = vozEs; u.pitch = 1.85; u.rate = 1.08;
   u.onstart = () => { if (actual === u) finHabla = reloj + seg * 2; }; u.onend = () => { if (actual === u) { finHabla = 0; hastaGlobo = reloj + 3; } };
+  u.onerror = e => { if (actual === u && !/interrupted|canceled|not-allowed/.test(e.error)) { vozOk = false; globo.textContent = texto; } };
   speechSynthesis.speak(u);
 }
 const al = l => l[Math.floor(Math.random() * l.length)];
@@ -267,38 +262,43 @@ async function oir(frase) {
   const orden = ORDENES.find(([, re]) => re.test(t)), pregunta = /\?|^(que|como|por que|porque|cual|quien|cuando|donde|sabes|te gusta)\b/.test(t) || t.split(/\s+/).length > 7;
   if (orden && !pregunta) return hacer(orden[0]);
   if (pensando) return;
-  pensando = true; globo.textContent = '…'; hastaGlobo = reloj + 45;
+  pensando = true; aviso.textContent = 'Peach está pensando…';
   try {
     let r = await platica(frase);
     const marcas = [...r.matchAll(/\[(\w+)\]/g)].map(m => m[1]).filter(a => FRASES[a]);
     r = r.replace(/\[\w+\]/g, '').replace(/[*#_`]/g, '').trim();
     marcas.forEach(a => hacer(a, true)); di(r || al(FRASES[marcas[0] || 'saluda']));
   } catch { if (orden) hacer(orden[0]); else di(sola(t)); }
-  pensando = false;
+  pensando = false; pintaOido();
 }
-$('f').onsubmit = e => { e.preventDefault(); audio(); const v = $('t').value; $('t').value = ''; $('t').blur(); oir(v); };
-document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { audio(); hacer(b.dataset.a); });
-
-// ---- micrófono ----
-const Oido = window.SpeechRecognition || window.webkitSpeechRecognition, botonOye = $('oye');
-let oido = null, escuchando = false;
-function dejarDeOir(aviso) { escuchando = false; botonOye.classList.remove('on'); try { oido?.abort(); } catch {} oido = null; if (aviso) di(aviso); }
-botonOye.onclick = () => {
-  audio();
-  if (escuchando) return dejarDeOir('Ya no te escucho, humano.');
-  if (!Oido) return di('Este navegador no me deja oírte, humano. Escríbeme.');
-  escuchando = true; botonOye.classList.add('on'); di('Te escucho, humano.');
+// ---- micrófono: siempre escuchando, sin botones ----
+const Oido = window.SpeechRecognition || window.webkitSpeechRecognition, aviso = $('aviso');
+let oido = null, escuchando = false, saludado = false;
+function pintaOido(texto) { aviso.textContent = texto ?? (!mio ? '' : escuchando ? '' : 'Toca la pantalla para que Peach te escuche'); }
+function escuchar() {
+  if (escuchando || !mio) return;
+  if (!Oido) return pintaOido('Este navegador no puede oír. Abre Peach en Chrome.');
+  escuchando = true; pintaOido();
   const empezar = () => {
     if (!escuchando) return;
     oido = new Oido(); oido.lang = 'es-MX'; oido.continuous = true;
     oido.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal && !hablando()) oir(e.results[i][0].transcript); };   // no se oye a sí mismo
-    oido.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') dejarDeOir('Dame permiso del micrófono, humano.'); else if (e.error === 'network') dejarDeOir('Para oírte necesito internet, humano.'); };
+    oido.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { escuchando = false; pintaOido('Toca la pantalla y permite el micrófono'); }
+      else if (e.error === 'network') pintaOido('Para oírte necesito internet');
+    };
     oido.onend = () => { if (escuchando) setTimeout(empezar, 300); };
-    try { oido.start(); } catch { dejarDeOir('No pude usar el micrófono, humano.'); }
+    try { oido.start(); } catch { escuchando = false; pintaOido(); }
   };
   empezar();
-};
-document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); window.speechSynthesis?.cancel(); } });
+}
+function dejarDeOir() { escuchando = false; try { oido?.abort(); } catch {} oido = null; }
+addEventListener('pointerdown', () => {
+  audio(); if (!mio) return;
+  if (!saludado) { saludado = true; hacer('saluda'); }
+  escuchar();
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); window.speechSynthesis?.cancel(); } else escuchar(); });
 
 // ---- movimiento ----
 function mover(dt) {
@@ -309,7 +309,7 @@ function mover(dt) {
   if (m) {
     const destino = m.pelota ? p.x : m.x, d = destino - mono.x, cerca = m.pelota ? 22 : 2;
     const pared = (d > 0 && mono.x >= W - 24) || (d < 0 && mono.x <= 24);
-    if (Math.abs(d) > cerca && !pared) { mono.dir = Math.sign(d); mono.x = Math.max(24, Math.min(W - 24, mono.x + mono.dir * 55 * dt)); }
+    if (Math.abs(d) > cerca && !pared) { mono.dir = Math.sign(d); mono.vel = Math.min(50, (mono.vel || 0) + 160 * dt); mono.x = Math.max(24, Math.min(W - 24, mono.x + mono.dir * Math.min(mono.vel, 14 + Math.abs(d) * 2.5) * dt)); }
     else llega(m);
   }
   if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 14 - p.r; p.giro += dt * 0.6; return; }
@@ -324,7 +324,7 @@ function mover(dt) {
   if (mio && !mono.meta && p.vy > 20 && dy < 0 && Math.hypot(dx, dy) < 22 + p.r) { p.vx = dx * 5 + (Math.random() - 0.5) * 20; p.vy = -Math.max(110, p.vy * 0.8); mono.golpe = 0.15; sonar(620, 0.07); }
 }
 function llega(m) {
-  mono.meta = null;
+  mono.meta = null; mono.vel = 0;
   if (!m.pelota || pelota.estado !== 'libre') return;
   if (m.agarrar) { pelota.estado = 'agarrada'; sonar(700, 0.1); di('¡La tengo, humano!'); }
   else { soltar((mono.x < W / 2 ? 1 : -1) * 45, -150); di('¡Llegué, humano!'); }
@@ -352,17 +352,17 @@ function guardado(modo, valor) {
     a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
 }
 const archivo = $('archivo');
-$('escoger').onclick = $('cambiar').onclick = () => { audio(); archivo.click(); };
+$('escoger').onclick = () => { audio(); archivo.click(); };
 archivo.onchange = async () => {
   const f = archivo.files[0]; archivo.value = ''; if (!f) return;
-  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); hacer('saluda'); } catch { di('No pude abrir esa imagen, humano.'); }
+  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); saludado = true; hacer('saluda'); escuchar(); } catch { di('No pude abrir esa imagen, humano.'); }
 };
-guardado('leer').then(async f => { if (f) mio = await leerGif(f); }).catch(() => {}).finally(() => { $('elegir').hidden = !!mio; });
+guardado('leer').then(async f => { if (f) mio = await leerGif(f); }).catch(() => {}).finally(() => { $('elegir').hidden = !!mio; pintaOido(); escuchar(); });
 
 let antes = performance.now();
 function cuadroNuevo(ahora) {
   const dt = Math.min(0.04, (ahora - antes) / 1000); antes = ahora; reloj += dt;
-  mover(dt); g.drawImage(fondo, 0, 0);
+  mover(dt); g.imageSmoothingEnabled = false; g.drawImage(fondo, 0, 0);
   if (pelota.estado === 'agarrada') { dibujaPeach(); dibujaPelota(); } else { dibujaPelota(); dibujaPeach(); }
   requestAnimationFrame(cuadroNuevo);
 }
