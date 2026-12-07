@@ -123,7 +123,11 @@ async function responder(texto) {
   const d = burbuja('assistant', '…'); let todo = '';
   ocupada = true; parar = new AbortController(); $('env').textContent = 'Parar';
   try {
-    const trozos = await ia.createChatCompletion({
+    // el nombre se contesta directo de la memoria: el modelo pequeño lo confunde con el suyo
+    const nombre = memoria.map(m => m.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();
+    const trozos = nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto)
+      ? [{ choices: [{ delta: { content: `Te llamas ${nombre[1]}.` } }] }]
+      : await ia.createChatCompletion({
       messages: [{ role: 'system', content: sistema() }, ...hist.slice(-9).map(m => ({ role: m.role, content: m.content.slice(-1500) }))],
       max_tokens: 600, temperature: 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
       stream: true, abortSignal: parar.signal,
