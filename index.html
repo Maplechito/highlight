@@ -1,7 +1,8 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highlight</title>
+﻿<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highlight</title>
 <style>body{font-family:system-ui;background:#071528;color:#e8f1ff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#7fd0ff}</style></head><body>
-<div><h1>Highlight</h1><p id="m">Buscando a Highlight…</p></div>
+<div><h1>Highlight</h1><p id="m">Buscando a Highlightâ€¦</p></div>
 <script>
-fetch('enlace.json?'+Date.now()).then(r=>r.json()).then(j=>{ if(j.url){ document.getElementById('m').innerHTML='Entrando… <a href="'+j.url+'">toca aquí si no abre</a>'; location.replace(j.url); } else throw 0; })
-.catch(()=>{ document.getElementById('m').textContent='Highlight está descansando (la PC está apagada o reiniciándose). Intenta en unos minutos.'; });
+var K=(location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)||[])[1]; fetch('enlace.json?'+Date.now()).then(r=>r.json()).then(j=>{ if(j.url){ if(K) j.url=j.url.replace(/\/?$/,'/')+'?k='+K; document.getElementById('m').innerHTML='Entrandoâ€¦ <a href="'+j.url+'">toca aquÃ­ si no abre</a>'; location.replace(j.url); } else throw 0; })
+.catch(()=>{ document.getElementById('m').textContent='Highlight estÃ¡ descansando (la PC estÃ¡ apagada o reiniciÃ¡ndose). Intenta en unos minutos.'; });
 </script></body></html>
+
