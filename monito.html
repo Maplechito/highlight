@@ -13,8 +13,9 @@ button{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;color:#3b2
 button b{display:block;font-size:24px;line-height:1.2}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314}
 button.on{background:#ffcf3f}
+#migif{position:absolute;right:10px;bottom:10px;padding:7px 10px;font-size:12px}
 </style></head><body>
-<div id="caja"><canvas id="c"></canvas><a id="salir" href="./">←</a><div id="globo" aria-live="polite"></div></div>
+<div id="caja"><canvas id="c"></canvas><a id="salir" href="./">←</a><div id="globo" aria-live="polite"></div><button id="migif">🖼️ Usar mi GIF</button><input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
 <nav>
   <button id="baila"><b>🎵</b><span>Baila</span></button>
   <button id="cabeza"><b>⚽</b><span>A la cabeza</span></button>
@@ -26,7 +27,7 @@ button.on{background:#ffcf3f}
 const cv = document.getElementById('c'), g = cv.getContext('2d'), globo = document.getElementById('globo');
 const ANCHO = 120;
 let W = ANCHO, H = 200, SUELO = 170, fondo;
-const C = { linea: '#3b2314', pelo: '#a8622f', sombra: '#8a4c22', cara: '#ffe2b8', rubor: '#ff9a9a', verde: '#2fae66', verde2: '#1d7f47', blanco: '#fff', negro: '#1d120a' };
+const C = { linea: '#3b2314' };
 
 function elipse(x, y, rx, ry, color, d = g) {
   d.fillStyle = color;
@@ -38,14 +39,6 @@ function elipse(x, y, rx, ry, color, d = g) {
 }
 const bola = (x, y, rx, ry, color) => { elipse(x, y, rx + 1, ry + 1, C.linea); elipse(x, y, rx, ry, color); };
 const cuadro = (x, y, w, h, color, d = g) => { d.fillStyle = color; d.fillRect(Math.round(x), Math.round(y), w, h); };
-// brazo, pierna o cola: una fila de bolitas con contorno
-function tubo(p, r, color) {
-  const puntos = [];
-  for (let i = 0; i < p.length - 1; i++) for (let t = 0; t <= 1; t += 0.12) puntos.push([p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t]);
-  for (const [x, y] of puntos) elipse(x, y, r + 1, r + 1, C.linea);
-  for (const [x, y] of puntos) elipse(x, y, r, r, color);
-}
-
 // ---- jardín ----
 function jardin() {
   fondo = document.createElement('canvas'); fondo.width = W; fondo.height = H; const d = fondo.getContext('2d');
@@ -74,52 +67,145 @@ const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 8, giro: 0, estado: 'libre', quie
 let reloj = 0, toques = 0, hablaHasta = 0;
 const di = (t, ms = 1800) => { globo.textContent = t; hablaHasta = reloj + ms / 1000; };
 
-// ---- el monito ----
+// ---- el monito (sprite de pixeles grandes) ----
+const S = 3;
+const TINTA = { o: '#5a2408', b: '#b8743c', c: '#ffedc2', r: '#ff9d9d', k: '#14080a', y: '#ffc21c', R: '#e6232a', B: '#1747a6', g: '#0c8f55' };
+const CABEZA = [
+  '....oooooooooo....',
+  '..oobbbbbbbbbboo..',
+  '..obbbbbbbbbbbbo..',
+  '.obbcccbbbbcccbbo.',
+  'oobcccccbbcccccboo',
+  'oroccccccccccccoro',
+  'orocckcccccckccoro',
+  'oobcckcccccckccboo',
+  '.obrrcccoocccrrbo.',
+  '.obccoccccccoccbo.',
+  '..obccooooooccbo..',
+  '...obbccccccbbo...',
+  '....oooooooooo....'];
+const GORRO = [
+  '......oooooo......',
+  '....ooyyRRRBoo....',
+  '...oyyyRRRRRBBo...',
+  '..oyyyRRRRRRBBBo..',
+  '..oyyyRRRRRRBBBo..',
+  'ogggggggggggggggo.',
+  'oooooooooooooooo..'];
+const CUERPO = ['..oooooooo..', '.obbbbbbbbo.', '.obbccccbbo.', '.obccccccbo.', '.obbccccbbo.', '..obbbbbbo..'];
+const BRAZO_ABAJO = ['..oo', '.obo', 'obo.', 'oco.', '.o..'];
+const BRAZO_ARRIBA = ['.oo....', 'occo...', 'occbo..', '.obbo..', '..obbo.', '...obbo', '....ooo'];
+const PIE = ['obbo..', 'occcco', '.oooo.'];
+const COLA = ['.ooo..', 'obbbo.', 'ob.obo', '.o.obo', '..obbo', 'obbbo.', '.ooo..'];
+function sprite(filas, x, y, espejo, corre, t0 = S) {
+  filas.forEach((f, j) => {
+    const d = corre ? corre(j) : 0;
+    for (let i = 0; i < f.length; i++) { const t = f[espejo ? f.length - 1 - i : i]; if (t !== '.') cuadro(x + (i + d) * t0, y + j * t0, t0, t0, TINTA[t]); }
+  });
+}
+function helice(x, y, giro, S = 3) {   // x = centro, y = punta del gorro
+  const px = (i, j, w, h, color) => cuadro(x + i * S, y + j * S, w * S, h * S, color);
+  px(-1, -1, 2, 1, TINTA.B); px(-1, -2, 2, 1, TINTA.y);
+  const l = 1 + Math.round(Math.abs(Math.cos(giro)) * 6);
+  px(-l, -3, l, 1, '#7fb2ff'); px(0, -3, l, 1, '#a9ccff'); px(-1, -3, 2, 1, TINTA.B);
+  px(-1, -4, 2, 1, TINTA.y); px(-1, -5, 2, 1, TINTA.B);
+}
 function dibujaMono() {
+  if (mio) return dibujaMio();
   const bailando = mono.baile > 0, paso = Math.floor(reloj * 9) % 8;
   // 8 poses: se mece de lado a lado, rebota y alterna brazos
-  const lado = bailando ? [-7, -5, 0, 5, 7, 5, 0, -5][paso] : 0;
-  const salto = bailando ? [0, 3, 5, 3, 0, 3, 5, 3][paso] : mono.golpe > 0 ? -3 : Math.round(Math.sin(reloj * 2.4));
-  const anda = mono.camina ? (Math.floor(reloj * 8) % 2 ? 2 : -2) : 0;
-  const x = mono.x, pie = SUELO, cx = x + Math.round(lado * 0.45), cy = pie - 17 - salto, hx = x + lado, hy = cy - 24 + (bailando ? Math.abs(lado) > 4 ? 2 : 0 : 0);
-  mono.hx = hx; mono.hy = hy;
-  elipse(x, pie + 2, 20 - salto, 3, '#4a9e36');
-  const cola = bailando ? -lado : Math.sin(reloj * 1.7) * 2;
-  tubo([[cx - 8 * mono.dir, cy + 7], [cx - 18 * mono.dir, cy + 8], [cx - 22 * mono.dir, cy - 2 + cola], [cx - 17 * mono.dir, cy - 8 + cola]], 2, C.sombra);
-  // piernas
-  const sube = bailando ? (lado > 2 ? [4, 0] : lado < -2 ? [0, 4] : [0, 0]) : [Math.max(0, anda), Math.max(0, -anda)];
-  tubo([[cx - 5, cy + 8], [x - 8, pie - 3 - sube[0]]], 3, C.pelo); bola(x - 10, pie - 2 - sube[0], 5, 2, C.cara);
-  tubo([[cx + 5, cy + 8], [x + 8, pie - 3 - sube[1]]], 3, C.pelo); bola(x + 10, pie - 2 - sube[1], 5, 2, C.cara);
-  bola(cx, cy, 11, 13, C.pelo); elipse(cx, cy + 3, 6, 8, C.cara);
+  const lado = bailando ? [-3, -2, 0, 2, 3, 2, 0, -2][paso] : 0;
+  const salto = bailando ? [0, 1, 2, 1, 0, 1, 2, 1][paso] : mono.golpe > 0 ? -1 : (Math.sin(reloj * 2.4) > 0.6 ? 1 : 0);
+  const anda = mono.camina ? (Math.floor(reloj * 8) % 2 ? 1 : -1) : 0;
+  const x = Math.round(mono.x), pie = SUELO + 2;
+  const cx = x + Math.round(lado / 2) * S, cy = pie - 8 * S - salto * S;        // arriba del cuerpo
+  const hx = x + lado * S, tope = cy - 11 * S;                                  // arriba de la cabeza
+  mono.hx = hx; mono.hy = tope + 14;
+  elipse(x, pie, 22 - salto * 2, 3, '#4a9e36');
+  const mueve = Math.round(bailando ? -lado / 3 : Math.sin(reloj * 1.7));
+  sprite(COLA, mono.dir > 0 ? cx - 11 * S : cx + 5 * S, cy - S + mueve * S, mono.dir < 0);
+  const sube = bailando ? [lado > 1 ? 1 : 0, lado < -1 ? 1 : 0] : [Math.max(0, anda), Math.max(0, -anda)];
+  sprite(PIE, x - 7 * S, pie - 3 * S - sube[0] * S, true);
+  sprite(PIE, x + S, pie - 3 * S - sube[1] * S, false);
+  sprite(CUERPO, cx - 6 * S, cy);
+  // cabeza: al bailar se ladea
+  const ladea = j => Math.abs(lado) >= 2 ? Math.sign(lado) * (j < 5 ? 1 : 0) : 0;
+  const cara = CABEZA.slice();
+  const cierra = (bailando && Math.abs(lado) >= 2) || mono.feliz > 0 || mono.golpe > 0 || reloj % 3.4 < 0.14;
+  if (cierra) { cara[6] = 'oroccccccccccccoro'; cara[7] = 'oobckkkcccckkkcboo'; }
+  if (bailando || mono.feliz > 0) { cara[9] = '.obccooooooooccbo.'; cara[10] = '..obccorrrroccbo..'; }
+  sprite(cara, hx - 9 * S, tope, false, ladea);
   // brazos
-  let izq, der;
-  if (bailando) { const a = lado > 0; izq = a ? [[cx - 23, cy - 10], [cx - 29, cy - 27]] : [[cx - 20, cy + 1], [cx - 13, cy + 8]]; der = a ? [[cx + 20, cy + 1], [cx + 13, cy + 8]] : [[cx + 23, cy - 10], [cx + 29, cy - 27]]; }
-  else if (pelota.estado === 'cabeza') { izq = [[cx - 17, cy - 3], [cx - 23, cy - 6]]; der = [[cx + 17, cy - 3], [cx + 23, cy - 6]]; }
-  else if (mono.feliz > 0) { izq = [[cx - 21, cy - 9], [cx - 27, cy - 24]]; der = [[cx + 21, cy - 9], [cx + 27, cy - 24]]; }
-  else { izq = [[cx - 14, cy + 2], [cx - 13, cy + 10]]; der = [[cx + 14, cy + 2], [cx + 13, cy + 10]]; }
-  const brazos = arriba => { for (const [s, b] of [[-1, izq], [1, der]]) if ((b[1][1] < cy - 10) === arriba) { tubo([[cx + s * 9, cy - 6], ...b], 2, C.pelo); bola(b[1][0], b[1][1], 3, 3, C.cara); } };
-  brazos(false);
-  // cabeza: orejas, cara y mechón de hoja
-  bola(hx - 18, hy, 6, 7, C.pelo); elipse(hx - 18, hy, 3, 4, C.rubor);
-  bola(hx + 18, hy, 6, 7, C.pelo); elipse(hx + 18, hy, 3, 4, C.rubor);
-  bola(hx, hy, 16, 15, C.pelo);
-  tubo([[hx, hy - 15], [hx + 2, hy - 19]], 1, C.verde2); bola(hx + 6, hy - 20, 4, 2, C.verde);
-  elipse(hx - 6, hy - 2, 7, 8, C.cara); elipse(hx + 6, hy - 2, 7, 8, C.cara); elipse(hx, hy + 5, 12, 8, C.cara);
-  // ojos que siguen la pelota
-  const mx = bailando ? 0 : Math.max(-1, Math.min(1, Math.round((pelota.x - hx) / 25))), my = bailando ? 0 : pelota.y < hy - 12 ? -1 : 0;
-  const cierra = (bailando && Math.abs(lado) > 4) || mono.feliz > 0 || mono.golpe > 0 || reloj % 3.4 < 0.14;
-  for (const s of [-6, 6]) {
-    if (cierra) { cuadro(hx + s - 2, hy - 2, 5, 1, C.negro); cuadro(hx + s - 3, hy - 1, 1, 1, C.negro); cuadro(hx + s + 3, hy - 1, 1, 1, C.negro); }
-    else { cuadro(hx + s - 1 + mx, hy - 4 + my, 3, 5, C.negro); cuadro(hx + s - 1 + mx, hy - 4 + my, 1, 2, C.blanco); }
-  }
-  elipse(hx - 11, hy + 3, 2, 1, C.rubor); elipse(hx + 11, hy + 3, 2, 1, C.rubor);
-  cuadro(hx - 2, hy + 2, 1, 2, C.sombra); cuadro(hx + 2, hy + 2, 1, 2, C.sombra);
-  if (bailando || mono.feliz > 0) { elipse(hx, hy + 8, 4, 3, C.linea); elipse(hx, hy + 9, 2, 1, '#ff6f7d'); }
-  else { cuadro(hx - 3, hy + 7, 7, 1, C.linea); cuadro(hx - 4, hy + 6, 1, 1, C.linea); cuadro(hx + 4, hy + 6, 1, 1, C.linea); }
-  brazos(true);
-  // pañuelo verde
-  cuadro(cx - 8, cy - 12, 17, 3, C.verde); cuadro(cx - 3, cy - 9, 7, 2, C.verde); cuadro(cx - 1, cy - 7, 3, 2, C.verde2);
+  let arriba = [false, false];
+  if (bailando) arriba = [lado > 0, lado <= 0];
+  else if (mono.feliz > 0) arriba = [true, true];
+  const abre = pelota.estado === 'cabeza' && !bailando ? 1 : 0;
+  [0, 1].forEach(i => {
+    const der = i === 1;
+    if (arriba[i]) sprite(BRAZO_ARRIBA, der ? cx + 5 * S : cx - 12 * S, cy - 5 * S, der);
+    else sprite(BRAZO_ABAJO, der ? cx + (4 + abre) * S : cx - (8 + abre) * S, cy + (1 - abre) * S, der);
+  });
+  // gorro de colores con hélice
+  const gx = hx + ladea(0) * S;
+  sprite(GORRO, gx - 9 * S, tope - 4 * S);
+  helice(gx, tope - 4 * S, reloj * (bailando || mono.golpe > 0 ? 24 : pelota.estado === 'cabeza' ? 0 : 7));
 }
+// ---- tu propio GIF: se lee del celular y se guarda solo ahí (no se sube a ningún lado) ----
+let mio = null;
+function prepara(imagen, w, h, dur) {
+  const k = Math.min(1, 128 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const d = c.getContext('2d', { willReadFrequently: true }); d.imageSmoothingEnabled = false; d.drawImage(imagen, 0, 0, c.width, c.height);
+  const W2 = c.width, H2 = c.height, datos = d.getImageData(0, 0, W2, H2), px = datos.data;
+  if (px[3] > 200) {   // trae fondo liso: se quita desde las orillas
+    const f = [px[0], px[1], px[2]], cola = [], visto = new Uint8Array(W2 * H2), mira = i => { if (!visto[i] && Math.abs(px[i * 4] - f[0]) + Math.abs(px[i * 4 + 1] - f[1]) + Math.abs(px[i * 4 + 2] - f[2]) < 40) { visto[i] = 1; cola.push(i); } };
+    for (let x = 0; x < W2; x++) { mira(x); mira((H2 - 1) * W2 + x); } for (let y = 0; y < H2; y++) { mira(y * W2); mira(y * W2 + W2 - 1); }
+    while (cola.length) { const i = cola.pop(), x = i % W2; px[i * 4 + 3] = 0; if (x > 0) mira(i - 1); if (x < W2 - 1) mira(i + 1); if (i >= W2) mira(i - W2); if (i < W2 * (H2 - 1)) mira(i + W2); }
+    d.putImageData(datos, 0, 0);
+  }
+  let x0 = W2, x1 = 0, y0 = H2, y1 = 0;
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (px[(y * W2 + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+  if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W2; y1 = H2; }
+  let suma = 0, n = 0;   // dónde está la cabeza, para ponerle el gorro
+  for (let y = y0; y < y0 + (y1 - y0) * 0.3; y++) for (let x = 0; x < W2; x++) if (px[(y * W2 + x) * 4 + 3] > 128) { suma += x; n++; }
+  return { c, dur: Math.max(0.03, dur), x0, x1, y0, y1, centro: n ? suma / n : (x0 + x1) / 2 };
+}
+async function leerGif(blob) {
+  const cuadros = [];
+  if (window.ImageDecoder) {
+    const d = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type || 'image/gif' });
+    await d.tracks.ready; await d.completed;
+    for (let i = 0; i < Math.min(d.tracks.selectedTrack.frameCount, 150); i++) { const { image } = await d.decode({ frameIndex: i }); cuadros.push(prepara(image, image.displayWidth, image.displayHeight, (image.duration || 100000) / 1e6)); image.close(); }
+  } else { const b = await createImageBitmap(blob); cuadros.push(prepara(b, b.width, b.height, 0.1)); }
+  const u = { x0: Math.min(...cuadros.map(q => q.x0)), x1: Math.max(...cuadros.map(q => q.x1)), y0: Math.min(...cuadros.map(q => q.y0)), y1: Math.max(...cuadros.map(q => q.y1)) };
+  return { cuadros, u, total: cuadros.reduce((a, q) => a + q.dur, 0) };
+}
+function dibujaMio() {
+  const bailando = mono.baile > 0, { cuadros, u, total } = mio;
+  let q = cuadros[0];
+  if (bailando) { let t = reloj % total; for (const f of cuadros) { q = f; if ((t -= f.dur) < 0) break; } }
+  const k = 58 / Math.max(u.x1 - u.x0, u.y1 - u.y0), quieto = cuadros.length < 2;
+  const lado = bailando && quieto ? Math.round(Math.sin(reloj * 9) * 7) : 0, bote = bailando && quieto ? Math.round(Math.abs(Math.sin(reloj * 9)) * 5) : !bailando && Math.sin(reloj * 2.4) > 0.6 ? 1 : 0;
+  const x = mono.x - (u.x0 + u.x1) / 2 * k + lado, y = SUELO + 2 - u.y1 * k - bote;
+  elipse(mono.x, SUELO + 2, 22, 3, '#4a9e36');
+  g.drawImage(q.c, Math.round(x), Math.round(y), Math.round(q.c.width * k), Math.round(q.c.height * k));
+  const t = Math.max(2, Math.round((u.x1 - u.x0) * k / 22)), cabezaX = Math.round(x + q.centro * k), arriba = Math.round(y + q.y0 * k);
+  mono.hx = cabezaX; mono.hy = arriba + 14;
+  sprite(GORRO, cabezaX - 9 * t, arriba - 5 * t, false, null, t);
+  helice(cabezaX, arriba - 5 * t, reloj * (bailando ? 24 : pelota.estado === 'cabeza' ? 0 : 7), t);
+}
+const archivoGif = document.getElementById('archivo'), botonGif = document.getElementById('migif');
+function caja(modo, valor) {
+  return new Promise((ok, mal) => { const a = indexedDB.open('coco', 1); a.onupgradeneeded = () => a.result.createObjectStore('c'); a.onerror = () => mal(a.error);
+    a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : modo === 'borrar' ? c.delete('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
+}
+const pintaGif = () => { botonGif.textContent = mio ? '↩️ Volver a Coco' : '🖼️ Usar mi GIF'; };
+botonGif.onclick = () => { if (mio) { mio = null; pintaGif(); caja('borrar').catch(() => {}); di('¡Soy Coco otra vez!'); } else archivoGif.click(); };
+archivoGif.onchange = async () => {
+  const f = archivoGif.files[0]; archivoGif.value = ''; if (!f) return;
+  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); pintaGif(); caja('guardar', f).catch(() => {}); di('¡Mira mi nuevo yo!'); } catch { di('No pude abrir esa imagen'); }
+};
+caja('leer').then(async f => { if (f) { mio = await leerGif(f); pintaGif(); } }).catch(() => {});
+
 function dibujaPelota() {
   const { x, y, r, giro } = pelota;
   elipse(x, SUELO + 2, Math.max(2, r - (SUELO - y) / 25), 2, '#4a9e36');
@@ -136,7 +222,7 @@ function mover(dt) {
   if (!mono.baile && botonBaile.classList.contains('on')) pintaBaile();
   if (hablaHasta && reloj > hablaHasta) { globo.textContent = ''; hablaHasta = 0; }
   const p = pelota;
-  if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 15 - p.r; p.giro += dt; return; }
+  if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 29 - p.r; p.giro += dt; return; }
   if (p.estado === 'mano') return;
   p.vy += 330 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vx * dt / p.r;
   if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.8; sonar(180, 0.04); }
@@ -145,7 +231,7 @@ function mover(dt) {
   if (p.y > SUELO - p.r) { p.y = SUELO - p.r; if (p.vy > 40) sonar(140, 0.05); p.vy = p.vy > 30 ? -p.vy * 0.68 : 0; p.vx *= 0.985; }
   // cabezazo
   const dx = p.x - mono.hx, dy = p.y - mono.hy, dist = Math.hypot(dx, dy);
-  if (p.vy > 20 && dy < 0 && dist < 16 + p.r) {
+  if (p.vy > 20 && dy < 0 && dist < 24 + p.r) {
     p.vx = dx * 6 + (Math.random() - 0.5) * 20; p.vy = -Math.max(130, p.vy * 0.8); mono.golpe = 0.2; toques++; sonar(620, 0.07);
     di(toques === 1 ? '¡Boing!' : '¡' + toques + ' cabezazos!');
   }
@@ -172,7 +258,7 @@ cv.onpointermove = e => { if (!agarre) return; const q = punto(e); agarre.push(q
 cv.onpointerup = cv.onpointercancel = () => {
   if (!agarre) return; const a = agarre[0], b = agarre[agarre.length - 1], s = Math.max(0.016, (b.t - a.t) / 1000); agarre = null;
   const vx = (b.x - a.x) / s, vy = (b.y - a.y) / s, suave = Math.hypot(vx, vy) < 90 || performance.now() - b.t > 120;
-  if (suave && Math.hypot(pelota.x - mono.hx, pelota.y - (mono.hy - 20)) < 18) return aLaCabeza();
+  if (suave && Math.hypot(pelota.x - mono.hx, pelota.y - (mono.hy - 32)) < 24) return aLaCabeza();
   lanzar(suave ? 0 : Math.max(-260, Math.min(260, vx)), suave ? 0 : Math.max(-320, Math.min(320, vy)));
 };
 
