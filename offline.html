@@ -19,18 +19,21 @@ nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f
 form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 textarea{flex:1;min-width:0;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:none}
 form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 16px;font:inherit;font-weight:600}#clip{background:#12263f;padding:0 12px}
+#llamada{position:fixed;inset:0;background:#071528;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.bola{width:130px;height:130px;border-radius:50%;background:#12263f;display:grid;place-items:center;font-size:52px;transition:transform .1s}.bola.escucha{background:#0e5a3c}.bola.habla{background:#1668c7;animation:late 1s infinite alternate}@keyframes late{to{transform:scale(1.15)}}
+#llTxt{max-height:26vh;overflow:auto;color:#cfe0f7;margin:0}#llEst{margin:0;color:#9fb6d6}#llVoz{background:#12263f;color:#fff;border:1px solid #2b4a73;border-radius:10px;padding:8px;font:inherit}
+#llColgar{background:#c62828;color:#fff;border:0;border-radius:30px;padding:14px 40px;font:inherit;font-weight:600}
 </style></head><body>
-<header><a href="./">‹ Inicio</a><b>📴 Pragmus</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="archivos" hidden>Archivos</button></header>
+<header><a href="./">‹ Inicio</a><b>📴 Pragmus</b><button id="llamarBtn" title="Llamada" hidden>📞</button><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="archivos" hidden>Archivos</button></header>
 <div id="bajar">
-  <a class="op azul" href="https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/LFM2.5-VL-3B-Q4_0.gguf?download=true" download><b>1. ⬇️ Descargar cerebro</b><span>1.6 GB · usa WiFi</span></a>
-  <a class="op azul" href="https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/mmproj-LFM2.5-VL-3B-Q8_0.gguf?download=true" download><b>2. ⬇️ Descargar ojos</b><span>600 MB · para ver fotos</span></a>
-  <button class="op azul" id="abrir"><b>3. 📂 Abrir los 2 archivos</b><span>Selecciónalos en Descargas</span></button>
+  <button class="op azul" id="todo"><b>⬇️ Descargar todo</b><span>2.6 GB una sola vez · usa WiFi</span></button>
+  <button class="op azul" id="abrir"><b>📂 Ya tengo el archivo (0 datos)</b><span>pragmus-completo.pragmus que le pasaron</span></button>
   <input type="file" id="archivo" multiple hidden>
   <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
-  <p class="nota" id="nota">Solo se hace una vez. Si un amigo ya te pasó los archivos, ve directo al paso 3.<br>Celular recomendado: 8 GB de RAM (mínimo 6) y 5 GB libres.</p>
+  <p class="nota" id="nota">Solo se hace una vez; después funciona sin internet.<br>Celular recomendado: 8 GB de RAM (mínimo 6) y 6 GB libres.</p>
   <a class="op" href="./"><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
   <details><summary>Otras opciones</summary>
-    <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda los archivos en Descargas para enviarlos.</span></button>
+    <button class="op" id="guardar" hidden><b>💾 Pasarlo a un amigo</b><span>Guarda UN archivo en Descargas para enviarlo.</span></button>
     <button class="op" id="quitar" hidden><b>🗑️ Desinstalar</b><span>Libera el espacio.</span></button>
   </details>
 </div>
@@ -43,12 +46,15 @@ form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 
 <script src="lib/jspdf.js"></script>
 <script type="module">
 import { Wllama, LoggerWithoutDebug } from './lib/wllama.js';
+import { cargarPlantillas, elegirPlantilla, guia, hacerPDF, arreglar } from './documentos.js';
+import { ARCHIVOS_VOZ, MOTOR_VOZ, cacheVoz, vozInstalada, bajarVoz } from './voz.js';
+import { llamar } from './llamada.js';
 const BASE = 'https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/';
 const CEREBRO = BASE + 'LFM2.5-VL-3B-Q4_0.gguf', OJOS = BASE + 'mmproj-LFM2.5-VL-3B-Q8_0.gguf';
 // la misma personalidad que Pragmus en el Highlight completo
-const COMUN = `Eres Pragmus, el asistente de Highlight: serio, formal y amable. Respondes en español de México, con datos honestos. Haces completo lo que te piden, incluidos ensayos y textos largos. Si preguntan quién eres o qué modelo eres, di que eres Pragmus, de Highlight. Escribe las fórmulas en texto normal.`;
+const COMUN = `Eres Pragmus, el asistente de Highlight: serio, formal y amable. Respondes en español de México, con datos honestos. Haces completo lo que te piden, incluidos ensayos y textos largos. Si preguntan quién eres o qué modelo eres, di que eres Pragmus, de Highlight. Escribe las fórmulas en texto normal. En esta aplicación puedes ver fotos, hacer trabajos con plantillas en PDF (mapas, cuadros, infografías, ensayos y más) y hablar por llamada.`;
 const MODOS = {
-  pragmus: { extra: 'En preguntas sencillas responde directo y breve.', max: 3000, hola: 'Soy Pragmus. ¿En qué puedo ayudarle?' },
+  pragmus: { extra: 'En preguntas sencillas responde directo y breve.', max: 3000, hola: 'Hola, soy Pragmus, de Highlight. Puedo ayudarle con preguntas, fotos (📎), trabajos en PDF como mapas, cuadros y ensayos, y llamadas de voz (📞). ¿En qué le ayudo?' },
   tareas: { extra: 'Estás en modo tareas y ayudas a estudiantes. Explica con calma y a detalle: primero cómo se resuelve en pocas viñetas, después la solución completa paso a paso y al final haz 1 o 2 preguntas breves sobre esa tarea. Sé ordenado y paciente, nivel bachillerato.', max: 4000, hola: 'Soy Pragmus en modo tareas. Escriba su tarea o adjunte una foto.' },
 };
 const $ = id => document.getElementById(id);
@@ -86,12 +92,12 @@ async function botonesArchivo() { $('quitar').hidden = !(await modelos()).length
 function ver(cual) {
   $('bajar').style.display = cual === 'bajar' ? 'block' : 'none';
   $('chat').style.display = cual === 'chat' ? 'flex' : 'none';
-  $('borrar').hidden = $('archivos').hidden = cual !== 'chat';
+  $('borrar').hidden = $('archivos').hidden = $('llamarBtn').hidden = cual !== 'chat';
 }
 // revisa que todo lo necesario para entrar sin internet este guardado en el celular
 async function revisar() {
   try {
-    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js'];
+    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'documentos.js', 'voz.js', 'llamada.js', 'plantillas.json', ...MOTOR_VOZ];
     if (!('Suspending' in WebAssembly)) falta.push('lib/wllama-compat.wasm');
     const c = await caches.open('hl-v1');
     for (const f of falta) if (!await c.match(f, { ignoreSearch: true })) await c.add(f);
@@ -117,7 +123,7 @@ async function cargar(soloCpu, ctx = 8192) {
     const listo = await revisar();
     if (!hist.length) {
       const d = document.createElement('div'); d.className = 'ok';
-      d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ' Falta el archivo de los ojos para ver fotos.');
+      d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ' Faltan los ojos para ver fotos.') + (await vozInstalada() ? '' : ' Faltan las voces para llamar.');
       $('msgs').prepend(d);
     }
   } catch (e) {
@@ -129,34 +135,14 @@ async function cargar(soloCpu, ctx = 8192) {
 const sanear = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
   .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => [a, b].map(x => /^\w+$/.test(x) ? x : `(${x})`).join('/')).replace(/\\times|\\cdot/g, '×').replace(/\\div/g, '÷')
   .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\(boxed|text)\{([^{}]*)\}/g, '$2').replace(/\\[()\[\]]/g, '').replace(/\$/g, '').trimStart();
-const vista = s => s.replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');
-function hacerPDF(texto, titulo) {
-  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' }), M = 56, W = 612 - M * 2; let y = M;
-  const limpiar = s => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/•/g, '·').replace(/√/g, 'raiz ').replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
-  const linea = (s, tam, negrita, sangria = 0, color = [20, 30, 45]) => {
-    doc.setFont('helvetica', negrita ? 'bold' : 'normal'); doc.setFontSize(tam); doc.setTextColor(...color);
-    for (const l of doc.splitTextToSize(limpiar(s), W - sangria)) { if (y > 792 - M) { doc.addPage(); y = M; } doc.text(l, M + sangria, y); y += tam * 1.45; }
-  };
-  const lineas = texto.split('\n'); let t = titulo;
-  const h = lineas.findIndex(l => /^(#{1,3} |\*\*[^*]+\*\*\s*$)/.test(l.trim()));
-  if (h >= 0 && h < 3) t = lineas.splice(h, 1)[0].replace(/[#*]/g, '').trim();
-  linea(t, 18, true, 0, [22, 104, 199]); doc.setDrawColor(22, 104, 199); doc.setLineWidth(2); doc.line(M, y - 14, M + W, y - 14); y += 10;
-  for (let l of lineas) {
-    l = l.trim(); if (!l || /^-{3,}$/.test(l)) { y += 7; continue; }
-    const enc = /^#{1,6} |^\*\*[^*]+\*\*:?$/.test(l), vin = /^([-*•] )/.test(l);
-    l = l.replace(/^#{1,6} /, '').replace(/^[-*•] /, '· ').replace(/\*\*/g, '').replace(/^\*|\*$/g, '');
-    if (enc) { y += 6; linea(l, 13, true, 0, [22, 104, 199]); } else linea(l, 11, false, vin ? 12 : 0);
-  }
-  const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(9); doc.setTextColor(130); doc.text(`Pragmus · ${i} de ${n}`, 306, 770, { align: 'center' }); }
-  doc.save((limpiar(t).normalize('NFD').replace(/[^\w ]/g, '').trim().slice(0, 40) || 'pragmus') + '.pdf');
-}
+const vista = s => s.replace(/^(@\w+:.*|```.*)\n?/gm, '').replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');
 function burbuja(rol, texto, imagen) {
   const d = document.createElement('div'); d.className = 'm ' + (rol === 'user' ? 'u' : 'a');
   if (imagen) { const i = document.createElement('img'); i.src = imagen; d.append(i); }
   d.append(document.createTextNode(texto)); $('msgs').append(d); $('msgs').scrollTop = 1e9; return d;
 }
 function botonPDF(tras, texto, pedido) {
-  if (texto.length < 200 && !/pdf/i.test(pedido)) return;
+  if (texto.length < 200 && !/pdf|```/i.test(texto + pedido)) return;
   const b = document.createElement('button'); b.className = 'pdf'; b.textContent = '📄 Guardar como PDF';
   b.onclick = () => hacerPDF(texto, pedido.slice(0, 70) || 'Documento'); tras.after(b); $('msgs').scrollTop = 1e9;
 }
@@ -181,20 +167,22 @@ async function responder(texto, adjunta) {
   const mio = { role: 'user', content: texto };
   if (adjunta) Object.assign(mio, { conFoto: true, datos: adjunta.datos, url: adjunta.url });
   hist.push(mio); burbuja('user', texto, adjunta?.url);
-  const d = burbuja('assistant', adjunta ? 'Mirando la foto…' : '…'); let todo = '';
+  const d = burbuja('assistant', adjunta ? 'Mirando la foto…' : '…'); let todo = '', plantilla = null;
   ocupada = true; parar = new AbortController(); $('env').textContent = 'Parar';
   let candado; try { candado = await navigator.wakeLock?.request('screen'); } catch {}   // que no se apague la pantalla
   try {
     // el nombre se contesta directo de la memoria
     const nombre = memoria.map(m => m.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();
     const recientes = hist.slice(-7);
+    plantilla = !adjunta && elegirPlantilla(texto);
+    if (plantilla) d.textContent = `Usando plantilla de ${plantilla.tipo.toLowerCase()}…`;
     const conFoto = [...recientes].reverse().find(m => m.datos);   // solo se vuelve a mirar la ultima foto reciente
     const trozos = nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto)
       ? [{ choices: [{ delta: { content: `Usted se llama ${nombre[1]}.` } }] }]
       : await ia.createChatCompletion({
         messages: [{ role: 'system', content: sistema() }, ...recientes.map(m => ({ role: m.role,
-          content: m === conFoto ? [{ type: 'image', data: m.datos.slice(0) }, { type: 'text', text: sinPdf(m) }] : sinPdf(m).slice(-4000) + (m === mio ? extension(texto) : '') }))],
-        max_tokens: MODOS[modo].max, temperature: 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
+          content: m === conFoto ? [{ type: 'image', data: m.datos.slice(0) }, { type: 'text', text: sinPdf(m) }] : sinPdf(m).slice(-4000) + (m !== mio ? '' : plantilla ? guia(plantilla) : extension(texto)) }))],
+        max_tokens: MODOS[modo].max, temperature: plantilla ? 0.2 : 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
         stream: true, abortSignal: parar.signal,
       });
     for await (const c of trozos) {
@@ -205,7 +193,7 @@ async function responder(texto, adjunta) {
   } catch (e) {
     if (!parar.signal.aborted) { console.error(e); d.textContent = 'Algo falló: ' + (e.message || e) + '. Pruebe "Borrar chat".'; }
   }
-  todo = sanear(todo);
+  todo = sanear(todo); if (plantilla) todo = arreglar(todo);
   if (todo) { hist.push({ role: 'assistant', content: todo }); d.textContent = vista(todo); botonPDF(d, todo, texto); }
   else { hist.pop(); if (parar.signal.aborted) d.textContent = '(detenido)'; }
   hist = hist.slice(-30);
@@ -235,47 +223,89 @@ $('f').onsubmit = e => {
   const t = $('t').value.trim() || (foto ? 'Explica o resuelve lo que se ve en la foto.' : ''); if (!t || !ia) return;
   const f = foto; sinFoto(); $('t').value = ''; responder(t, f);
 };
+$('llamarBtn').onclick = () => {
+  if (ocupada || !ia) return; ocupada = true;
+  llamar({
+    responder: (charla, signal) => ia.createChatCompletion({
+      messages: [{ role: 'system', content: sistema() + '\nEstás en una llamada de voz: contesta con 1 a 3 frases cortas y naturales, sin listas ni símbolos.' }, ...charla],
+      max_tokens: 220, temperature: 0.4, top_k: 30, repeat_penalty: 1.05, stream: true, abortSignal: signal,
+    }),
+    alColgar: () => { ocupada = false; },
+  });
+};
 $('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('f').requestSubmit(); } };
 
-// ---- archivos: se copian dentro de la app sin tocar internet ----
-$('abrir').onclick = () => $('archivo').click();
-$('archivo').onchange = async () => {
-  const elegidos = [...$('archivo').files]; $('archivo').value = ''; if (!elegidos.length) return;
+// ---- instalar: un boton, o un solo archivo sin usar datos ----
+const MARCA = 'PRAGMUS1';
+async function unirOjos(cache) {
+  const nc = await cache.getNameFromURL(CEREBRO), no = await cache.getNameFromURL(OJOS), hay = await cache.list();
+  const c = hay.find(x => x.name === nc), o = hay.find(x => x.name === no);
+  if (c && o) for (const x of [c, o]) await cache.writeMetadata(x.name, { ...x.metadata, mmprojURL: OJOS });
+  if (c) for (const m of hay) if (m.name !== nc && m.name !== no && !m.name.startsWith('__')) await cache.delete(m.name);   // quita la IA anterior
+  return !!c;
+}
+async function instalar(pasos) {
   const est = $('est'), barra = $('barra'), botones = document.querySelectorAll('button.op');
   try {
-    for (const f of elegidos) if (await f.slice(0, 4).text() !== 'GGUF') throw new Error(`"${f.name}" no es un archivo de Pragmus (deben terminar en .gguf)`);
     botones.forEach(b => b.disabled = true); navigator.storage?.persist?.();
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
-    const cache = nueva().modelManager.cacheManager;
-    for (const [i, f] of elegidos.entries()) {
-      const url = /mmproj|ojos/i.test(f.name) || f.size < 7e8 ? OJOS : CEREBRO;
-      est.textContent = `Instalando archivo ${i + 1} de ${elegidos.length}… no cierre la página.`; barra.hidden = false; barra.value = i / elegidos.length;
-      await cache.write(await cache.getNameFromURL(url), f.stream(), { etag: 'archivo', originalSize: f.size, originalURL: url });
-    }
-    barra.hidden = true;
-    // une el cerebro con los ojos
-    const nc = await cache.getNameFromURL(CEREBRO), no = await cache.getNameFromURL(OJOS), todos = await cache.list();
-    const c = todos.find(x => x.name === nc), o = todos.find(x => x.name === no);
-    if (c && o) for (const x of [c, o]) await cache.writeMetadata(x.name, { ...x.metadata, mmprojURL: OJOS });
-    if (!c) { est.textContent = 'Ojos instalados. Falta el archivo del cerebro (el de 1.6 GB).'; return; }
-    for (const m of await cache.list()) if (m.name !== nc && m.name !== no && !m.name.startsWith('__')) await cache.delete(m.name);   // quita la IA anterior
-    await cargar();
-  } catch (e) { console.error(e); barra.hidden = true; est.textContent = 'No se pudo: ' + (e.message || e) + '. Revise que tenga 5 GB libres.'; }
+    barra.hidden = false; barra.value = 0;
+    await pasos((texto, v) => { est.textContent = texto; barra.value = v; });
+    barra.hidden = true; await cargar();
+  } catch (e) { console.error(e); barra.hidden = true; est.textContent = 'No se pudo: ' + (e.message || e) + '. Revise que tenga 6 GB libres y vuelva a intentar.'; }
   finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
+}
+$('todo').onclick = () => {
+  if (!navigator.onLine) return alert('Sin internet no se puede descargar. Pida a un amigo el archivo y use "Ya tengo el archivo".');
+  if (!confirm('¿Descargar Pragmus completo? Son 2.6 GB: use WiFi.')) return;
+  instalar(async avance => {
+    const w = nueva();
+    if (!await instalado()) await w.modelManager.downloadModel({ url: CEREBRO, mmprojUrl: OJOS }, { progressCallback: ({ loaded, total }) => avance(`Descargando cerebro y ojos… ${Math.floor(loaded / total * 100)} %`, loaded / total * 0.84) });
+    await bajarVoz(v => avance(`Descargando las voces… ${Math.floor(v * 100)} %`, 0.84 + v * 0.16));
+    await unirOjos(w.modelManager.cacheManager);
+  });
+};
+$('abrir').onclick = () => $('archivo').click();
+$('archivo').onchange = () => {
+  const elegidos = [...$('archivo').files]; $('archivo').value = ''; if (!elegidos.length) return;
+  instalar(async avance => {
+    const cache = nueva().modelManager.cacheManager;
+    const guardarModelo = async (url, blob) => cache.write(await cache.getNameFromURL(url), blob.stream(), { etag: 'archivo', originalSize: blob.size, originalURL: url });
+    for (const f of elegidos) {
+      const marca = await f.slice(0, 8).text();
+      if (marca === MARCA) {
+        const largo = new DataView(await f.slice(8, 12).arrayBuffer()).getUint32(0, true), indice = JSON.parse(await f.slice(12, 12 + largo).text());
+        let p = 12 + largo; const voz = await cacheVoz(), permitidas = new Set([CEREBRO, OJOS, ...ARCHIVOS_VOZ.map(a => a.url)]);
+        for (const [i, x] of indice.entries()) {
+          avance(`Instalando ${i + 1} de ${indice.length}… no cierre la página.`, i / indice.length);
+          const blob = f.slice(p, p + x.size); p += x.size;
+          if (!permitidas.has(x.url) || blob.size !== x.size) throw new Error('el archivo está incompleto o dañado');
+          if (x.url === CEREBRO || x.url === OJOS) await guardarModelo(x.url, blob); else await voz.put(x.url, new Response(blob));
+        }
+      } else if (marca.startsWith('GGUF')) {
+        avance('Instalando… no cierre la página.', 0.5);
+        await guardarModelo(/mmproj|ojos/i.test(f.name) || f.size < 7e8 ? OJOS : CEREBRO, f);
+      } else throw new Error(`"${f.name}" no es un archivo de Pragmus`);
+    }
+    if (!await unirOjos(cache)) throw new Error('falta el cerebro de Pragmus en ese archivo');
+  });
 };
 $('guardar').onclick = async () => {
   const m = await instalado(); if (!m) return;
-  const partes = await m.open();
-  for (const [i, b] of partes.entries()) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = i ? 'pragmus-ojos-mmproj.gguf' : 'pragmus-cerebro.gguf';
-    document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 1500));
-  }
-  $('est').textContent = 'Guardando en Descargas (sin usar datos). Si pregunta, permita descargar varios archivos.';
+  const est = $('est'); est.textContent = 'Preparando el archivo…';
+  const partes = await m.open(), indice = [{ url: CEREBRO, size: partes[0].size }], datos = [partes[0]];
+  if (partes[1]) { indice.push({ url: OJOS, size: partes[1].size }); datos.push(partes[1]); }
+  const voz = await cacheVoz();
+  for (const a of ARCHIVOS_VOZ) { const r = await voz.match(a.url); if (!r) continue; const b = await r.blob(); indice.push({ url: a.url, size: b.size }); datos.push(b); }
+  const cab = new TextEncoder().encode(JSON.stringify(indice)), largo = new Uint8Array(4); new DataView(largo.buffer).setUint32(0, cab.length, true);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([MARCA, largo, cab, ...datos])); a.download = 'pragmus-completo.pragmus';
+  document.body.append(a); a.click(); a.remove();
+  est.textContent = 'Guardando pragmus-completo.pragmus en Descargas (sin usar datos). Puede tardar unos minutos.';
 };
 $('quitar').onclick = async () => {
   if (!confirm('¿Borrar a Pragmus de este celular?')) return;
   if (ia) { await ia.exit().catch(() => {}); ia = null; }
-  await nueva().modelManager.clear(); poner('hl-modelo', null); poner('hl-cpu', null); botonesArchivo(); $('est').textContent = 'Borrado.';
+  await nueva().modelManager.clear(); await caches.delete('transformers-cache'); poner('hl-modelo', null); poner('hl-cpu', null); botonesArchivo(); $('est').textContent = 'Borrado.';
 };
 
 function ponerModo(m) {
@@ -290,6 +320,8 @@ $('memBtn').onclick = () => {
 $('borrar').onclick = () => { if (ocupada) return; hist = []; sinFoto(); poner('hl-chat', null); pintar(); };
 $('archivos').onclick = () => { if (ocupada) return; ver('bajar'); botonesArchivo(); };
 ponerModo(modo);
-if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('nota').textContent = 'En iPhone: después de los pasos 1 y 2 toque Compartir ⬆️ → "Añadir a inicio", abra ese ícono y haga el paso 3.';
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('nota').textContent = 'En iPhone: primero toque Compartir ⬆️ → "Añadir a inicio", abra ese ícono y ahí descargue.';
+await cargarPlantillas();
+if (navigator.onLine) revisar();   // guarda la app completa en la primera visita
 if (await instalado()) cargar(leer('hl-cpu') === '1'); else botonesArchivo();
 </script></body></html>
