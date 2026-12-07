@@ -1,8 +1,23 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highlight</title>
-<style>body{font-family:system-ui;background:#071528;color:#e8f1ff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#7fd0ff}</style></head><body>
-<div><h1>Highlight</h1><p id="m">Buscando a Highlightâ€¦</p></div>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Highlight</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#071528">
+<style>body{font-family:system-ui;background:#071528;color:#e8f1ff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}
+main{width:100%;max-width:360px}img{width:88px;border-radius:22px}a.b{display:block;margin:14px 0;padding:16px;border-radius:16px;background:#1668c7;color:#fff;text-decoration:none;font-weight:600;font-size:17px}
+a.b.sec{background:#12263f;border:1px solid #2b4a73}a.b.no{opacity:.4;pointer-events:none}p{color:#9fb6d6;font-size:14px}</style></head><body><main>
+<img src="icono-192.png" alt=""><h1>Highlight</h1>
+<a class="b no" id="on" href="#">Buscando a Highlight…</a>
+<a class="b sec" id="off" href="offline.html">📥 Descargar modo sin internet</a>
+<p id="m">Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.</p></main>
 <script>
-var K=(location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)||[])[1]; try{ if(K) localStorage.setItem('hk',K); else K=localStorage.getItem('hk')||undefined; }catch(e){} fetch('enlace.json?'+Date.now()).then(r=>r.json()).then(j=>{ if(j.url){ if(K) j.url=j.url.replace(/\/?$/,'/')+'?k='+K; document.getElementById('m').innerHTML='Entrandoâ€¦ <a href="'+j.url+'">toca aquÃ­ si no abre</a>'; location.replace(j.url); } else throw 0; })
-.catch(()=>{ document.getElementById('m').textContent='Highlight estÃ¡ descansando (la PC estÃ¡ apagada o reiniciÃ¡ndose). Intenta en unos minutos.'; });
+var K=(location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)||[])[1]; try{ if(K) localStorage.setItem('hk',K); else K=localStorage.getItem('hk')||undefined; }catch(e){}
+var on=document.getElementById('on'), off=document.getElementById('off'), listo=false;
+try{ listo=!!localStorage.getItem('hl-modelo'); }catch(e){}
+if(listo) off.textContent='📴 Usar sin internet';
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+function apagado(){ on.textContent='El Highlight completo está apagado'; document.getElementById('m').textContent='La PC está apagada o reiniciándose. Mientras tanto puedes usar el modo sin internet.'; }
+if(!navigator.onLine){ if(listo) location.replace('offline.html'); else apagado(); }
+else fetch('enlace.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(async j=>{
+  var base=j.url.replace(/\/?$/,'/'); var c=new AbortController(); setTimeout(()=>c.abort(),8000);
+  var v=await (await fetch(base+'api/vivo',{signal:c.signal,cache:'no-store'})).json(); if(!v.ok) throw 0;
+  on.href=base+(K?'?k='+K:''); on.textContent='✨ Entrar a Highlight'; on.classList.remove('no');
+}).catch(apagado);
 </script></body></html>
-

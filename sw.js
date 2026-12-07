@@ -1,0 +1,29 @@
+// Guarda la app en el celular para que abra sin internet. El modelo de IA lo guarda aparte la libreria.
+const V = 'hl-v1';
+const BASE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'lib/wllama.js', 'lib/wllama.wasm'];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
+// Cabeceras que permiten usar varios nucleos del procesador (GitHub Pages no las manda)
+function aislar(r) {
+  const h = new Headers(r.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  h.set('Cross-Origin-Resource-Policy', 'same-origin');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('enlace.json')) return;
+  e.respondWith((async () => {
+    const c = await caches.open(V);
+    const guardado = await c.match(e.request, { ignoreSearch: true });
+    const red = fetch(e.request).then(r => { if (r.ok) c.put(u.origin + u.pathname, r.clone()); return r; });
+    // las paginas se piden primero a internet (para recibir cambios); lo pesado sale del celular
+    if (e.request.mode === 'navigate') {
+      try { return aislar(await Promise.race([red, new Promise((_, no) => setTimeout(no, 3500))])); }
+      catch { return aislar(guardado || await red); }
+    }
+    if (guardado) { red.catch(() => {}); return aislar(guardado); }
+    return aislar(await red);
+  })());
+});

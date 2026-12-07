@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Highlight sin internet</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#071528">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{font-family:system-ui;background:#071528;color:#e8f1ff;margin:0;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid #1d3454}
+header b{flex:1}header a,header button{color:#7fd0ff;background:none;border:0;font:inherit;font-size:14px;text-decoration:none;padding:4px}
+#bajar{flex:1;overflow:auto;padding:20px;max-width:480px;margin:0 auto;width:100%}
+.op{display:block;width:100%;text-align:left;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:16px;padding:16px;margin:12px 0;font:inherit}
+.op b{display:block;font-size:17px}.op span{color:#9fb6d6;font-size:13px}.op:disabled{opacity:.5}
+progress{width:100%;height:14px}#est{color:#9fb6d6;font-size:14px;min-height:20px}small{color:#9fb6d6;line-height:1.5;display:block}
+#chat{flex:1;display:none;flex-direction:column;min-height:0}#msgs{flex:1;overflow:auto;padding:14px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;margin:6px 0;white-space:pre-wrap;word-wrap:break-word;line-height:1.45;width:fit-content}
+.u{background:#1668c7;margin-left:auto}.a{background:#12263f}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+textarea{flex:1;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:none}
+form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:600}form button:disabled{opacity:.4}
+</style></head><body>
+<header><a href="./">‹ Inicio</a><b>📴 Sin internet</b><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Modelo</button></header>
+<div id="bajar">
+  <p>Descarga la IA <b>una sola vez</b> (usa WiFi). Después funciona en modo avión.</p>
+  <button class="op" data-m="ligero"><b>📥 Ligero · 510 MB</b><span>Para casi cualquier celular. Respuestas sencillas.</span></button>
+  <button class="op" data-m="pro"><b>📥 Mejor · 1 GB</b><span>Responde mejor. Para celulares con 6 GB de RAM o más.</span></button>
+  <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
+  <button class="op" id="quitar" hidden><b>🗑️ Borrar lo descargado</b><span>Libera el espacio del celular.</span></button>
+  <small><b>iPhone:</b> antes de descargar, toca Compartir → "Añadir a inicio" y haz la descarga desde ese ícono.<br>
+  No cierres la página mientras baja. Esta IA es mucho más pequeña que la de internet: se puede equivocar, revisa los datos importantes.</small>
+</div>
+<div id="chat"><div id="msgs"></div>
+  <form id="f"><textarea id="t" rows="1" placeholder="Escribe aquí…"></textarea><button id="env">Enviar</button></form></div>
+<script type="module">
+import { Wllama, LoggerWithoutDebug } from './lib/wllama.js';
+const MODELOS = {
+  ligero: 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf',
+  pro: 'https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q3_K_S.gguf',
+};
+const SISTEMA = 'Eres Highlight, un asistente amable. Responde siempre en español, claro, correcto y breve.';
+const $ = id => document.getElementById(id);
+const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const poner = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+let ia = null, ocupada = false, parar = null;
+let hist = []; try { hist = JSON.parse(leer('hl-chat') || '[]'); } catch {}
+
+const nueva = () => {
+  const w = new Wllama({ default: new URL('lib/wllama.wasm', location.href).href }, { logger: LoggerWithoutDebug, allowOffline: true });
+  w.setCompat({ wasm: new URL('lib/wllama-compat.wasm', location.href).href });   // iPhone y navegadores viejos
+  return w;
+};
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.ready.then(() => {
+    // la primera vez se recarga para que el telefono pueda usar varios nucleos
+    if (!crossOriginIsolated && !sessionStorage.getItem('hl-r')) { sessionStorage.setItem('hl-r', '1'); location.reload(); }
+  });
+}
+async function guardados() { try { return await nueva().modelManager.getModels(); } catch { return []; } }
+function ver(cual) {
+  $('bajar').style.display = cual === 'bajar' ? 'block' : 'none';
+  $('chat').style.display = cual === 'chat' ? 'flex' : 'none';
+  $('borrar').hidden = $('modelos').hidden = cual !== 'chat';
+}
+async function cargar(clave, soloCpu) {
+  const botones = document.querySelectorAll('.op'); botones.forEach(b => b.disabled = true);
+  const barra = $('barra'), est = $('est'), url = MODELOS[clave];
+  try {
+    if (ia) { await ia.exit().catch(() => {}); ia = null; }
+    const w = nueva();
+    let modelo = (await w.modelManager.getModels()).find(m => m.url === url);
+    if (!modelo) {
+      if (!navigator.onLine) throw new Error('Necesitas internet para descargarlo la primera vez.');
+      navigator.storage?.persist?.();
+      barra.hidden = false;
+      modelo = await w.modelManager.downloadModel(url, { progressCallback: ({ loaded, total }) => {
+        barra.value = loaded / total; est.textContent = `Descargando… ${Math.floor(loaded / total * 100)} % (${Math.round(loaded / 1e6)} de ${Math.round(total / 1e6)} MB)`;
+      } });
+      // se guarda tambien la version para iPhone, para que no falte sin internet
+      await caches.open('hl-v1').then(c => c.add('lib/wllama-compat.wasm')).catch(() => {});
+    }
+    barra.hidden = true; est.textContent = 'Encendiendo la IA… (puede tardar un poco)';
+    const op = { n_ctx: 2048 }; if (soloCpu) op.n_gpu_layers = 0;
+    try { await w.loadModel(modelo, op); }
+    catch (e) { if (soloCpu) throw e; await w.exit().catch(() => {}); return cargar(clave, true); }
+    ia = w; poner('hl-modelo', clave); poner('hl-cpu', soloCpu ? '1' : null); est.textContent = '';
+    ver('chat'); pintar();
+  } catch (e) {
+    console.error(e); barra.hidden = true;
+    est.textContent = 'No se pudo: ' + (e.message || e) + (clave === 'pro' ? ' — prueba con el Ligero.' : '');
+    ver('bajar');
+  } finally { botones.forEach(b => b.disabled = false); $('quitar').hidden = !(await guardados()).length; }
+}
+function burbuja(rol, texto) {
+  const d = document.createElement('div'); d.className = 'm ' + (rol === 'user' ? 'u' : 'a'); d.textContent = texto;
+  $('msgs').append(d); $('msgs').scrollTop = 1e9; return d;
+}
+function pintar() {
+  $('msgs').textContent = '';
+  if (!hist.length) burbuja('assistant', 'Listo, ya funciono sin internet. ¿En qué te ayudo?');
+  hist.forEach(m => burbuja(m.role, m.content));
+}
+const limpio = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/\*\*/g, '').trimStart();
+async function responder(texto) {
+  hist.push({ role: 'user', content: texto }); burbuja('user', texto);
+  const d = burbuja('assistant', '…'); let todo = '';
+  ocupada = true; parar = new AbortController(); $('env').textContent = 'Parar';
+  try {
+    const trozos = await ia.createChatCompletion({
+      messages: [{ role: 'system', content: SISTEMA }, ...hist.slice(-5).map(m => ({ role: m.role, content: m.content.slice(-1500) }))],
+      max_tokens: 600, temperature: 0.3, top_p: 0.9, penalty_repeat: 1.1, chat_template_kwargs: { enable_thinking: false },
+      stream: true, abortSignal: parar.signal,
+    });
+    for await (const c of trozos) {
+      todo += c.choices?.[0]?.delta?.content || '';
+      const abajo = $('msgs').scrollHeight - $('msgs').scrollTop - $('msgs').clientHeight < 60;
+      d.textContent = limpio(todo) || '…'; if (abajo) $('msgs').scrollTop = 1e9;
+    }
+  } catch (e) {
+    if (!parar.signal.aborted) { console.error(e); d.textContent = 'Algo falló: ' + (e.message || e); }
+  }
+  todo = limpio(todo);
+  if (todo) { hist.push({ role: 'assistant', content: todo }); d.textContent = todo; }
+  else { hist.pop(); if (parar.signal.aborted) d.textContent = '(detenido)'; }
+  hist = hist.slice(-40); poner('hl-chat', JSON.stringify(hist));
+  ocupada = false; $('env').textContent = 'Enviar';
+}
+$('f').onsubmit = e => {
+  e.preventDefault();
+  if (ocupada) return parar.abort();
+  const t = $('t').value.trim(); if (!t || !ia) return; $('t').value = ''; responder(t);
+};
+$('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('f').requestSubmit(); } };
+document.querySelectorAll('.op[data-m]').forEach(b => b.onclick = () => cargar(b.dataset.m));
+$('borrar').onclick = () => { if (ocupada) return; hist = []; poner('hl-chat', null); pintar(); };
+$('modelos').onclick = async () => { if (ocupada) return; ver('bajar'); $('quitar').hidden = !(await guardados()).length; };
+$('quitar').onclick = async () => {
+  if (!confirm('¿Borrar la IA descargada de este celular?')) return;
+  if (ia) { await ia.exit().catch(() => {}); ia = null; }
+  await nueva().modelManager.clear(); poner('hl-modelo', null); poner('hl-cpu', null); $('quitar').hidden = true; $('est').textContent = 'Borrado.';
+};
+const previo = leer('hl-modelo');
+if (previo && (await guardados()).some(m => m.url === MODELOS[previo])) cargar(previo, leer('hl-cpu') === '1');
+else $('quitar').hidden = !(await guardados()).length;
+</script></body></html>
