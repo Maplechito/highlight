@@ -21,6 +21,9 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 <script>
 // Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), globo = $('globo');
+// el link del dueño trae su clave: se guarda y se borra de la barra de direcciones
+const clave = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)?.[1];
+if (clave) try { localStorage.setItem('hk', clave); history.replaceState(null, '', location.pathname); } catch {}
 let ZOOM = 3, W = 120, H = 200, SUELO = 170, fondo, mio = null, reloj = 0;
 const mono = { x: 60, dir: -1, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, meta: null, hx: 60, hy: 120 };
 const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 9, giro: 0, estado: 'libre' };
