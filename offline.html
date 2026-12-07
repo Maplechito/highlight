@@ -14,29 +14,52 @@ progress{width:100%;height:14px}#est{color:#9fb6d6;font-size:14px;min-height:20p
 form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 textarea{flex:1;background:#12263f;color:inherit;border:1px solid #2b4a73;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:none}
 form button{background:#1668c7;color:#fff;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:600}form button:disabled{opacity:.4}
+nav{display:flex;gap:6px;padding:8px 12px 0}nav button{flex:1;background:#12263f;color:#9fb6d6;border:1px solid #2b4a73;border-radius:12px;padding:8px;font:inherit;font-size:14px}nav button[aria-pressed=true]{background:#1668c7;color:#fff}
+a.op{text-decoration:none}
 </style></head><body>
-<header><a href="./">‹ Inicio</a><b>📴 Sin internet</b><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Descarga</button></header>
+<header><a href="./">‹ Inicio</a><b>📴 Highlight</b><button id="memBtn" title="Memoria">🧠</button><button id="borrar" hidden>Borrar chat</button><button id="modelos" hidden>Descarga</button></header>
 <div id="bajar">
   <p>Descarga la IA <b>una sola vez</b> (usa WiFi). Después funciona en modo avión.</p>
   <button class="op" data-m="normal"><b>📥 Descargar IA · 730 MB</b><span>Necesita unos 4 GB de RAM y 1 GB libre en el celular.</span></button>
+  <a class="op" id="pc" href="./" hidden><b>💻 Usar el de la computadora</b><span>Necesita internet y la PC encendida.</span></a>
   <progress id="barra" max="1" value="0" hidden></progress><p id="est"></p>
   <button class="op" id="quitar" hidden><b>🗑️ Borrar lo descargado</b><span>Libera el espacio del celular.</span></button>
   <small><b>iPhone:</b> antes de descargar, toca Compartir → "Añadir a inicio" y haz la descarga desde ese ícono.<br>
   No cierres la página mientras baja. Esta IA es mucho más pequeña que la de internet: se puede equivocar, revisa los datos importantes.</small>
 </div>
-<div id="chat"><div id="msgs"></div>
+<div id="chat"><nav id="modos"><button data-modo="fast">⚡ Fast</button><button data-modo="pragmus">⚖️ Pragmus</button><button data-modo="tareas">📚 Tareas</button></nav><div id="msgs"></div>
   <form id="f"><textarea id="t" rows="1" placeholder="Escribe aquí…"></textarea><button id="env">Enviar</button></form></div>
 <script type="module">
 import { Wllama, LoggerWithoutDebug } from './lib/wllama.js';
 const MODELOS = {
   normal: 'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_K_M.gguf',
 };
-const SISTEMA = 'Eres Highlight, un asistente amable. Responde siempre en español, claro, correcto y breve.';
+const soy = n => `Tu nombre es ${n}, el asistente de Highlight. Si preguntan quién eres o qué IA o modelo eres, contesta: "Soy ${n}, de Highlight". No menciones empresas ni nombres de modelos. Hablas español mexicano, directo y honesto; nunca digas "jefe". No tienes internet: solo sabes lo que está en tu memoria. Si no sabes un dato, dilo; no inventes. No puedes crear archivos, ver fotos ni abrir apps en este modo.`;
+const MODOS = {
+  fast: { nombre: 'Fast', extra: 'Eres amable, cálido y cercano, con humor ligero. Si solo platican, responde en 1 a 3 líneas.', hola: '¡Qué onda! Soy Fast. ¿En qué te echo la mano?' },
+  pragmus: { nombre: 'Pragmus', extra: 'Eres serio, formal y profesional, siempre amable y respetuoso. Sin chistes ni exclamaciones. Responde completo y sin relleno.', hola: 'Hola, soy Pragmus. ¿En qué puedo ayudarle?' },
+  tareas: { nombre: 'Pragmus', extra: 'Estás en modo tareas y ayudas a estudiantes. Primero explica en pocas viñetas cómo se resuelve, luego da la respuesta completa y al final pregunta si quedó alguna duda. Sé ordenado y paciente. Sin LaTeX.', hola: 'Hola, soy Pragmus en modo tareas. ¿Qué tarea resolvemos?' },
+};
 const $ = id => document.getElementById(id);
 const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const poner = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 let ia = null, ocupada = false, parar = null;
-let hist = []; try { hist = JSON.parse(leer('hl-chat') || '[]'); } catch {}
+const lista = k => { try { const v = JSON.parse(leer(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+let hist = lista('hl-chat'), memoria = lista('hl-memoria');
+let modo = new URLSearchParams(location.search).get('modo') || leer('hl-modo'); if (!MODOS[modo]) modo = 'pragmus';
+// memoria: lo que la persona cuenta de si misma se guarda SOLO en este celular
+const RECUERDA = /(?:^|[.!?¡¿]\s*)((?:recuerda|acu[eé]rdate|no olvides)\b.+|(?:me llamo|mi nombre es|tengo \d+ años|vivo en|me gusta|mi .{2,25} favorit[oa] es)\b[^.!?]*)/i;
+function aprender(t) {
+  const m = t.match(RECUERDA); if (!m) return;
+  const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').trim().slice(0, 140);
+  if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-12); poner('hl-memoria', JSON.stringify(memoria)); }
+}
+const sistema = () => [soy(MODOS[modo].nombre), MODOS[modo].extra,
+  memoria.length ? 'Datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
+function ponerModo(m) {
+  modo = m; poner('hl-modo', m);
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
+}
 
 const nueva = () => {
   const w = new Wllama({ default: new URL('lib/wllama.wasm', location.href).href }, { logger: LoggerWithoutDebug, allowOffline: true });
@@ -74,14 +97,14 @@ async function cargar(clave, soloCpu) {
       await caches.open('hl-v1').then(c => c.add('lib/wllama-compat.wasm')).catch(() => {});
     }
     barra.hidden = true; est.textContent = 'Encendiendo la IA… (puede tardar un poco)';
-    const op = { n_ctx: 2048 }; if (soloCpu) op.n_gpu_layers = 0;
+    const op = { n_ctx: 4096 }; if (soloCpu) op.n_gpu_layers = 0;
     try { await w.loadModel(modelo, op); }
     catch (e) { if (soloCpu) throw e; await w.exit().catch(() => {}); return cargar(clave, true); }
     ia = w; poner('hl-modelo', clave); poner('hl-cpu', soloCpu ? '1' : null); est.textContent = '';
     ver('chat'); pintar();
   } catch (e) {
     console.error(e); barra.hidden = true;
-    est.textContent = 'No se pudo: ' + (e.message || e);
+    est.textContent = 'No se pudo: ' + (e.message || e); $('pc').hidden = !navigator.onLine;
     ver('bajar');
   } finally { botones.forEach(b => b.disabled = false); $('quitar').hidden = !(await guardados()).length; }
 }
@@ -91,17 +114,17 @@ function burbuja(rol, texto) {
 }
 function pintar() {
   $('msgs').textContent = '';
-  if (!hist.length) burbuja('assistant', 'Listo, ya funciono sin internet. ¿En qué te ayudo?');
+  if (!hist.length) burbuja('assistant', MODOS[modo].hola);
   hist.forEach(m => burbuja(m.role, m.content));
 }
 const limpio = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/\*\*/g, '').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\$/g, '').replace(/^#{1,6} /gm, '').trimStart();
 async function responder(texto) {
-  hist.push({ role: 'user', content: texto }); burbuja('user', texto);
+  aprender(texto); hist.push({ role: 'user', content: texto }); burbuja('user', texto);
   const d = burbuja('assistant', '…'); let todo = '';
   ocupada = true; parar = new AbortController(); $('env').textContent = 'Parar';
   try {
     const trozos = await ia.createChatCompletion({
-      messages: [{ role: 'system', content: SISTEMA }, ...hist.slice(-5).map(m => ({ role: m.role, content: m.content.slice(-1500) }))],
+      messages: [{ role: 'system', content: sistema() }, ...hist.slice(-9).map(m => ({ role: m.role, content: m.content.slice(-1500) }))],
       max_tokens: 600, temperature: 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
       stream: true, abortSignal: parar.signal,
     });
@@ -126,6 +149,12 @@ $('f').onsubmit = e => {
 };
 $('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('f').requestSubmit(); } };
 document.querySelectorAll('.op[data-m]').forEach(b => b.onclick = () => cargar(b.dataset.m));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (ocupada) return; ponerModo(b.dataset.modo); if (!hist.length) pintar(); });
+$('memBtn').onclick = () => {
+  if (!memoria.length) return alert('Memoria vacía. Escribe por ejemplo: "recuerda que mañana tengo examen". Se guarda solo en este celular.');
+  if (confirm('Esto recuerdo (solo en este celular):\n\n- ' + memoria.join('\n- ') + '\n\n¿Borrar la memoria?')) { memoria = []; poner('hl-memoria', null); }
+};
+ponerModo(modo);
 $('borrar').onclick = () => { if (ocupada) return; hist = []; poner('hl-chat', null); pintar(); };
 $('modelos').onclick = async () => { if (ocupada) return; ver('bajar'); $('quitar').hidden = !(await guardados()).length; };
 $('quitar').onclick = async () => {
