@@ -25,6 +25,7 @@ header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}hea
   <button class="bt op sec" id="abrir">📂 Ya tengo el archivo (0 datos)<small>pragmus-completo.pragmus</small></button>
   <input type="file" id="archivo" multiple hidden>
   <progress id="barra" max="1" value="0" hidden></progress><div class="aviso" id="est"></div>
+  <button class="bt sec" id="cancelar" hidden>✖ Cancelar</button><div id="diag" style="font-size:11px;opacity:.6;margin-top:8px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text"></div>
   <button class="bt" id="volver" hidden>← Volver al chat</button>
   <a class="bt sec" href="./">💻 Usar el de la computadora<small>Necesita internet y la PC encendida</small></a>
   <details><summary>Otras opciones</summary>
@@ -54,7 +55,7 @@ header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}hea
 <script src="sonidos.js"></script>
 <script src="lib/jspdf.js"></script>
 <script type="module">
-import { Wllama, LoggerWithoutDebug } from './lib/wllama.js';
+import { Wllama } from './lib/wllama.js';
 import { cargarPlantillas, elegirPlantilla, guia, hacerPDF, arreglar, ordenDeCompra } from './docs.js';
 import { ARCHIVOS_VOZ, MOTOR_VOZ, cacheVoz, vozInstalada, bajarVoz } from './voz.js';
 import { llamar } from './llamar.js';
@@ -95,8 +96,12 @@ function aprender(t) {
 }
 const sistema = () => [COMUN, MODOS[modo].extra, memoria.length ? 'Memoria: datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
 
+// se guarda lo último que dijo el motor, para saber dónde se queda si algo falla
+let rastro = '';
+const anota = (...a) => { const t = a.join(' ').trim(); if (t) rastro = t.slice(0, 120); };
+const MOVIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
 const nueva = () => {
-  const w = new Wllama({ default: new URL('lib/wllama.wasm', location.href).href }, { logger: LoggerWithoutDebug, allowOffline: true });
+  const w = new Wllama({ default: new URL('lib/wllama.wasm', location.href).href }, { logger: { debug: anota, log: anota, warn: anota, error: anota }, allowOffline: true });
   w.setCompat({ wasm: new URL('lib/wllama-compat.wasm', location.href).href });   // iPhone y navegadores viejos
   return w;
 };
@@ -119,28 +124,37 @@ function ver(cual) {
 async function revisar() {
   try {
     const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'word.js', 'sonidos.js', 'estilo.css', 'plantillas.json', ...MOTOR_VOZ];
-    if (!('Suspending' in WebAssembly)) falta.push('lib/wllama-compat.wasm');
+    falta.push('lib/wllama-compat.wasm');
     const c = await caches.open('hl-v1');
     for (const f of falta) if (!await c.match(f, { ignoreSearch: true })) await c.add(f);
     return true;
   } catch { return false; }
 }
-async function cargar(soloCpu, ctx = 8192, sinOjos = false) {
+async function cargar(soloCpu, ctx = 8192, sinOjos = false, hilos = 0) {
   const est = $('est'), botones = document.querySelectorAll('#bajar .op'); botones.forEach(b => b.disabled = true);
+  let reloj = 0;
   try {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
     const modelo = await instalado(); if (!modelo) { ver('bajar'); return; }
-    ver('bajar'); est.textContent = 'Encendiendo a Pragmus… (puede tardar un minuto)';
-    ligera = modelo.url === LIGERO; if (ligera) ctx = Math.min(ctx, 4096);
-    const w = nueva(), op = { n_ctx: ctx }; if (soloCpu) op.n_gpu_layers = 0;
+    ver('bajar'); ligera = modelo.url === LIGERO; if (ligera) ctx = Math.min(ctx, 4096);
+    soloCpu ||= MOVIL;   // en celulares la gráfica se queda colgada sin avisar
+    const w = nueva(), op = { n_ctx: ctx }; if (soloCpu) op.n_gpu_layers = 0; if (hilos) op.n_threads = hilos;
+    const datos = () => `${navigator.userAgent.match(/(SamsungBrowser|Edg|OPR|CriOS|Chrome|Firefox|Version)\/\d+/)?.[0] || 'navegador ?'} · ${ligera ? 'ligera' : 'completa'} · núcleos ${navigator.hardwareConcurrency} · RAM ${navigator.deviceMemory || '?'} · JSPI ${!!WebAssembly.Suspending} · aislado ${crossOriginIsolated} · ${hilos === 1 ? '1 hilo' : 'normal'}`;
+    let seg = 0;
+    const cuenta = () => { est.textContent = `Encendiendo a Pragmus… ${seg} s${hilos === 1 ? ' (segundo intento, más lento)' : ''}`; $('diag').textContent = seg >= 20 ? `${datos()} · ${rastro}` : ''; seg++; };
+    cuenta(); reloj = setInterval(cuenta, 1000); $('cancelar').hidden = false;
     poner('hl-cargando', '1');   // si el celular se traba aquí, la marca se queda y ya no se vuelve a intentar a ciegas
-    try { await w.loadModel(sinOjos && !ligera ? [(await modelo.open())[0]] : modelo, op); }
-    catch (e) {
-      console.error(e); await w.exit().catch(() => {});
+    try {
+      const encender = (async () => w.loadModel(sinOjos && !ligera ? [(await modelo.open())[0]] : modelo, op))();
+      // nunca se queda colgado: si no enciende a tiempo se corta y se prueba de otra forma
+      await Promise.race([encender, new Promise((_, no) => setTimeout(() => no(new Error('no encendió a tiempo')), (window.__limite || (hilos === 1 ? 200000 : 90000))))]);
+    } catch (e) {
+      console.error(e); clearInterval(reloj); w.exit().catch(() => {});
       if (!soloCpu) return cargar(true, ctx, sinOjos);
-      if (ctx > 2048) return cargar(true, ctx > 4096 ? 4096 : 2048, true);
-      throw e;
+      if (hilos !== 1) return cargar(true, 2048, true, 1);
+      throw new Error(`${e.message || e}. ${datos()} · ${rastro}`);
     }
+    clearInterval(reloj); $('cancelar').hidden = true; $('diag').textContent = '';
     poner('hl-cargando', null); poner('hl-sinojos', sinOjos ? '1' : null); $('probar').hidden = true;
     ia = w; ojos = !ligera && !sinOjos && !!modelo.mmprojUrl; est.textContent = ''; sfx('conecta'); poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
     ver('chat'); pintar();
@@ -151,7 +165,7 @@ async function cargar(soloCpu, ctx = 8192, sinOjos = false) {
       $('hilo').prepend(d);
     }
   } catch (e) {
-    console.error(e); poner('hl-cargando', null); est.textContent = 'No se pudo encender: ' + (e.message || e) + '. Cierre otras apps o use la versión ligera.'; ver('bajar');
+    console.error(e); clearInterval(reloj); $('cancelar').hidden = true; poner('hl-cargando', null); poner('hl-modelo', null); est.textContent = 'No se pudo encender. Tome captura de esta pantalla.'; $('diag').textContent = e.message || e; ver('bajar');
   } finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
 
@@ -328,6 +342,7 @@ $('ligera').onclick = () => {
   };
   bajarlo();
 };
+$('cancelar').onclick = () => { poner('hl-modelo', null); location.reload(); };
 $('probar').onclick = () => { poner('hl-modelo', 'vl'); cargar(true, 2048, true); };
 $('abrir').onclick = () => $('archivo').click();
 $('archivo').onchange = () => {
