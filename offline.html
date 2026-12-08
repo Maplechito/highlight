@@ -18,8 +18,10 @@ header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}hea
 <div id="aurora" aria-hidden="true"><b></b><b></b><b></b></div><div id="grano" aria-hidden="true"></div><div id="vineta" aria-hidden="true"></div>
 <header><h1><span>Highlight</span></h1><span class="chip" title="Funciona sin internet">📴</span><span id="pulso"></span><button class="b" id="llamar" title="Llamada de voz" hidden>📞</button><button class="b" id="memBtn" title="Memoria">🧠</button><button class="b" id="sonido" title="Sonidos">🔊</button><button class="b" id="archivos" title="Archivos" hidden>📁</button><button class="b" id="nuevo" title="Chat nuevo" hidden>🧹</button><span class="modos"><button class="modo" data-m="pragmus" aria-pressed="true">⚖️ Pragmus</button><button class="modo" data-m="tareas" aria-pressed="false">📚 Pragmus tareas</button></span></header>
 <div id="bajar"><div class="tarjeta">
-  <h2><span>Pragmus</span></h2><p id="nota">Se instala una sola vez y después funciona sin internet. Recomendado: 8 GB de RAM (mínimo 6) y 6 GB libres.</p>
-  <button class="bt op" id="todo">⬇️ Descargar todo<small>2.6 GB · use WiFi</small></button>
+  <h2><span>Pragmus</span></h2><p id="nota">Se instala una sola vez y después funciona sin internet.</p>
+  <button class="bt op" id="probar" hidden>▶️ Encender lo ya descargado, sin fotos<small>No gasta datos</small></button>
+  <button class="bt op" id="ligera">⚡ Versión ligera (recomendada)<small>1.1 GB · para casi cualquier celular · no ve fotos</small></button>
+  <button class="bt op sec" id="todo">⬇️ Versión completa, ve fotos<small>2.6 GB · solo celulares con 8 GB de RAM o más</small></button>
   <button class="bt op sec" id="abrir">📂 Ya tengo el archivo (0 datos)<small>pragmus-completo.pragmus</small></button>
   <input type="file" id="archivo" multiple hidden>
   <progress id="barra" max="1" value="0" hidden></progress><div class="aviso" id="est"></div>
@@ -60,6 +62,9 @@ import { hacerWord } from './word.js';
 const sfx = n => { try { window.SFX?.play(n); } catch {} };
 const BASE = 'https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/';
 const CEREBRO = BASE + 'LFM2.5-VL-3B-Q4_0.gguf', OJOS = BASE + 'mmproj-LFM2.5-VL-3B-Q8_0.gguf';
+// la ligera: solo texto y mucha menos memoria
+const LIGERO = 'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_0.gguf';
+let ligera = false;
 // la misma personalidad que Pragmus en el Highlight completo
 const COMUN = `Eres Pragmus, el asistente de Highlight: serio, formal y amable. Respondes en español de México, con datos honestos. Haces completo lo que te piden, incluidos ensayos y textos largos. Si preguntan quién eres o qué modelo eres, di que eres Pragmus, de Highlight. Escribe las fórmulas en texto normal. En esta aplicación puedes ver fotos, hacer trabajos con plantillas en PDF (mapas, cuadros, infografías, ensayos y más) y hablar por llamada.`;
 const MODOS = {
@@ -103,8 +108,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 const modelos = async () => { try { return await nueva().modelManager.getModels(); } catch { return []; } };
-const instalado = async () => (await modelos()).find(m => m.url === CEREBRO);
-async function botonesArchivo() { $('quitar').hidden = !(await modelos()).length; $('guardar').hidden = !(await instalado()); }
+const instalado = async () => { const l = await modelos(); return (leer('hl-ligero') ? [LIGERO, CEREBRO] : [CEREBRO, LIGERO]).map(u => l.find(m => m.url === u)).find(Boolean); };
+async function botonesArchivo() { $('quitar').hidden = !(await modelos()).length; $('guardar').hidden = (await instalado())?.url !== CEREBRO; }
 function ver(cual) {
   $('bajar').hidden = cual !== 'bajar'; $('hilo').hidden = cual !== 'chat'; $('pie').hidden = cual !== 'chat';
   $('nuevo').hidden = $('archivos').hidden = $('llamar').hidden = cual !== 'chat';
@@ -120,32 +125,44 @@ async function revisar() {
     return true;
   } catch { return false; }
 }
-async function cargar(soloCpu, ctx = 8192) {
+async function cargar(soloCpu, ctx = 8192, sinOjos = false) {
   const est = $('est'), botones = document.querySelectorAll('#bajar .op'); botones.forEach(b => b.disabled = true);
   try {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
     const modelo = await instalado(); if (!modelo) { ver('bajar'); return; }
     ver('bajar'); est.textContent = 'Encendiendo a Pragmus… (puede tardar un minuto)';
+    ligera = modelo.url === LIGERO; if (ligera) ctx = Math.min(ctx, 4096);
     const w = nueva(), op = { n_ctx: ctx }; if (soloCpu) op.n_gpu_layers = 0;
-    try { await w.loadModel(modelo, op); }
+    poner('hl-cargando', '1');   // si el celular se traba aquí, la marca se queda y ya no se vuelve a intentar a ciegas
+    try { await w.loadModel(sinOjos && !ligera ? [(await modelo.open())[0]] : modelo, op); }
     catch (e) {
       console.error(e); await w.exit().catch(() => {});
-      if (!soloCpu) return cargar(true, ctx);
-      if (ctx > 4096) return cargar(true, 4096);
+      if (!soloCpu) return cargar(true, ctx, sinOjos);
+      if (ctx > 2048) return cargar(true, ctx > 4096 ? 4096 : 2048, true);
       throw e;
     }
-    ia = w; ojos = !!modelo.mmprojUrl; est.textContent = ''; sfx('conecta'); poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
+    poner('hl-cargando', null); poner('hl-sinojos', sinOjos ? '1' : null); $('probar').hidden = true;
+    ia = w; ojos = !ligera && !sinOjos && !!modelo.mmprojUrl; est.textContent = ''; sfx('conecta'); poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
     ver('chat'); pintar();
     const listo = await revisar();
     if (!hist.length) {
       const d = document.createElement('div'); d.className = 'meta';
-      d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ' Faltan los ojos para ver fotos.') + (await vozInstalada() ? '' : ' Faltan las voces para llamar.');
+      d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ligera || sinOjos ? ' Esta versión no ve fotos.' : ' Faltan los ojos para ver fotos.') + (await vozInstalada() ? '' : ' Faltan las voces para llamar.');
       $('hilo').prepend(d);
     }
   } catch (e) {
-    console.error(e); est.textContent = 'No se pudo encender: ' + (e.message || e) + '. Cierre otras apps; si sigue igual, a este celular le falta memoria.'; ver('bajar');
+    console.error(e); poner('hl-cargando', null); est.textContent = 'No se pudo encender: ' + (e.message || e) + '. Cierre otras apps o use la versión ligera.'; ver('bajar');
   } finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
+
+// la vez pasada no llegó a encender: no se repite solo, se ofrecen salidas
+async function trabado() {
+  ver('bajar'); poner('hl-cargando', null);
+  $('probar').hidden = (await instalado())?.url !== CEREBRO;
+  $('est').textContent = 'La última vez no terminó de encender: casi siempre es falta de memoria. Le conviene la versión ligera.';
+  botonesArchivo();
+}
+addEventListener('pagehide', () => poner('hl-cargando', null));   // cerrar la app a propósito no cuenta como traba
 
 // ---- texto ----
 const sanear = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
@@ -203,7 +220,7 @@ async function responder(texto, adjunta) {
   try {
     // el nombre se contesta directo de la memoria
     const nombre = memoria.map(m => m.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();
-    const recientes = hist.slice(-7);
+    const recientes = hist.slice(ligera ? -3 : -7);
     plantilla = !adjunta && elegirPlantilla(texto);
     if (plantilla) d.texto.textContent = `Usando plantilla de ${plantilla.tipo.toLowerCase()}…`;
     const conFoto = [...recientes].reverse().find(m => m.datos);   // solo se vuelve a mirar la ultima foto reciente
@@ -214,7 +231,7 @@ async function responder(texto, adjunta) {
       : await ia.createChatCompletion({
         messages: [{ role: 'system', content: sistema() }, ...recientes.map(m => ({ role: m.role,
           content: m === conFoto ? [{ type: 'image', data: m.datos.slice(0) }, { type: 'text', text: sinPdf(m) }] : sinPdf(m).slice(-4000) + (m !== mio ? '' : plantilla ? guia(plantilla) : extension(texto)) }))],
-        max_tokens: MODOS[modo].max, temperature: plantilla ? 0.2 : 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
+        max_tokens: ligera ? 1500 : MODOS[modo].max, temperature: plantilla ? 0.2 : 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
         stream: true, abortSignal: parar.signal,
       });
     for await (const c of trozos) {
@@ -237,7 +254,7 @@ async function responder(texto, adjunta) {
 
 // ---- fotos ----
 function sinFoto() { foto = null; $('fotos').textContent = ''; }
-$('adjuntar').onclick = () => ojos ? $('foto').click() : alert('Para ver fotos falta el archivo de los ojos: toque "Archivos" y ábralo.');
+$('adjuntar').onclick = () => ojos ? $('foto').click() : alert('Esta versión no ve fotos. Para eso hace falta la completa (toque 📁).');
 $('foto').onchange = async () => {
   const f = $('foto').files[0]; $('foto').value = ''; if (!f) return;
   try {
@@ -283,20 +300,35 @@ async function instalar(pasos) {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
     barra.hidden = false; barra.value = 0;
     await pasos((texto, v) => { est.textContent = texto; barra.value = v; });
-    barra.hidden = true; await cargar();
+    barra.hidden = true; poner('hl-modelo', 'vl'); await cargar();
   } catch (e) { console.error(e); barra.hidden = true; est.textContent = 'No se pudo: ' + (e.message || e) + '. Revise que tenga 6 GB libres y vuelva a intentar.'; }
   finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
 $('todo').onclick = () => {
   if (!navigator.onLine) return alert('Sin internet no se puede descargar. Pida a un amigo el archivo y use "Ya tengo el archivo".');
   if (!confirm('¿Descargar Pragmus completo? Son 2.6 GB: use WiFi.')) return;
+  poner('hl-ligero', null);
   instalar(async avance => {
     const w = nueva();
-    if (!await instalado()) await w.modelManager.downloadModel({ url: CEREBRO, mmprojUrl: OJOS }, { progressCallback: ({ loaded, total }) => avance(`Descargando cerebro y ojos… ${Math.floor(loaded / total * 100)} %`, loaded / total * 0.84) });
+    if (!(await modelos()).some(m => m.url === CEREBRO)) await w.modelManager.downloadModel({ url: CEREBRO, mmprojUrl: OJOS }, { progressCallback: ({ loaded, total }) => avance(`Descargando cerebro y ojos… ${Math.floor(loaded / total * 100)} %`, loaded / total * 0.84) });
     await bajarVoz(v => avance(`Descargando las voces… ${Math.floor(v * 100)} %`, 0.84 + v * 0.16));
     await unirOjos(w.modelManager.cacheManager);
   });
 };
+$('ligera').onclick = () => {
+  const bajarlo = async () => {
+    const hay = (await modelos()).some(m => m.url === LIGERO);
+    if (!hay && !navigator.onLine) return alert('Sin internet no se puede descargar.');
+    if (!hay && !confirm('¿Descargar la versión ligera? Son 1.1 GB: use WiFi.')) return;
+    poner('hl-ligero', '1'); poner('hl-cpu', null);
+    instalar(async avance => {
+      if (!hay) await nueva().modelManager.downloadModel({ url: LIGERO }, { progressCallback: ({ loaded, total }) => avance(`Descargando el cerebro… ${Math.floor(loaded / total * 100)} %`, loaded / total * 0.65) });
+      if (navigator.onLine) await bajarVoz(v => avance(`Descargando las voces… ${Math.floor(v * 100)} %`, 0.65 + v * 0.35));
+    });
+  };
+  bajarlo();
+};
+$('probar').onclick = () => { poner('hl-modelo', 'vl'); cargar(true, 2048, true); };
 $('abrir').onclick = () => $('archivo').click();
 $('archivo').onchange = () => {
   const elegidos = [...$('archivo').files]; $('archivo').value = ''; if (!elegidos.length) return;
@@ -337,7 +369,7 @@ $('guardar').onclick = async () => {
 $('quitar').onclick = async () => {
   if (!confirm('¿Borrar a Pragmus de este celular?')) return;
   if (ia) { await ia.exit().catch(() => {}); ia = null; }
-  await nueva().modelManager.clear(); await caches.delete('transformers-cache'); poner('hl-modelo', null); poner('hl-cpu', null); botonesArchivo(); $('est').textContent = 'Borrado.';
+  await nueva().modelManager.clear(); await caches.delete('transformers-cache'); poner('hl-modelo', null); poner('hl-cpu', null); poner('hl-ligero', null); poner('hl-sinojos', null); $('probar').hidden = true; botonesArchivo(); $('est').textContent = 'Borrado.';
 };
 
 function ponerModo(m) {
@@ -372,6 +404,8 @@ ponerModo(modo);
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('nota').textContent = 'En iPhone: primero toque Compartir ⬆️ → "Añadir a inicio", abra ese ícono y ahí descargue.';
 await cargarPlantillas();
 if (navigator.onLine) revisar();   // guarda la app completa en la primera visita
-if (await instalado()) cargar(leer('hl-cpu') === '1'); else botonesArchivo();
+if (!await instalado()) botonesArchivo();
+else if (leer('hl-cargando') || !leer('hl-modelo')) trabado();
+else cargar(leer('hl-cpu') === '1', 8192, leer('hl-sinojos') === '1');
 </script>
 </body></html>

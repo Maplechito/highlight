@@ -25,6 +25,7 @@ async function buscar(){
   vez++;
   var anterior; try{ anterior=localStorage.getItem('hl-url'); }catch(e){}
   var publicado=pedir('enlace.json?'+Date.now(),8000).then(j=>barra(j.url));
+  if(listo) publicado.catch(()=>location.replace('offline.html'));   // hay "señal" pero no internet
   var caminos=[publicado.then(vivo)]; if(anterior) caminos.push(vivo(anterior));   // gana el primero que conteste
   // si la pagina aun trae un enlace viejo, GitHub ya tiene el nuevo
   var respaldo=()=>pedir('https://api.github.com/repos/Maplechito/highlight/contents/enlace.json',8000,{headers:{Accept:'application/vnd.github.raw+json'}}).then(j=>vivo(barra(j.url)));
