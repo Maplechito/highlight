@@ -32,7 +32,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 @media (min-width:760px){#chat{transform:none}#lengua{display:none}#caja{margin-right:min(320px,82%)}}
 </style></head><body>
 <div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div><a id="volver" href="./">‹ Highlight</a><button id="mic" type="button" title="Micrófono" aria-pressed="false">🎤</button>
-  <div id="elegir" hidden><div><b>Falta Peach 🍑</b><p id="pasos">Descarga su GIF y elígelo aquí. Solo una vez: se queda guardado en tu celular.</p><button id="bajar">1. Descargar el GIF</button><button id="escoger">2. Elegir el GIF</button></div></div>
+  <div id="elegir" hidden><div><b>🍑 Peach</b><p id="pasos">Toca el botón y llega solito.</p><button id="traer">Traer a Peach 🐵</button><button id="escoger" hidden>Elegir el GIF a mano</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
 <aside id="chat"><button id="lengua" title="Chat">💬</button><h1>Chat con Peach <small id="modo"></small></h1><div id="hilo" aria-live="polite"></div><form id="f"><input id="t" placeholder="Escríbele…" autocomplete="off" maxlength="300"><button>➤</button></form></aside>
 <script src="peach-frases.js"></script>
@@ -507,22 +507,57 @@ function sola(t) {
   if (/comer|comida|platano|durazno/.test(t)) return d('comida');
   return d('otro');
 }
+// lo que siempre contesta igual
+const FIJAS = [['cerebro', /(tu|ese) cerebro|tienes cerebro|donde (esta|tienes) (tu |el )?cerebro/],
+  ['modelo', /(que|cual) modelo|modelo (eres|usas|tienes)|eres (pragmus|fast|mighty|claude|gpt|chat ?gpt|gemini)|que (ia|inteligencia) (eres|usas|tienes)/],
+  ['creador', /tu creador|quien te (creo|hizo|programo|invento|diseno|construyo)|quien es tu (dueno|papa|mama|jefe)|quien te creo/]];
+const muchoTexto = t => +(t.match(/(\d+) palabras/)?.[1] || 0) >= 100 || /(cien|doscientas|trescientas|quinientas|mil) palabras|habla(me)? (mucho|un monton|bastante)|(texto|cuento|historia|respuesta|explicacion|discurso) (muy |bien )?larg|ensayo|a (todo )?detalle|todo lo que sepas|sin parar/.test(t);
+const esPregunta = t => !/que tal si|di(me)? que (si|no)\b/.test(t) && /\b(cuando|donde|quien(es)?|cuant[oa]s?|por que|porque|que (es|son|fue|era|paso|significa|hace|pais|animal|dia|ano|tal|haces|eres|opinas|piensas|sabes)|como (se|fue|es|era|funciona|nacio|murio|estas|te)|cual(es)?|en que|de que|a que|sabes|sabias|curiosidad(es)?|dato curioso|historia de|explica(me)?|dime|cuenta(me)?|chiste)\b/.test(t);
+function recorta(texto, max = 55) {
+  let sale = '';
+  for (const f of texto.split(/(?<=[.!?])\s+/)) { if ((sale + ' ' + f).trim().split(/\s+/).length > max) break; sale = (sale + ' ' + f).trim(); }
+  if (sale) return sale;
+  // una sola frase muy larga: se corta en la última coma, no a media idea
+  const trozo = texto.split(/\s+/).slice(0, max).join(' '), coma = Math.max(trozo.lastIndexOf(','), trozo.lastIndexOf(';'));
+  return (coma > trozo.length / 3 ? trozo.slice(0, coma) : trozo) + '.';
+}
+// sin la compu: las curiosidades se buscan en Wikipedia (gratis y sin clave)
+const RELLENO = new Set('oye peach pich porfa por favor me te se de del la el los las un una unos unas que cuando donde quien quienes cuanto cuantos cuanta cuantas cual cuales como fue es son era eran sabes sabias dime cuenta cuentame explica explicame algo sobre acerca curiosidad curiosidades dato curioso historia en a y o paso ocurrio hubo empezo comenzo termino ano dia monito puedes decir'.split(' '));
+async function curiosidad(frase) {
+  const t = llano(frase);
+  if (/\b(tu|te|ti|eres|estas|tienes|haces|llamas|chiste)\b|\d+ *(por|mas|menos|entre|x|\+|\*|\/) *\d+/.test(t)) return '';
+  const tema = frase.toLowerCase().replace(/[¿?¡!.,;:]/g, ' ').split(/\s+/).filter(p => p && !RELLENO.has(llano(p))).join(' ');
+  if (tema.length < 3 || !navigator.onLine) return '';
+  try {
+    const j = await (await fetch('https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch=' + encodeURIComponent(tema), { signal: AbortSignal.timeout(8000) })).json();
+    const extracto = Object.values(j.query?.pages || {})[0]?.extract || '';
+    const limpio = extracto.replace(/\s*\([^()]*(\([^()]*\))?[^()]*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/[\u200b-\u200d]/g, '').replace(/\s+/g, ' ').trim();
+    return limpio ? recorta(limpio, 45) : '';
+  } catch { return ''; }
+}
 async function oir(frase) {
   const t = llano(frase); if (!t) return;
   apunta(frase.trim(), true); ultimoTrato = reloj; mono.duerme = 0;
-  const { pasos, sobra } = entiende(t);
-  const platica = /^(que|como|por que|porque|cual|quien|cuando|donde|cuanto|sabes|te gusta|cuentame|cuenta|explica|dime|me|estoy|tengo|hoy|yo|mi)\b|chiste|\bno\b(?! (veas|mires|te muevas|se$))/.test(t);
-  if (pasos.length && !sobra && !platica) return pedir(pasos);   // orden clara: al instante, sin esperar a nadie
+  const fija = FIJAS.find(([, re]) => re.test(t))?.[0] || (muchoTexto(t) ? 'canso' : '');
+  if (fija) { limpiar(); if (fija === 'canso') anim = { d: { dur: 3.5, pose: () => ({ cara: 'aburrido', sy: 0.93 }) }, t: 0 }; return di(al(DICHOS[fija])); }
+  const pregunta = esPregunta(t), { pasos, sobra } = entiende(t);
+  const charla = /^(me|estoy|tengo|hoy|yo|mi|te gusta)\b|\bme siento\b|\bno\b(?! (veas|mires|te muevas|se$))/.test(t);
+  if (!pregunta && !charla && pasos.length && !sobra) return pedir(pasos);   // orden clara: al instante, sin esperar a nadie
   if (pensando) return;
   pensando = true; pintaOido('Peach está pensando…');
   try {
     const resp = await compu({ texto: frase, mudo: true });
     const marcas = [...resp.txt.matchAll(/\[(\w+)(?::(\d+))?\]/g)].filter(m => DEF[m[1]]).map(m => ({ id: m[1], veces: Math.min(10, +m[2] || 1), lado: 0 }));
-    const r = resp.txt.replace(/\[[^\]]*\]/g, '').replace(/[*#_`]/g, '').trim();
+    const entero = resp.txt.replace(/\[[^\]]*\]/g, '').replace(/[*#_`]/g, '').trim(), r = recorta(entero, 60);
+    if (r !== entero) resp.audio = undefined;
     cerebro(true);
-    if (marcas.length) pedir(marcas, true);
+    if (marcas.length && !pregunta) pedir(marcas, true);   // a una pregunta se contesta, no se hacen trucos
     if (r) { let v = resp.audio; if (!v) v = (await compu({ voz: r }, 12000).catch(() => ({}))).audio; di(r, v); }
-  } catch { cerebro(false); if (pasos.length) pedir(pasos); else di(sola(t)); }
+  } catch {
+    cerebro(false);
+    if (pregunta) { const propia = sola(t), dato = DICHOS.otro.includes(propia) ? await curiosidad(frase) : ''; di(dato || (DICHOS.otro.includes(propia) ? al(DICHOS.nose) : propia)); }
+    else if (pasos.length) pedir(pasos); else di(sola(t));
+  }
   pensando = false; pintaOido();
 }
 // ---- micrófono: siempre escuchando, sin botones ----
@@ -666,18 +701,23 @@ function guardado(modo, valor) {
     a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
 }
 const archivo = $('archivo');
-// descarga directa desde Tenor a la carpeta de Descargas
-$('bajar').onclick = async () => {
+// el monito llega solo desde Tenor y se queda guardado en el celular: sin páginas ni buscar archivos
+async function llegar(f) {
+  mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); pintaOido();
+  saludado = true; limpiar(); mono.saludo = 3; di(al(DICHOS.guia));
+}
+$('traer').onclick = async () => {
+  audio(); $('traer').disabled = true; $('pasos').textContent = 'Ya viene…';
   try {
     const r = await fetch('https://media.tenor.com/MF5a-DpJBAUAAAAj/monkeypls-monkey-dancing.gif'); if (!r.ok) throw 0;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'peach.gif'; document.body.append(a); a.click(); a.remove();
-    $('pasos').textContent = 'Listo: se guardó como peach.gif en Descargas. Ahora toca el 2 y elígelo.';
-  } catch { $('pasos').textContent = 'No se pudo descargar aquí. Abre esta página en Chrome (no dentro de WhatsApp) y toca otra vez.'; }
+    await llegar(await r.blob());
+  } catch { $('pasos').textContent = 'No llegó. Revisa tu internet o abre la página en Chrome (no dentro de WhatsApp).'; $('escoger').hidden = false; }
+  $('traer').disabled = false;
 };
 $('escoger').onclick = () => { audio(); archivo.click(); };
 archivo.onchange = async () => {
   const f = archivo.files[0]; archivo.value = ''; if (!f) return;
-  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); saludado = true; hacer('saluda'); pintaOido(); } catch { pintaOido('No pude abrir esa imagen'); }
+  try { if (f.size > 8e6) throw 0; await llegar(f); } catch { pintaOido('No pude abrir esa imagen'); }
 };
 guardado('leer').then(async f => { if (f) mio = await leerGif(f); }).catch(() => {}).finally(() => { $('elegir').hidden = !!mio; pintaOido(); });
 

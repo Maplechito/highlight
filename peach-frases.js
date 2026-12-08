@@ -38,6 +38,12 @@ const DICHOS = {
   ouch: ['¡Ouch!', '¡Auch, mi cabecita!', '¡Oye! ¡Eso dolió!', '¡Ay, ay! ¿Por qué a mí, humano?', '¡Hey! La pelota no se avienta a los monitos.', '¡Ahora sí me enojé tantito!'],
   molesto: ['¡Ya, humano! ¡Deja de picarme!', '¡Hum! Me estás colmando la paciencia de monito.'],
   ocio: ['Humano, ¿sigues ahí?', 'Estoy aburrido. ¿Jugamos?', 'Oye, humano, pídeme un truco.', 'La la la, aquí esperando.', 'Ese trampolín se ve divertido.', 'Tengo antojo de un durazno.'],
+  guia: ['¡Hola, humano! Soy Peach. Toca el micrófono para hablarme, pídeme trucos o pregúntame curiosidades.'],
+  cerebro: ['Mi cerebro está en el cerebro 3D, humano. Ahí está Highlight.'],
+  modelo: ['Soy un modelo aparte de Pragmus, de Fast y de Mighty, pero soy parte de Mighty, humano.'],
+  creador: ['No sé quién es mi creador, humano, pero ha de ser un tipo muy genial.'],
+  canso: ['Uy, humano, no puedo decir tanto porque me canso. Ocupo un agüita para hidratarme.', '¡Tantas palabras! Me canso, humano. Mejor dame un vasito de agua.'],
+  nose: ['Esa no me la sé, humano. Pregúntame otra cosa.'],
   otro: ['Te escucho, humano. Cuéntame más.', '¡Uh uh! Dime otra cosa, humano.', 'Humano, ¿quieres que baile o que agarre la pelota?']
 };
 if (typeof module !== 'undefined') module.exports = { FRASES, DICHOS };
