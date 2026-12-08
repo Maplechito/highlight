@@ -14,10 +14,23 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixela
 #aviso{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90%;background:rgba(40,22,10,.75);color:#fff;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;text-align:center;pointer-events:none}
 #aviso:empty{display:none}
 button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;color:#3b2314;font:700 12px system-ui;padding:6px 2px;box-shadow:0 4px 0 #3b2314;touch-action:manipulation}
+#chat{position:fixed;top:0;bottom:0;right:0;width:min(320px,82%);z-index:3;display:flex;flex-direction:column;background:rgba(255,250,240,.97);border-left:4px solid #3b2314;transform:translateX(100%);transition:transform .25s}
+#chat.on{transform:none}
+#lengua{position:absolute;left:-52px;top:calc(12px + env(safe-area-inset-top));width:48px;height:48px;border:3px solid #3b2314;border-right:0;border-radius:14px 0 0 14px;background:#fff;font-size:22px;box-shadow:none;padding:0}
+#chat h1{margin:0;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;font-size:17px;color:#3b2314;border-bottom:3px solid #3b2314}
+#hilo{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px;-webkit-user-select:text;user-select:text}
+#hilo div{max-width:85%;padding:8px 12px;border-radius:14px;background:#ffe9bd;color:#3b2314;font-size:14.5px;align-self:flex-start;overflow-wrap:anywhere}
+#hilo div.yo{align-self:flex-end;background:#cfeaff}
+#chat form{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:3px solid #3b2314}
+#chat input{flex:1;min-width:0;border:3px solid #3b2314;border-radius:12px;padding:9px 10px;font-size:15px;-webkit-user-select:text;user-select:text}
+#chat form button{width:48px;font-size:16px}
+@media (min-width:760px){#chat{transform:none}#lengua{display:none}#caja{margin-right:min(320px,82%)}}
 </style></head><body>
 <div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div>
   <div id="elegir" hidden><div><b>Falta Peach 🍑</b><p id="pasos">Descarga su GIF y elígelo aquí. Solo una vez: se queda guardado en tu celular.</p><button id="bajar">1. Descargar el GIF</button><button id="escoger">2. Elegir el GIF</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
+<aside id="chat"><button id="lengua" title="Chat">💬</button><h1>Chat con Peach</h1><div id="hilo" aria-live="polite"></div><form id="f"><input id="t" placeholder="Escríbele…" autocomplete="off" maxlength="300"><button>➤</button></form></aside>
+<script src="peach-frases.js"></script>
 <script>
 // Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), globo = $('globo');
@@ -25,7 +38,7 @@ const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'
 const clave = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)?.[1];
 if (clave) try { localStorage.setItem('hk', clave); history.replaceState(null, '', location.pathname); } catch {}
 let ZOOM = 3, W = 120, H = 200, SUELO = 170, fondo, mio = null, reloj = 0;
-const mono = { x: 60, dir: -1, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, gira: 0, aplaude: 0, come: 0, beso: 0, risa: 0, escucha: 0, meta: null, hx: 60, hy: 120 };
+const mono = { x: 60, dir: -1, izq: 0, der: 0, baile: 0, saludo: 0, salto: 0, duerme: 0, golpe: 0, gira: 0, aplaude: 0, come: 0, beso: 0, risa: 0, escucha: 0, meta: null, hx: 60, hy: 120 };
 const pelota = { x: 96, y: 0, vx: 0, vy: 0, r: 9, giro: 0, estado: 'libre' };
 
 function elipse(x, y, rx, ry, color, d = g) {
@@ -75,32 +88,56 @@ function prepara(imagen, w, h, dur) {
   for (let y = y0; y < y0 + (y1 - y0) * 0.3; y++) for (let x = 0; x < W2; x++) if (px[(y * W2 + x) * 4 + 3] > 128) { suma += x; n++; }
   return { c, px, dur: Math.max(0.03, dur), x0, x1, y0, y1, centro: n ? suma / n : (x0 + x1) / 2 };
 }
-// busca los ojos y los colores para animar la boca, el parpadeo y el saludo
-function rasgos(q) {
-  const { px, c, x0, x1, y0, y1 } = q, negros = [], veces = {};
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+// de cada cuadro: dónde están los ojos y hacia dónde mira
+function mirada(q) {
+  const { px, c, x0, x1, y0, y1 } = q, negros = [];
+  let hx0 = c.width, hx1 = 0;
+  for (let y = y0; y < y0 + (y1 - y0) * 0.5; y++) for (let x = x0; x < x1; x++) {
     const i = (y * c.width + x) * 4; if (px[i + 3] < 128) continue;
-    const s = px[i] + px[i + 1] + px[i + 2];
-    if (s < 90 && y < y0 + (y1 - y0) * 0.7) negros.push([x, y]);
-    else { const k = `rgb(${px[i]},${px[i + 1]},${px[i + 2]})`; veces[k] = veces[k] || { n: 0, s }; veces[k].n++; }
+    hx0 = Math.min(hx0, x); hx1 = Math.max(hx1, x + 1);
   }
-  const orden = Object.entries(veces).sort((a, b) => b[1].n - a[1].n);
-  const oscuro = orden.slice(0, 4).sort((a, b) => a[1].s - b[1].s)[0], borde = oscuro?.[0] || '#903000';
-  const pelo = orden.find(([k, v]) => k !== borde && v.s > oscuro[1].s && v.s < 600)?.[0] || '#c89060';
-  let ojos = null;
-  if (negros.length > 1) {
-    const medio = (Math.min(...negros.map(p => p[0])) + Math.max(...negros.map(p => p[0]))) / 2;
-    const lados = [negros.filter(p => p[0] < medio), negros.filter(p => p[0] >= medio)];
-    if (lados[0].length && lados[1].length) {
-      const marco = l => ({ x0: Math.min(...l.map(p => p[0])), x1: Math.max(...l.map(p => p[0])) + 1, y0: Math.min(...l.map(p => p[1])), y1: Math.max(...l.map(p => p[1])) + 1 });
-      const [a, b] = lados.map(marco), sep = (b.x0 + b.x1) / 2 - (a.x0 + a.x1) / 2;
-      if (sep > (x1 - x0) * 0.12) {
-        const i = (Math.max(0, a.y0 - 1) * c.width + a.x0) * 4;
-        ojos = { a, b, sep, piel: `rgb(${px[i]},${px[i + 1]},${px[i + 2]})` };
-      }
+  for (let y = y0; y < y0 + (y1 - y0) * 0.7; y++) for (let x = x0; x < x1; x++) { const i = (y * c.width + x) * 4; if (px[i + 3] > 128 && px[i] + px[i + 1] + px[i + 2] < 90) negros.push([x, y]); }
+  q.cabeza = (hx0 + hx1) / 2; q.ancha = hx1 - hx0;
+  if (negros.length < 2) return;
+  const medio = (Math.min(...negros.map(p => p[0])) + Math.max(...negros.map(p => p[0]))) / 2;
+  const lados = [negros.filter(p => p[0] < medio), negros.filter(p => p[0] >= medio)];
+  if (!lados[0].length || !lados[1].length) return;
+  const marco = l => ({ x0: Math.min(...l.map(p => p[0])), x1: Math.max(...l.map(p => p[0])) + 1, y0: Math.min(...l.map(p => p[1])), y1: Math.max(...l.map(p => p[1])) + 1 });
+  const [a, b] = lados.map(marco), sep = (b.x0 + b.x1) / 2 - (a.x0 + a.x1) / 2;
+  if (sep < (x1 - x0) * 0.12) return;
+  q.ojos = { a, b, sep }; q.giro = ((a.x0 + a.x1 + b.x0 + b.x1) / 4 - q.cabeza) / q.ancha;
+}
+function analiza(cuadros) {
+  cuadros.forEach(mirada);
+  const torcido = q => { let n = 0; for (let y = q.y0; y < q.y1; y++) for (let x = q.x0; x < q.x1; x++) { const m = Math.round(2 * q.cabeza) - 1 - x; if ((q.px[(y * q.c.width + x) * 4 + 3] > 128) !== (m >= 0 && m < q.c.width && q.px[(y * q.c.width + m) * 4 + 3] > 128)) n++; } return n; };
+  const caras = cuadros.filter(q => q.ojos);
+  const frente = caras.filter(q => Math.abs(q.giro) < 0.03).sort((a, b) => torcido(a) - torcido(b))[0] || caras[0] || cuadros[0];
+  const lado = signo => { const l = caras.filter(q => q.giro * signo > 0.03 && q.giro * signo < 0.14); return l.length ? l : [frente]; };
+  // la vuelta completa va de un cuadro de frente al siguiente
+  const frentes = cuadros.map((q, i) => q.ojos && Math.abs(q.giro) < 0.03 ? i : -1).filter(i => i >= 0);
+  const vuelta = frentes.length > 1 && frentes.at(-1) - cuadros.indexOf(frente) > 4 ? cuadros.slice(cuadros.indexOf(frente), frentes.at(-1) + 1) : cuadros;
+  // colores, cuello y hombros
+  const { px, c, y1 } = frente, veces = {};
+  const color = (x, y) => { const i = (y * c.width + x) * 4; return px[i + 3] < 128 ? '' : `${px[i]},${px[i + 1]},${px[i + 2]}`; };
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const k = color(x, y); if (k) veces[k] = (veces[k] || 0) + 1; }
+  const suma = k => k.split(',').reduce((a, v) => a + +v, 0), top = Object.keys(veces).sort((a, b) => veces[b] - veces[a]).slice(0, 5).filter(k => suma(k) > 90);
+  const borde = [...top].sort((a, b) => suma(a) - suma(b))[0] || '150,50,0', pelo = top.find(k => k !== borde && suma(k) < 600) || '204,153,102', piel = top.find(k => suma(k) > 600) || '255,255,204';
+  let cuello = Math.round(frente.ojos ? frente.ojos.a.y1 + (y1 - frente.ojos.a.y1) * 0.35 : y1 - c.height * 0.35);
+  for (let y = (frente.ojos?.a.y1 || 0) + 3; y < y1 - 4; y++) { let todo = true; for (let x = Math.round(frente.cabeza - frente.ancha / 6); x < frente.cabeza + frente.ancha / 6; x++) if (color(x, y) !== borde) { todo = false; break; } if (todo) { cuello = y; break; } }
+  const fila = Math.min(y1 - 1, cuello + 3); let a = 0, b = c.width - 1;
+  while (a < c.width && !color(a, fila)) a++; while (b > 0 && !color(b, fila)) b--;
+  const hombros = { y: cuello + 2.5, izq: a + 3, der: b - 2, largo: (y1 - cuello) * 0.66 };
+  // copia sin la rayita del brazo, para cuando ese brazo está levantado
+  const sinBrazo = lados => {
+    const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; const d = n.getContext('2d'); d.drawImage(c, 0, 0);
+    d.fillStyle = `rgb(${pelo})`;
+    for (const l of lados) for (let y = cuello + 2; y < y1 - 3; y++) for (let k = 1; k < (b - a) * 0.38; k++) {
+      const x = l < 0 ? a + k : b - k;
+      if (color(x, y) === borde && color(x - 1, y) && color(x + 1, y) && color(x, y + 1) && color(x - 2, y) && color(x + 2, y)) d.fillRect(x, y, 1, 1);
     }
-  }
-  return { pelo, borde, ojos };
+    return n;
+  };
+  return { frente, izq: lado(-1), der: lado(1), vuelta, borde, pelo, piel, hombros, sin: { i: sinBrazo([-1]), d: sinBrazo([1]), id: sinBrazo([-1, 1]) } };
 }
 async function leerGif(blob) {
   const cuadros = [];
@@ -110,78 +147,85 @@ async function leerGif(blob) {
     for (let i = 0; i < Math.min(d.tracks.selectedTrack.frameCount, 150); i++) { const { image } = await d.decode({ frameIndex: i }); cuadros.push(prepara(image, image.displayWidth, image.displayHeight, (image.duration || 100000) / 1e6)); image.close(); }
   } else { const b = await createImageBitmap(blob); cuadros.push(prepara(b, b.width, b.height, 0.1)); }
   const u = { x0: Math.min(...cuadros.map(q => q.x0)), x1: Math.max(...cuadros.map(q => q.x1)), y0: Math.min(...cuadros.map(q => q.y0)), y1: Math.max(...cuadros.map(q => q.y1)) };
-  return { cuadros, u, total: cuadros.reduce((a, q) => a + q.dur, 0), r: rasgos(cuadros[0]) };
+  return { cuadros, u, total: cuadros.reduce((a, q) => a + q.dur, 0), p: analiza(cuadros) };
 }
 
-// ---- dibujo de Peach ----
+// ---- dibujo de Peach: cuerpo y brazos en sus propios píxeles ----
+const MARGEN = 14, capaCuerpo = document.createElement('canvas'), capaBrazos = document.createElement('canvas');
+let dibujado = null;
+function brazo(d, lado, angulo, pinta) {
+  const { hombros: h, borde, pelo, piel } = pinta, rad = angulo * Math.PI / 180;
+  const sx = (lado < 0 ? h.izq : h.der) + MARGEN, sy = h.y + MARGEN, mx = sx + lado * Math.sin(rad) * h.largo, my = sy + Math.cos(rad) * h.largo;
+  const dx = mx - sx, dy = my - sy, l2 = dx * dx + dy * dy;
+  for (let y = Math.floor(Math.min(sy, my)) - 4; y <= Math.max(sy, my) + 4; y++) for (let x = Math.floor(Math.min(sx, mx)) - 4; x <= Math.max(sx, mx) + 4; x++) {
+    const t = Math.max(0, Math.min(1, ((x + 0.5 - sx) * dx + (y + 0.5 - sy) * dy) / l2)), dist = Math.hypot(x + 0.5 - sx - dx * t, y + 0.5 - sy - dy * t);
+    if (dist > 2.7 || (dist > 1.5 && t < 0.12)) continue;
+    d.fillStyle = `rgb(${dist > 1.5 ? borde : t > 0.78 ? piel : pelo})`; d.fillRect(x, y, 1, 1);
+  }
+}
+function cara(d, q) {
+  if (!q.ojos) return;
+  const { a, b, sep } = q.ojos, { borde, piel } = mio.p, contento = mono.risa > 0 || mono.beso > 0;
+  const rect = (x, y, w, h, c) => { d.fillStyle = c; d.fillRect(Math.round(x) + MARGEN, Math.round(y) + MARGEN, w, h); };
+  if (mono.duerme > 0 || contento || reloj % 3.6 < 0.13) for (const o of [a, b]) {
+    rect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0, `rgb(${piel})`);
+    rect(o.x0, o.y0 + (o.y1 - o.y0) / 2, o.x1 - o.x0, 1, '#000');
+  }
+  // la boca se abre según lo fuerte que suena su voz
+  let abre = 0;
+  if (mono.risa > 0) abre = 2; else if (mono.come > 0) abre = Math.floor(reloj * 6) % 2 ? 1 : 0; else if (hablando()) abre = nivelBoca();
+  if (!abre) return;
+  const mx = Math.round((a.x0 + a.x1 + b.x0 + b.x1) / 4), my = Math.round((a.y0 + a.y1) / 2 + sep * 0.5), an = abre > 1 ? 6 : 4;
+  rect(mx - an / 2, my - 1, an, abre + 2, `rgb(${borde})`); rect(mx - an / 2 + 1, my, an - 2, abre, '#3a0d05'); if (abre > 1) rect(mx - an / 2 + 1, my + abre - 1, an - 2, 1, '#ff7b86');
+}
+// hacia dónde quiere poner cada brazo (0 = colgando, 90 = abierto, 180 = arriba, negativo = hacia el pecho)
+function brazos(habla) {
+  if (mono.baile > 0 || mono.meta || mono.gira > 0 || mono.duerme > 0) return [0, 0];
+  if (mono.salto > 0) return [145, 145];
+  if (mono.saludo > 0) return [0, 125 + Math.sin(reloj * 10) * 28];
+  if (mono.aplaude > 0) { const v = -40 - Math.abs(Math.sin(reloj * 11)) * 48; return [v, v]; }
+  if (mono.come > 0) return [0, -130 + Math.sin(reloj * 6) * 8];
+  if (mono.beso > 0) return [0, mono.beso > 1.6 ? -135 : 100];
+  if (mono.risa > 0) return [-55, -55];
+  if (pelota.estado === 'agarrada') return [-50, -50];
+  if (pelota.estado === 'cabeza') return [75, 75];
+  if (habla) { const v = Math.sin(reloj * 3); return [v < 0 ? -v * 80 : 0, v > 0 ? v * 80 : 0]; }
+  return [0, 0];
+}
+function prepararPose() {
+  const { cuadros, total, p } = mio;
+  let q = p.frente;
+  if (mono.baile > 0) { let t = reloj % total; for (const f of cuadros) { q = f; if ((t -= f.dur) < 0) break; } }
+  else if (mono.gira > 0) q = p.vuelta[Math.min(p.vuelta.length - 1, Math.floor((1 - mono.gira / 1.2) * p.vuelta.length))];
+  else if (mono.meta) { const l = mono.dir < 0 ? p.izq : p.der; q = l[Math.floor(reloj * 10) % l.length]; }
+  const sube = mono.izq > 12 || mono.izq < -12, baja = mono.der > 12 || mono.der < -12;
+  const base = q === p.frente && (sube || baja) ? p.sin[sube && baja ? 'id' : sube ? 'i' : 'd'] : q.c;
+  for (const capa of [capaCuerpo, capaBrazos]) { capa.width = q.c.width + MARGEN * 2; capa.height = q.c.height + MARGEN * 2; }
+  const d = capaCuerpo.getContext('2d'); d.imageSmoothingEnabled = false; d.drawImage(base, MARGEN, MARGEN); if (!mono.baile && !mono.gira) cara(d, q);
+  if (q === p.frente) { const db = capaBrazos.getContext('2d'); if (sube) brazo(db, -1, mono.izq, p); if (baja) brazo(db, 1, mono.der, p); }
+  return q;
+}
+function pegar(capa) {
+  const { x, y, k } = dibujado;
+  g.drawImage(capa, x - MARGEN * k, y - MARGEN * k, capa.width * k, capa.height * k);
+}
 function dibujaPeach() {
   if (!mio) return;
-  const { cuadros, u, total, r } = mio, bailando = mono.baile > 0, corre = !!mono.meta, habla = hablando();
-  let q = cuadros[0];
-  if (bailando) { let t = reloj % total; for (const f of cuadros) { q = f; if ((t -= f.dur) < 0) break; } }
-  const k = 60 / Math.max(u.x1 - u.x0, u.y1 - u.y0), fijo = cuadros.length < 2;
-  // nunca se inclina: solo sube, baja y da pasos
-  let alto = 0, anchoX = 1, altoY = 1;
-  if (mono.salto > 0) { const t = 1 - mono.salto / 0.7; alto = Math.sin(t * Math.PI) * 30; altoY = t > 0.9 ? 0.94 : 1.03; anchoX = 2 - altoY; }
-  else if (corre) alto = Math.abs(Math.sin(reloj * 13)) * 3;
-  else if (mono.risa > 0) alto = Math.abs(Math.sin(reloj * 20)) * 3;
-  else if (mono.gira > 0) { anchoX = Math.cos((1.2 - mono.gira) / 1.2 * Math.PI * 4); alto = Math.sin((1.2 - mono.gira) / 1.2 * Math.PI) * 8; }
-  else if (mono.come > 0) alto = Math.abs(Math.sin(reloj * 8)) * 1;
-  else if (bailando && fijo) alto = Math.abs(Math.sin(reloj * 9)) * 5;
-  else if (habla) alto = Math.abs(Math.sin(reloj * 7)) * 2;
-  else if (mono.golpe > 0) { altoY = 0.95; anchoX = 1.04; }
-  else if (mono.duerme > 0) altoY = 1 + Math.sin(reloj * 1.6) * 0.02;
-  else alto = Math.max(0, Math.sin(reloj * 2.2)) * 0.8;   // respira
-  const cx = (u.x0 + u.x1) / 2, ancho = (u.x1 - u.x0) * k, estatura = (u.y1 - u.y0) * k;
+  const q = prepararPose(), { u } = mio, habla = hablando();
+  const k = Math.round(60 / Math.max(u.x1 - u.x0, u.y1 - u.y0) * ZOOM) / ZOOM;
+  // siempre derecho: solo sube y baja
+  let alto = 0;
+  if (mono.salto > 0) alto = Math.sin((1 - mono.salto / 0.7) * Math.PI) * 30;
+  else if (mono.meta) alto = Math.abs(Math.sin(reloj * 13)) * 2.5;
+  else if (mono.risa > 0) alto = Math.abs(Math.sin(reloj * 20)) * 2.5;
+  else if (habla) alto = Math.abs(Math.sin(reloj * 6)) * 1;
+  else if (mono.golpe > 0) alto = -1;
+  else alto = Math.sin(reloj * 2.2) > 0.5 ? 0.7 : 0;   // respira
+  const x = Math.round((mono.x - q.cabeza * k) * ZOOM) / ZOOM, y = Math.round((SUELO + 3 - alto - u.y1 * k) * ZOOM) / ZOOM;
+  dibujado = { x, y, k };
   elipse(mono.x, SUELO + 2, Math.max(8, 20 - alto / 3), 3, '#4a9e36');
-  g.save(); g.translate(mono.x, SUELO + 3 - alto); g.scale((mono.dir > 0 ? -1 : 1) * (Math.abs(anchoX) < 0.12 ? 0.12 : anchoX), altoY);
-  const X = x => (x - cx) * k, Y = y => (y - u.y1) * k;
-  const pata = (puntos, mx, my) => {
-    for (const [x, y] of puntos) elipse(x, y, 4, 4, r.borde); elipse(mx, my, 5, 5, r.borde);
-    for (const [x, y] of puntos) elipse(x, y, 2, 2, r.pelo); elipse(mx, my, 3, 3, '#ffffcc');
-  };
-  const brazo = (lado, hx, hy) => { const x = lado * ancho * 0.34, y = -estatura * 0.34, puntos = []; for (let t = 0; t <= 1; t += 0.25) puntos.push([x + (hx - x) * t * 0.9, y + (hy - y) * t * 0.9]); pata(puntos, hx, hy); };
-  if (mono.saludo > 0) { const a = Math.sin(reloj * 11) * 4; brazo(1, ancho * 0.36 + 10 + a, -estatura * 0.34 - 17); }
-  // al platicar mueve las patitas como explicando
-  else if (habla && !bailando && !corre && !mono.risa && !mono.come && !mono.aplaude && pelota.estado !== 'agarrada') {
-    const v = Math.sin(reloj * 4.2); if (v > 0.1) brazo(1, ancho * 0.52, -estatura * 0.34 - v * 9); else if (v < -0.1) brazo(-1, -ancho * 0.52, -estatura * 0.34 + v * 9);
-  }
-  if (corre) {   // pasos: levanta un pie y luego el otro
-    const corte = Math.round(u.y1 - (u.y1 - u.y0) * 0.13), medio = Math.round(cx), paso = Math.sin(reloj * 11) > 0, an = q.c.width, pies = u.y1 - corte;
-    g.drawImage(q.c, 0, 0, an, corte, X(0), Y(0), an * k, corte * k + 0.3);
-    g.drawImage(q.c, 0, corte, medio, pies, X(0), Y(corte) - (paso ? 3 : 0), medio * k, pies * k);
-    g.drawImage(q.c, medio, corte, an - medio, pies, X(medio), Y(corte) - (paso ? 0 : 3), (an - medio) * k, pies * k);
-  } else g.drawImage(q.c, X(0), Y(0), q.c.width * k, q.c.height * k);
-  if (r.ojos && !bailando) {
-    const { a, b, sep, piel } = r.ojos;
-    const mx = X((a.x0 + a.x1 + b.x0 + b.x1) / 4), oy = Y((a.y0 + a.y1) / 2), my = oy + sep * k * 0.47, rx = Math.max(3, sep * k * 0.2);
-    const contento = mono.risa > 0 || mono.beso > 0;
-    if (mono.duerme > 0 || contento || reloj % 3.6 < 0.13) for (const o of [a, b]) {
-      const x = X(o.x0) - 1, w = (o.x1 - o.x0) * k + 2;
-      cuadro(x, Y(o.y0) - 1, w, (o.y1 - o.y0) * k + 2, piel);
-      cuadro(x, oy + (contento ? -1 : 0), w, 2, '#2a1208'); if (contento) { cuadro(x - 1, oy + 1, 2, 2, '#2a1208'); cuadro(x + w - 1, oy + 1, 2, 2, '#2a1208'); }
-    }
-    // boca: cambia de tamaño al hablar, masticar o reír
-    let abre = 0;
-    if (mono.risa > 0) abre = 1.25; else if (mono.come > 0) abre = Math.floor(reloj * 6) % 2 ? 0.8 : 0; else if (habla) abre = [0, 0.7, 1.1, 0.8, 0, 1, 0.6][Math.floor(reloj * 11) % 7];
-    if (abre) { const q2 = rx * abre; elipse(mx, my, q2 + 1, q2, r.borde); elipse(mx, my, q2 - 1, q2 - 2, '#3a0d05'); if (q2 > 3) elipse(mx, my + q2 / 2, q2 - 2, 1, '#ff7b86'); }
-    if (mono.come > 0) {   // su durazno, cada vez más chico
-      const t = 2 + mono.come * 2, px = mx + 9, py = my + 5;
-      elipse(px, py, t + 1, t + 1, '#8a2f12'); elipse(px, py, t, t, '#ff9a62'); elipse(px - t / 3, py - t / 3, t / 2, t / 2, '#ffc08a'); cuadro(px + 1, py - t - 3, 3, 2, '#2fae66');
-      pata([[ancho * 0.3, -estatura * 0.28], [px + 6, py + 4]], px + 2, py + t);
-    }
-  }
-  if (mono.aplaude > 0) {
-    const sep = Math.abs(Math.sin(reloj * 11)) * 9 + 3, y = -estatura * 0.26;
-    pata([[-ancho * 0.3, y - 4], [-sep - 4, y - 1]], -sep, y); pata([[ancho * 0.3, y - 4], [sep + 4, y - 1]], sep, y);
-    if (sep < 5) for (const [dx, dy] of [[0, -10], [-7, -8], [7, -8]]) cuadro(dx, y + dy, 2, 3, '#fff08a');
-  }
-  g.restore();
-  mono.hx = mono.x + (q.centro - cx) * k * (mono.dir > 0 ? -1 : 1); mono.hy = SUELO + 3 - alto + (q.y0 - u.y1) * k + 14;
-  if (mono.beso > 0) for (let i = 0; i < 4; i++) { const f = (reloj * 0.7 + i / 4) % 1, x = mono.hx + (i - 1.5) * 11 + Math.sin(f * 7) * 3, y = mono.hy + 12 - f * 40; for (const [dx, dy, w] of [[-3, -2, 3], [1, -2, 3], [-4, -1, 9], [-3, 1, 7], [-2, 2, 5], [-1, 3, 3], [0, 4, 1]]) cuadro(x + dx, y + dy, w, w === 3 && dy === -2 ? 1 : 2, '#ff4f7b'); }
-  if (mono.risa > 0) { g.fillStyle = '#3b2314'; g.font = 'bold 9px monospace'; g.fillText('ja', mono.hx + 22, mono.hy - 2 - Math.abs(Math.sin(reloj * 6)) * 4); g.fillText('ja', mono.hx - 34, mono.hy + 6 - Math.abs(Math.cos(reloj * 6)) * 4); }
-  if (mono.escucha > 0 && !habla) for (let i = 0; i < 3; i++) { const f = (reloj * 1.6 + i / 3) % 1, x = mono.hx + 26 + f * 8; cuadro(x, mono.hy + 8 - 3 - f * 5, 2, 6 + f * 10, '#ffffff'); }
-  if (mono.duerme > 0) { g.fillStyle = '#1e3a6e'; g.font = 'bold 9px monospace'; for (let i = 0; i < 3; i++) { const f = (reloj * 0.5 + i / 3) % 1; g.fillText('z', mono.hx + 16 + f * 12, mono.hy - 6 - f * 22); } }
+  pegar(capaCuerpo);
+  mono.hx = mono.x; mono.hy = y + q.y0 * k + 14;
 }
 // pelota de playa de gajos de colores
 const GAJOS = ['#ef2f3c', '#ffffff', '#1f6fe0', '#ffd21f', '#ffffff', '#21b35a', '#ff8a1f', '#ffffff'];
@@ -197,42 +241,55 @@ function dibujaPelota() {
   elipse(X, Y, 2, 2, '#fff'); cuadro(X - r + 3, Y - r + 3, 2, 2, '#fff');
 }
 
-// ---- voz tierna ----
-let vozEs = null, finHabla = 0, hastaGlobo = 0, actual = null, vozOk = true;
-const buscaVoz = () => { const v = speechSynthesis.getVoices(); vozEs = v.find(x => /es[-_](MX|US)/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; };
-if (window.speechSynthesis) { buscaVoz(); speechSynthesis.onvoiceschanged = buscaVoz; }
+// ---- voz 5: frases grabadas, y la compu manda el audio de la plática ----
+let finHabla = 0, hastaGlobo = 0, turnoVoz = 0, fuente = null, oreja = null, LISTA = {};
+const muestras = new Uint8Array(256);
+fetch('voz/lista.json').then(r => r.json()).then(l => { LISTA = l; }).catch(() => {});
 const hablando = () => reloj < finHabla;
-function di(texto) {
-  globo.textContent = window.speechSynthesis && vozOk ? '' : texto; const seg = Math.max(1.4, texto.length * 0.075); finHabla = reloj + seg; hastaGlobo = reloj + seg + 3;
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = actual = new SpeechSynthesisUtterance(texto.replace(/peach/gi, 'Pich').replace(/\p{Extended_Pictographic}/gu, ''));
-  u.lang = vozEs?.lang || 'es-MX'; if (vozEs) u.voice = vozEs; u.pitch = 1.85; u.rate = 1.08;
-  u.onstart = () => { if (actual === u) finHabla = reloj + seg * 2; }; u.onend = () => { if (actual === u) { finHabla = 0; hastaGlobo = reloj + 3; } };
-  u.onerror = e => { if (actual === u && !/interrupted|canceled|not-allowed/.test(e.error)) { vozOk = false; globo.textContent = texto; } };
+function nivelBoca() {
+  if (!fuente || !oreja) return [0, 1, 2, 1, 0, 2, 1][Math.floor(reloj * 11) % 7];
+  oreja.getByteTimeDomainData(muestras); let s = 0; for (const v of muestras) s += (v - 128) * (v - 128);
+  const f = Math.sqrt(s / muestras.length) / 128;
+  return f > 0.14 ? 3 : f > 0.07 ? 2 : f > 0.025 ? 1 : 0;
+}
+function callar() { turnoVoz++; try { fuente?.stop(); } catch {} fuente = null; finHabla = 0; window.speechSynthesis?.cancel(); }
+function conElCelular(texto) {
+  if (!window.speechSynthesis) { finHabla = 0; return; }
+  const u = new SpeechSynthesisUtterance(texto.replace(/peach/gi, 'Pich').replace(/\p{Extended_Pictographic}/gu, ''));
+  const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+  u.lang = v?.lang || 'es-MX'; u.pitch = 1.8; u.rate = 1.05;
+  const t = turnoVoz; u.onend = () => { if (t === turnoVoz) finHabla = 0; };
   speechSynthesis.speak(u);
 }
+async function di(texto, audio64) {
+  apunta(texto); callar(); const turno = turnoVoz;
+  finHabla = reloj + Math.max(1.4, texto.length * 0.08);
+  try {
+    audio();
+    let datos;
+    if (audio64) datos = Uint8Array.from(atob(audio64), c => c.charCodeAt(0)).buffer;
+    else if (LISTA[texto]) datos = await (await fetch('voz/' + LISTA[texto])).arrayBuffer();
+    else throw 0;
+    const sonido = await ac.decodeAudioData(datos);
+    if (turno !== turnoVoz) return;
+    if (ac.state !== 'running') throw 0;
+    oreja = ac.createAnalyser(); oreja.fftSize = 256;
+    fuente = ac.createBufferSource(); fuente.buffer = sonido; fuente.connect(oreja); oreja.connect(ac.destination);
+    fuente.onended = () => { if (turno === turnoVoz) { fuente = null; finHabla = 0; } };
+    finHabla = reloj + sonido.duration + 0.3; fuente.start();
+  } catch { if (turno === turnoVoz) conElCelular(texto); }
+}
+// ---- chat lateral ----
+const hilo = $('hilo'), panel = $('chat');
+function apunta(texto, yo) {
+  const d = document.createElement('div'); if (yo) d.className = 'yo'; d.textContent = texto; hilo.append(d);
+  while (hilo.children.length > 60) hilo.firstChild.remove(); hilo.scrollTop = hilo.scrollHeight;
+}
+$('lengua').onclick = () => { panel.classList.toggle('on'); hilo.scrollTop = hilo.scrollHeight; };
+$('f').onsubmit = e => { e.preventDefault(); audio(); const v = $('t').value.trim(); $('t').value = ''; if (v) oir(v); };
 const al = l => l[Math.floor(Math.random() * l.length)];
 
 // ---- acciones ----
-const FRASES = {
-  baila: ['¡Mírame, humano, estoy bailando!', '¡Esta es mi canción favorita, humano!', '¡Baila conmigo, humano!'],
-  saluda: ['¡Hola, humano! Soy Peach.', '¡Holiii, humano! Qué bueno verte.', 'Te saludo con mi patita, humano.'],
-  cabeza: ['¡Mira, humano, sin manos!', 'La pelota en mi cabecita. ¡No me muevas!'],
-  corre: ['¡Voy corriendo, humano!', '¡Allá voy, allá voy!'],
-  agarra: ['¡Yo la agarro, humano!', '¡Esa pelota es mía!'],
-  lanza: ['¡Ahí te va, humano!', '¡Atrápala, humano!'],
-  salta: ['¡Wiii! ¿Viste qué alto, humano?', '¡Brinco!'],
-  duerme: ['Me dio sueñito, humano… buenas noches.', 'Voy a cerrar mis ojitos un ratito.'],
-  ven: ['¡Ya voy contigo, humano!', 'Aquí estoy, humano.'],
-  para: ['Ya me quedo quietecito, humano.', 'Está bien, humano, me calmo.'],
-  vueltas: ['¡Mírame correr, humano!', '¡No me alcanzas, humano!'],
-  gira: ['¡Giro, giro, giro!', '¡Mira mi vueltita, humano!'],
-  aplaude: ['¡Bravo, humano, bravo!', '¡Un aplauso para ti, humano!'],
-  come: ['¡Mmm, un duraznito! Ñam ñam.', 'Gracias por la comida, humano.'],
-  beso: ['¡Un besito para ti, humano!', '¡Yo también te quiero, humano!'],
-  risa: ['¡Ja, ja, ja! Qué risa, humano.', '¡Ji, ji, ji!']
-};
 let musica = null, ac = null;
 function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
 function sonar(hz, dur, tipo = 'square', vol = 0.035) {
@@ -284,31 +341,34 @@ async function platica(texto) {
   if (!k || !navigator.onLine) throw 0;
   const base = (await (await fetch('enlace.json?' + Date.now(), { cache: 'no-store' })).json()).url.replace(/\/?$/, '/');
   const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
-  try { const r = await fetch(base + 'api/peach', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ k, chat, texto }), signal: c.signal }); if (!r.ok) throw 0; return (await r.json()).txt; }
+  try { const r = await fetch(base + 'api/peach', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ k, chat, texto }), signal: c.signal }); if (!r.ok) throw 0; return await r.json(); }
   finally { clearTimeout(t); }
 }
 // respuestas propias para cuando la computadora no está
 function sola(t) {
-  if (/como estas|que tal|como te va/.test(t)) return '¡Muy bien, humano! Contento de que estés aquí. ¿Y tú?';
-  if (/como te llamas|quien eres|tu nombre/.test(t)) return 'Soy Peach, humano. Significa durazno en inglés.';
-  if (/te quiero|te amo|bonito|lindo|tierno/.test(t)) return '¡Aaaw, humano! Yo también te quiero mucho.';
-  if (/que haces|que estas haciendo/.test(t)) return 'Estoy en mi jardín cuidando mi pelota, humano.';
-  if (/gracias/.test(t)) return '¡De nada, humano!';
-  if (/triste|mal dia|cansad/.test(t)) return 'Ay, humano… si quieres te hago un bailecito para que sonrías.';
-  if (/comer|comida|hambre|platano|durazno/.test(t)) return '¡Mmm! A mí me encantan los duraznos, humano.';
-  return al(['Te escucho, humano. Cuéntame más.', '¡Uh uh! Dime otra cosa, humano.', 'Humano, ¿quieres que baile o que agarre la pelota?']);
+  const d = k => al(DICHOS[k]);
+  if (/como estas|que tal|como te va/.test(t)) return d('como');
+  if (/como te llamas|quien eres|tu nombre/.test(t)) return d('nombre');
+  if (/te quiero|te amo|bonito|lindo|tierno/.test(t)) return d('carino');
+  if (/que haces|que estas haciendo/.test(t)) return d('hago');
+  if (/gracias/.test(t)) return d('gracias');
+  if (/triste|mal dia|cansad/.test(t)) return d('triste');
+  if (/comer|comida|hambre|platano|durazno/.test(t)) return d('comida');
+  return d('otro');
 }
 async function oir(frase) {
   const t = llano(frase); if (!t) return;
+  apunta(frase.trim(), true);
   const orden = ORDENES.find(([, re]) => re.test(t)), pregunta = /\?|^(que|como|por que|porque|cual|quien|cuando|donde|sabes|te gusta)\b/.test(t) || t.split(/\s+/).length > 7 || /chiste|cuenta|cuentame|explica|dime/.test(t);
   if (orden && !pregunta) return hacer(orden[0]);
   if (pensando) return;
   pensando = true; aviso.textContent = 'Peach está pensando…';
   try {
-    let r = await platica(frase);
+    const resp = await platica(frase);
+    let r = resp.txt;
     const marcas = [...r.matchAll(/\[(\w+)\]/g)].map(m => m[1]).filter(a => FRASES[a]);
     r = r.replace(/\[\w+\]/g, '').replace(/[*#_`]/g, '').trim();
-    marcas.forEach(a => hacer(a, true)); di(r || al(FRASES[marcas[0] || 'saluda']));
+    marcas.forEach(a => hacer(a, true)); if (r) di(r, resp.audio); else di(al(FRASES[marcas[0] || 'saluda']));
   } catch { if (orden) hacer(orden[0]); else di(sola(t)); }
   pensando = false; pintaOido();
 }
@@ -341,12 +401,12 @@ function escuchar() {
   empezar();
 }
 function dejarDeOir() { escuchando = false; try { oido?.abort(); } catch {} oido = null; }
-addEventListener('pointerdown', () => {
-  audio(); if (!mio) return;
+addEventListener('pointerdown', e => {
+  audio(); if (!mio || panel.contains(e.target)) return;
   if (!saludado) { saludado = true; hacer('saluda'); }
   escuchar();
 }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); window.speechSynthesis?.cancel(); } else escuchar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); callar(); } else escuchar(); });
 
 // ---- movimiento ----
 let proximo = 8;
@@ -355,11 +415,12 @@ function mover(dt) {
   if (!mono.baile && musica) parar();
   if (hastaGlobo && reloj > hastaGlobo) { globo.textContent = ''; hastaGlobo = 0; }
   const p = pelota, m = mono.meta;
+  const [bi, bd] = brazos(hablando()), suave = Math.min(1, dt * 11); mono.izq += (bi - mono.izq) * suave; mono.der += (bd - mono.der) * suave;
   if (reloj > proximo) {
     proximo = reloj + 6 + Math.random() * 7;
     if (!m && !mono.baile && !mono.duerme && !mono.saludo && !mono.escucha && !hablando() && p.estado !== 'mano') {
       const gusto = Math.random();
-      if (gusto < 0.3) mono.salto = 0.7; else if (gusto < 0.55) mono.dir = -mono.dir; else if (gusto < 0.75) mono.meta = { x: 30 + Math.random() * (W - 60) }; else if (gusto < 0.88) mono.gira = 1.2; else mono.aplaude = 1.2;
+      if (gusto < 0.3) mono.salto = 0.7; else if (gusto < 0.75) mono.meta = { x: 30 + Math.random() * (W - 60) }; else mono.saludo = 1.5;
     }
   }
   if (m) {
@@ -369,7 +430,7 @@ function mover(dt) {
     else llega(m);
   }
   if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 14 - p.r; p.giro += dt * 0.6; return; }
-  if (p.estado === 'agarrada') { p.x = mono.x + mono.dir * 6; p.y = mono.hy + 22 + Math.sin(reloj * 4); return; }
+  if (p.estado === 'agarrada') { p.x = mono.x; p.y = mono.hy + 23 + Math.sin(reloj * 4); return; }
   if (p.estado === 'mano') return;
   p.vy += 240 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vx * dt / p.r;   // de playa: cae despacio
   if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.8; }
@@ -383,8 +444,8 @@ function llega(m) {
   mono.meta = null; mono.vel = 0;
   if (m.vueltas > 1) { mono.meta = { x: m.x > W / 2 ? 24 : W - 24, vueltas: m.vueltas - 1 }; return; }
   if (!m.pelota || pelota.estado !== 'libre') return;
-  if (m.agarrar) { pelota.estado = 'agarrada'; sonar(700, 0.1); di('¡La tengo, humano!'); }
-  else { soltar((mono.x < W / 2 ? 1 : -1) * 45, -150); di('¡Llegué, humano!'); }
+  if (m.agarrar) { pelota.estado = 'agarrada'; sonar(700, 0.1); di(al(DICHOS.tengo)); }
+  else { soltar((mono.x < W / 2 ? 1 : -1) * 45, -150); di(al(DICHOS.llegue)); }
 }
 
 // ---- tocar y arrastrar ----
@@ -393,7 +454,7 @@ const punto = e => { const r = cv.getBoundingClientRect(); return { x: (e.client
 cv.onpointerdown = e => {
   const q = punto(e); audio();
   if (Math.hypot(q.x - pelota.x, q.y - pelota.y) < pelota.r + 7) { cv.setPointerCapture(e.pointerId); pelota.estado = 'mano'; mono.meta = null; agarre = [q]; }
-  else if (Math.hypot(q.x - mono.hx, q.y - mono.hy - 10) < 30) { mono.duerme = 0; mono.salto = 0.7; di(al(['¡Ji, ji! Me haces cosquillas, humano.', '¡Uh uh ah! Hola, humano.', 'Dime que baile, humano.'])); }
+  else if (Math.hypot(q.x - mono.hx, q.y - mono.hy - 10) < 30) { mono.duerme = 0; mono.salto = 0.7; di(al(DICHOS.cosquillas)); }
 };
 cv.onpointermove = e => { if (!agarre) return; const q = punto(e); agarre.push(q); if (agarre.length > 6) agarre.shift(); pelota.x = Math.max(pelota.r, Math.min(W - pelota.r, q.x)); pelota.y = Math.max(pelota.r, Math.min(SUELO - pelota.r, q.y)); };
 cv.onpointerup = cv.onpointercancel = () => {
@@ -420,7 +481,7 @@ $('bajar').onclick = async () => {
 $('escoger').onclick = () => { audio(); archivo.click(); };
 archivo.onchange = async () => {
   const f = archivo.files[0]; archivo.value = ''; if (!f) return;
-  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); saludado = true; hacer('saluda'); escuchar(); } catch { di('No pude abrir esa imagen, humano.'); }
+  try { if (f.size > 8e6) throw 0; mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); saludado = true; hacer('saluda'); escuchar(); } catch { pintaOido('No pude abrir esa imagen'); }
 };
 guardado('leer').then(async f => { if (f) mio = await leerGif(f); }).catch(() => {}).finally(() => { $('elegir').hidden = !!mio; pintaOido(); escuchar(); });
 
@@ -429,6 +490,7 @@ function cuadroNuevo(ahora) {
   const dt = Math.min(0.04, (ahora - antes) / 1000); antes = ahora; reloj += dt;
   mover(dt); g.imageSmoothingEnabled = false; g.drawImage(fondo, 0, 0);
   if (pelota.estado === 'agarrada') { dibujaPeach(); dibujaPelota(); } else { dibujaPelota(); dibujaPeach(); }
+  if (mio) pegar(capaBrazos);
   requestAnimationFrame(cuadroNuevo);
 }
 new ResizeObserver(medir).observe($('caja')); medir(); pelota.y = SUELO - pelota.r; requestAnimationFrame(cuadroNuevo);

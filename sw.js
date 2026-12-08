@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin internet. El modelo de IA lo guarda aparte la libreria.
 const V = 'hl-v1';
-const BASE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'plantillas.json', 'word.js', 'sonidos.js', 'estilo.css', 'monito.html'];
+const BASE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'plantillas.json', 'word.js', 'sonidos.js', 'estilo.css', 'monito.html', 'peach-frases.js', 'voz/lista.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(async c => { for (const f of BASE) if (!await c.match(f)) await c.add(f); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hl-') && k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
 // Cabeceras que permiten usar varios nucleos del procesador (GitHub Pages no las manda)
