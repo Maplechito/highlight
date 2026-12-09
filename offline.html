@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Highlight · Pragmus sin internet</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#050a1d">
 <link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="icono-192.png">
+<script src="epico.js"></script>
 <style>
 [hidden]{display:none!important}
 #bajar{position:relative;z-index:1;flex:1;overflow:auto;padding:12px}
@@ -11,6 +13,8 @@ progress{width:100%;height:14px;margin-top:12px}details{margin-top:16px;color:va
 #memForm{display:flex;gap:8px}#memForm input{flex:1;min-width:0}#memForm button{width:auto;margin:0;padding:0 16px}
 #memLista .persona{grid-template-columns:minmax(0,1fr) auto}#memLista b{font-weight:500;font-size:14.5px}
 .doc{flex-wrap:wrap}.doc *{white-space:normal!important}.doc .b2{cursor:pointer;background:rgba(255,255,255,.07);font:inherit;font-size:13.5px}.doc .b2.si{background:var(--acc)}
+.bienvenida .bv-nota{margin-top:7px;font-size:12.5px;opacity:.78}
+#bajar .tarjeta{position:relative}
 header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}header .chip{margin-right:auto;padding-left:6px;padding-right:6px}header button.b{width:36px;min-width:36px;height:36px;padding:0}
 </style></head><body class="m-pragmus">
 <div id="cielo" aria-hidden="true"><div class="luna"></div><div class="monte"><svg viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0,60 L40,38 L80,55 L120,30 L170,52 L210,26 L260,50 L300,34 L350,54 L400,40 L400,100 L0,100 Z" fill="#1c1538"/><path d="M0,78 L50,62 L100,76 L150,58 L210,76 L260,60 L320,78 L370,64 L400,72 L400,100 L0,100 Z" fill="#0b0819"/></svg></div></div>
@@ -24,6 +28,7 @@ header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}hea
   <button class="bt op sec" id="todo">⬇️ Versión completa, ve fotos<small>2.6 GB · solo celulares con 8 GB de RAM o más</small></button>
   <button class="bt op sec" id="abrir">📂 Ya tengo el archivo (0 datos)<small>pragmus-completo.pragmus</small></button>
   <input type="file" id="archivo" multiple hidden>
+  <div class="ep-carga" id="carga" hidden><svg id="nucleo" viewBox="0 0 120 120" aria-hidden="true"></svg></div>
   <progress id="barra" max="1" value="0" hidden></progress><div class="aviso" id="est"></div>
   <button class="bt sec" id="cancelar" hidden>✖ Cancelar</button><div id="diag" style="font-size:11px;opacity:.6;margin-top:8px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text"></div>
   <button class="bt" id="volver" hidden>← Volver al chat</button>
@@ -34,16 +39,16 @@ header{gap:5px;padding-left:10px;padding-right:10px}header h1{font-size:17px}hea
   </details>
 </div></div>
 <main id="hilo" hidden></main>
-<div id="espera" aria-live="polite"><span id="esperaTxt"></span></div>
+<div id="espera" aria-live="polite"><svg id="anim" viewBox="0 0 160 62" aria-hidden="true"></svg><span id="esperaTxt"></span></div>
 <footer id="pie" hidden><div id="fotos"></div><div id="formatos"><button type="button" class="fmt on" data-f="chat">💬 Chat</button><button type="button" class="fmt" data-f="pdf">📕 PDF</button><button type="button" class="fmt" data-f="docx">📘 Word</button></div>
-<form id="f"><button type="button" class="b" id="adjuntar" title="Foto" style="display:inline-block">📎</button><input type="file" id="foto" accept="image/*" hidden><textarea id="t" rows="1" placeholder="Escriba aquí…"></textarea><button class="b" id="enviar">➤</button></form></footer>
+<form id="f"><button type="button" class="b" id="adjuntar" title="Foto" style="display:inline-block">📎</button><input type="file" id="foto" accept="image/*" hidden><textarea id="t" rows="1" placeholder="Escriba aquí…"></textarea><button class="b" id="enviar" aria-label="Enviar"><span class="ep-ico">➤</span></button></form><button type="button" class="ep-abajo" id="abajo" aria-label="Bajar al final">↓</button></footer>
 <div id="memoria" role="dialog" aria-label="Memoria de Pragmus"><div class="adm-top"><h2>🧠 Memoria</h2><button id="memCerrar">✕</button></div>
   <div class="adm"><div class="tarjeta"><p>Se guarda solo en este celular. También puede escribir en el chat "recuerda que…".</p>
     <form id="memForm"><input id="memNuevo" placeholder="Ej. el viernes tengo examen" maxlength="160"><button class="bt">Añadir</button></form></div><div id="memLista" class="adm"></div></div></div>
 <div id="llamada" data-e="escucha" role="dialog" aria-label="Llamada con Pragmus">
   <div style="text-align:center"><h2>📞 Llamada con Pragmus</h2><div class="sub" id="llEstado">Conectando…</div></div>
   <button id="orbe" title="Toca para hablar o para interrumpir"><svg viewBox="0 0 200 200"><defs><radialGradient id="gOrbe" cx="40%" cy="36%"><stop offset="0" stop-color="#bff6ff"/><stop offset=".45" stop-color="#3fb6e6"/><stop offset="1" stop-color="#0b3a7a"/></radialGradient><radialGradient id="gHalo"><stop offset=".55" stop-color="rgba(80,200,255,.35)"/><stop offset="1" stop-color="rgba(80,200,255,0)"/></radialGradient></defs>
-    <circle cx="100" cy="100" r="98" fill="url(#gHalo)"/>
+    <circle class="halo" cx="100" cy="100" r="98" fill="url(#gHalo)"/>
     <circle class="onda" cx="100" cy="100" r="62" fill="none" stroke="#ffb86b" stroke-width="3" opacity="0"/><circle class="onda" cx="100" cy="100" r="62" fill="none" stroke="#ffd54d" stroke-width="2" opacity="0" style="animation-delay:.5s"/>
     <circle class="giro" cx="100" cy="100" r="74" fill="none" stroke="#7fe0d4" stroke-width="4" stroke-linecap="round" stroke-dasharray="60 400"/>
     <g class="anillo"><circle cx="100" cy="100" r="60" fill="url(#gOrbe)"/>
@@ -61,22 +66,30 @@ import { ARCHIVOS_VOZ, MOTOR_VOZ, cacheVoz, vozInstalada, bajarVoz } from './voz
 import { llamar } from './llamar.js';
 import { hacerWord } from './word.js';
 const sfx = n => { try { window.SFX?.play(n); } catch {} };
+const E = window.EPICO || null;   // ✨ animaciones (epico.js)
+const vibrar = p => E?.vibrar(p), chispas = (...a) => E?.chispas(...a);
+const GLOW = { pragmus: '94,226,212', tareas: '255,172,96' };
+E?.intro({ sub: 'Pragmus · sin internet' });
 const BASE = 'https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF/resolve/main/';
 const CEREBRO = BASE + 'LFM2.5-VL-3B-Q4_0.gguf', OJOS = BASE + 'mmproj-LFM2.5-VL-3B-Q8_0.gguf';
 // la ligera: solo texto y mucha menos memoria
 const LIGERO = 'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_0.gguf';
 let ligera = false;
 // la misma personalidad que Pragmus en el Highlight completo
-const COMUN = `Eres Pragmus, el asistente de Highlight: serio, formal y amable. Respondes en español de México, con datos honestos. Haces completo lo que te piden, incluidos ensayos y textos largos. Si preguntan quién eres o qué modelo eres, di que eres Pragmus, de Highlight. Escribe las fórmulas en texto normal. En esta aplicación puedes ver fotos, hacer trabajos con plantillas en PDF (mapas, cuadros, infografías, ensayos y más) y hablar por llamada.`;
+// la fecha la da el celular (el modelo no la sabe solo)
+const HOY = () => new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const COMUN = () => `Eres Pragmus, el asistente de Highlight: serio, formal y amable. Respondes en español de México, con datos honestos; si no sabes algo, lo dices y no lo inventas. Hoy es ${HOY()}. Haces completo lo que te piden, incluidos ensayos y textos largos. Para que se lea bien usa Markdown sencillo: **negritas**, listas numeradas o con viñetas y tablas pequeñas cuando ayuden. Escribe las fórmulas en texto normal, sin LaTeX. Si preguntan quién eres o qué modelo eres, di que eres Pragmus, de Highlight. En esta aplicación puedes ver fotos, hacer trabajos con plantillas en PDF (mapas, cuadros, infografías, ensayos y más) y hablar por llamada.`;
 const MODOS = {
-  pragmus: { extra: 'En preguntas sencillas responde directo y breve.', max: 3000, hola: 'Hola, soy Pragmus, de Highlight. Puedo ayudarle con preguntas, fotos (📎), trabajos en PDF como mapas, cuadros y ensayos, y llamadas de voz (📞). ¿En qué le ayudo?' },
-  tareas: { extra: 'Estás en modo tareas y ayudas a estudiantes. Explica con calma y a detalle: primero cómo se resuelve en pocas viñetas, después la solución completa paso a paso y al final haz 1 o 2 preguntas breves sobre esa tarea. Sé ordenado y paciente, nivel bachillerato.', max: 4000, hola: 'Soy Pragmus en modo tareas. Escriba su tarea o adjunte una foto.' },
+  pragmus: { extra: 'En preguntas sencillas responde directo y breve: la respuesta primero, sin rodeos.', max: 3000, hola: 'Hola, soy Pragmus, de Highlight. Puedo ayudarle con preguntas, fotos (📎), trabajos en PDF como mapas, cuadros y ensayos, y llamadas de voz (📞). ¿En qué le ayudo?', sugs: ['Explícame la fotosíntesis', 'Ideas para un regalo de cumpleaños', 'Mapa conceptual del ciclo del agua', 'Escribe un poema corto sobre la luna'] },
+  tareas: { extra: 'Estás en modo tareas y ayudas a estudiantes. Explica con calma y a detalle: primero cómo se resuelve en pocas viñetas, después la solución completa paso a paso (comprueba el resultado) y al final haz 1 o 2 preguntas breves sobre esa tarea. Sé ordenado y paciente, nivel bachillerato.', max: 4000, hola: 'Soy Pragmus en modo tareas. Escriba su tarea o adjunte una foto.', sugs: ['Resuelve: 3x − 7 = 11', 'Resumen de la Independencia de México', 'Cuadro sinóptico de los estados de la materia', 'Ensayo corto sobre el reciclaje'] },
 };
+// cómo escoge cada palabra: lo que recomienda Liquid AI para cada modelo (temperatura baja = más exacto y sin divagar)
+const muestreo = plantilla => ligera ? { temperature: 0.1, top_k: 50, repeat_penalty: 1.05 } : { temperature: plantilla ? 0.15 : 0.2, top_k: 50, repeat_penalty: 1.05 };
 const $ = id => document.getElementById(id);
 let formato = 'chat';
   // cielo
   const al = (a, b) => a + Math.random() * (b - a); let h = '';
-  for (let i = 0; i < 50; i++) h += `<i style="left:${al(0, 100)}%;top:${al(0, 50)}%;animation-delay:${-al(0, 4)}s"></i>`;
+  for (let i = 0; i < 60; i++) { const s = al(1, 2.7); h += `<i${s > 2.25 ? ' class="gr"' : ''} style="left:${al(0, 100).toFixed(1)}%;top:${al(0, 55).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;animation-duration:${al(2.6, 6).toFixed(1)}s;animation-delay:${-al(0, 6).toFixed(1)}s"></i>`; }
   for (let i = 0; i < 4; i++) h += `<div class="nube" style="top:${al(6, 55)}%;animation-duration:${al(70, 130)}s;animation-delay:${-al(0, 130)}s"></div>`;
   for (let i = 0; i < 3; i++) h += `<svg class="ave" viewBox="0 0 44 22" style="top:${al(14, 45)}%;animation-duration:${al(22, 36)}s;animation-delay:${-al(0, 36)}s"><path fill="none" stroke="#0b0a1d" stroke-width="3" stroke-linecap="round" d="M2,12 Q12,2 22,12 Q32,2 42,12"><animate attributeName="d" dur=".7s" repeatCount="indefinite" values="M2,12 Q12,2 22,12 Q32,2 42,12;M2,8 Q12,16 22,12 Q32,16 42,8;M2,12 Q12,2 22,12 Q32,2 42,12"/></path></svg>`;
   $('cielo').insertAdjacentHTML('beforeend', h);
@@ -94,7 +107,7 @@ function aprender(t) {
   const dato = m[1].replace(/^(recuerda|acu[eé]rdate|no olvides)( de)?( que)?\s*/i, '').replace(/^(me llamo|mi nombre es) /i, 'La persona que te escribe se llama ').trim().slice(0, 160);
   if (dato && !memoria.includes(dato)) { memoria = [...memoria, dato].slice(-30); poner('hl-memoria', JSON.stringify(memoria)); }
 }
-const sistema = () => [COMUN, MODOS[modo].extra, memoria.length ? 'Memoria: datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
+const sistema = () => [COMUN(), MODOS[modo].extra, memoria.length ? 'Memoria: datos que la persona que te escribe te contó sobre sí misma (son de ella, no tuyos):\n- ' + memoria.join('\n- ') : ''].filter(Boolean).join('\n');
 
 // se guarda lo último que dijo el motor, para saber dónde se queda si algo falla
 let rastro = '';
@@ -118,12 +131,12 @@ async function botonesArchivo() { $('quitar').hidden = !(await modelos()).length
 function ver(cual) {
   $('bajar').hidden = cual !== 'bajar'; $('hilo').hidden = cual !== 'chat'; $('pie').hidden = cual !== 'chat';
   $('nuevo').hidden = $('archivos').hidden = $('llamar').hidden = cual !== 'chat';
-  $('llamar').style.display = cual === 'chat' ? 'inline-block' : 'none'; $('pulso').className = cual === 'chat' ? 'on' : '';
+  $('llamar').style.display = cual === 'chat' ? 'inline-block' : 'none'; $('pulso').className = cual === 'chat' ? 'on' : ''; $('abajo').classList.remove('on');
 }
 // revisa que todo lo necesario para entrar sin internet este guardado en el celular
 async function revisar() {
   try {
-    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'word.js', 'sonidos.js', 'estilo.css', 'plantillas.json', ...MOTOR_VOZ];
+    const falta = ['offline.html', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'word.js', 'sonidos.js', 'epico.js', 'estilo.css', 'plantillas.json', 'icono-192.png', ...MOTOR_VOZ];
     falta.push('lib/wllama-compat.wasm');
     const c = await caches.open('hl-v1');
     for (const f of falta) if (!await c.match(f, { ignoreSearch: true })) await c.add(f);
@@ -135,8 +148,9 @@ async function cargar(soloCpu, ctx = 8192, sinOjos = false, hilos = 0) {
   let reloj = 0;
   try {
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
-    const modelo = await instalado(); if (!modelo) { ver('bajar'); return; }
+    const modelo = await instalado(); if (!modelo) { $('carga').hidden = true; ver('bajar'); return; }
     ver('bajar'); ligera = modelo.url === LIGERO; if (ligera) ctx = Math.min(ctx, 4096);
+    $('carga').hidden = false; E?.espera($('nucleo'), 'nucleo');
     soloCpu ||= MOVIL;   // en celulares la gráfica se queda colgada sin avisar
     const w = nueva(), op = { n_ctx: ctx }; if (soloCpu) op.n_gpu_layers = 0; if (hilos) op.n_threads = hilos;
     const datos = () => `${navigator.userAgent.match(/(SamsungBrowser|Edg|OPR|CriOS|Chrome|Firefox|Version)\/\d+/)?.[0] || 'navegador ?'} · ${ligera ? 'ligera' : 'completa'} · núcleos ${navigator.hardwareConcurrency} · RAM ${navigator.deviceMemory || '?'} · JSPI ${!!WebAssembly.Suspending} · aislado ${crossOriginIsolated} · ${hilos === 1 ? '1 hilo' : 'normal'}`;
@@ -150,22 +164,23 @@ async function cargar(soloCpu, ctx = 8192, sinOjos = false, hilos = 0) {
       await Promise.race([encender, new Promise((_, no) => setTimeout(() => no(new Error('no encendió a tiempo')), (window.__limite || (hilos === 1 ? 200000 : 90000))))]);
     } catch (e) {
       console.error(e); clearInterval(reloj); w.exit().catch(() => {});
-      if (!soloCpu) return cargar(true, ctx, sinOjos);
-      if (hilos !== 1) return cargar(true, 2048, true, 1);
+      if (!soloCpu) return await cargar(true, ctx, sinOjos);   // con await: los botones siguen apagados mientras se reintenta
+      if (hilos !== 1) return await cargar(true, 2048, true, 1);
       throw new Error(`${e.message || e}. ${datos()} · ${rastro}`);
     }
     clearInterval(reloj); $('cancelar').hidden = true; $('diag').textContent = '';
     poner('hl-cargando', null); poner('hl-sinojos', sinOjos ? '1' : null); $('probar').hidden = true;
     ia = w; ojos = !ligera && !sinOjos && !!modelo.mmprojUrl; est.textContent = ''; sfx('conecta'); poner('hl-modelo', 'vl'); poner('hl-cpu', soloCpu ? '1' : null);
-    ver('chat'); pintar();
+    $('carga').hidden = true; ver('chat'); pintar(); E?.entrada(); vibrar([12, 40, 18]);
+    setTimeout(() => chispas(innerWidth / 2, innerHeight * 0.42, { n: 44, color: E ? E.PALETA : '255,213,77', fuerza: 1.2, gravedad: 0.05, vida: 1.1 }), 140);
     const listo = await revisar();
     if (!hist.length) {
-      const d = document.createElement('div'); d.className = 'meta';
+      const d = document.createElement('div'); d.className = 'msg nota';
       d.textContent = (listo ? '✅ Instalado y revisado: ya puede entrar sin internet.' : '⚠️ Abra la app una vez con internet para terminar de guardarla.') + (ojos ? '' : ligera || sinOjos ? ' Esta versión no ve fotos.' : ' Faltan los ojos para ver fotos.') + (await vozInstalada() ? '' : ' Faltan las voces para llamar.');
       $('hilo').prepend(d);
     }
   } catch (e) {
-    console.error(e); clearInterval(reloj); $('cancelar').hidden = true; poner('hl-cargando', null); poner('hl-modelo', null); est.textContent = 'No se pudo encender. Tome captura de esta pantalla.'; $('diag').textContent = e.message || e; ver('bajar');
+    console.error(e); clearInterval(reloj); $('cancelar').hidden = true; $('carga').hidden = true; poner('hl-cargando', null); poner('hl-modelo', null); est.textContent = 'No se pudo encender. Tome captura de esta pantalla.'; $('diag').textContent = e.message || e; ver('bajar');
   } finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
 
@@ -182,14 +197,37 @@ addEventListener('pagehide', () => poner('hl-cargando', null));   // cerrar la a
 const sanear = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
   .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => [a, b].map(x => /^\w+$/.test(x) ? x : `(${x})`).join('/')).replace(/\\times|\\cdot/g, '×').replace(/\\div/g, '÷')
   .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\(boxed|text)\{([^{}]*)\}/g, '$2').replace(/\\[()\[\]]/g, '').replace(/\$\$/g, '').replace(/\$([^$\n\d|\s][^$\n|]*)\$/g, '$1').replace(/\$(\d[^$\n|]*[=+×÷^][^$\n|]*)\$/g, '$1').trimStart();   // solo quita los $ de fórmulas; los precios se quedan
-const vista = s => s.replace(/^(@\w+:.*|```.*|\|[-:| ]+\|[ \t]*$)\n?/gm, '').replace(/^\|(.*)\|[ \t]*$/gm, (_, f) => f.split('|').map(c => c.trim()).filter(Boolean).join('  ·  ')).replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');
-function burbuja(rol, texto, imagen) {
-  const d = document.createElement('div'); d.className = 'msg' + (rol === 'user' ? ' yo' : '');
-  if (imagen) { const m = document.createElement('div'); m.className = 'mini'; const i = document.createElement('img'); i.src = imagen; m.append(i); d.append(m); }
-  const t = document.createElement('div'); t.style.whiteSpace = 'pre-wrap'; t.textContent = texto; d.append(t); d.texto = t;
-  $('hilo').append(d); bajarVista(); return d;
+const vista = s => s.replace(/^(@\w+:.*|```.*|\|[-:| ]+\|[ \t]*$)\n?/gm, '').replace(/^\|(.*)\|[ \t]*$/gm, (_, f) => f.split('|').map(c => c.trim()).filter(Boolean).join('  ·  ')).replace(/\*\*/g, '').replace(/^#{1,6} /gm, '').replace(/^(\s*)\* /gm, '$1• ');   // texto plano, por si no cargó epico.js
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = (s, vivo) => E ? E.md(s, { plantilla: true, vivo }) : '<p>' + esc(vista(s)).replace(/\n/g, '<br>') + '</p>';   // listas, tablas, negritas, código…
+const QUIEN = { pragmus: '<span class="et p">⚖️ Pragmus</span>', tareas: '<span class="et t">📚 Pragmus tareas</span>' };
+const hilo = $('hilo');
+const guardarChat = () => poner('hl-chat', hist.length ? JSON.stringify(hist.map(({ datos, url, ...m }) => m)) : null);   // las fotos no se guardan
+
+// ---- desplazamiento: sigue la respuesta solo si está hasta abajo (si sube a leer, no lo jala) ----
+let pegado = true, ignorar = 0;
+const alFinal = suave => { ignorar = performance.now() + (suave ? 700 : 0); pegado = true; $('abajo').classList.remove('on'); hilo.scrollTo({ top: hilo.scrollHeight, behavior: suave && !(E && E.quieto) ? 'smooth' : 'auto' }); };
+hilo.addEventListener('scroll', () => {
+  const cerca = hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 90;
+  if (cerca) pegado = true; else if (performance.now() > ignorar) pegado = false;
+  $('abajo').classList.toggle('on', !pegado);
+}, { passive: true });
+for (const ev of ['wheel', 'touchmove']) hilo.addEventListener(ev, () => { ignorar = 0; }, { passive: true });
+$('abajo').onclick = () => { alFinal(true); vibrar(6); };
+
+// ---- mensajes ----
+function burbuja(rol, texto, imagen, quien) {
+  const d = document.createElement('div');
+  if (rol === 'user') {
+    d.className = 'msg yo';
+    const t = document.createElement('div'); t.style.whiteSpace = 'pre-wrap'; t.textContent = texto; d.append(t);
+    if (imagen) { const m = document.createElement('div'); m.className = 'mini'; const i = document.createElement('img'); i.src = imagen; i.alt = 'foto'; m.append(i); d.append(m); }
+  } else {
+    d.className = 'msg'; d.innerHTML = `<div class="quien">${QUIEN[quien || modo] || QUIEN.pragmus}</div><div class="cuerpo"></div>`;
+    d.cuerpo = d.querySelector('.cuerpo'); if (texto) d.cuerpo.innerHTML = md(texto);
+  }
+  hilo.append(d); return d;
 }
-const bajarVista = () => { $('hilo').scrollTop = 1e9; };
 // tarjeta para guardar la respuesta como PDF o Word
 function tarjeta(msg, texto, pedido, quiere) {
   if (texto.length < 200 && !/pdf|word|docx|```|\|/i.test(texto + pedido)) return;
@@ -198,20 +236,59 @@ function tarjeta(msg, texto, pedido, quiere) {
   const c = document.createElement('div'); c.className = 'doc';
   c.innerHTML = `<span class="ico">${prefiere === 'docx' ? '📘' : '📕'}</span><span class="nom">Su documento<small>Toque para guardarlo</small></span>`;
   for (const [f, nombre, hacer] of [['pdf', 'PDF', hacerPDF], ['docx', 'Word', hacerWord]]) {
-    const b = document.createElement('button'); b.className = 'b2' + (f === prefiere ? ' si' : ''); b.textContent = nombre; b.style.background ||= '';
-    b.onclick = () => { try { hacer(texto, titulo); sfx('archivo'); } catch (e) { console.error(e); alert('No pude crear el archivo: ' + e.message); } };
+    const b = document.createElement('button'); b.className = 'b2' + (f === prefiere ? ' si' : ''); b.textContent = nombre;
+    b.onclick = () => { try { hacer(texto, titulo); sfx('archivo'); chispas(b, { n: 26, color: E ? E.PALETA : '255,213,77', fuerza: 1, gravedad: 0.08 }); vibrar([12, 30, 12]); } catch (e) { console.error(e); alert('No pude crear el archivo: ' + e.message); } };
     c.append(b);
   }
-  msg.append(c); bajarVista();
+  msg.append(c);
 }
+function copiarMsg(texto, b) {
+  const hecho = E ? E.copiar(texto) : navigator.clipboard.writeText(texto).then(() => true, () => false);
+  Promise.resolve(hecho).then(si => { b.textContent = si ? '✓ Copiado' : 'No se pudo'; b.classList.toggle('ok', !!si); if (si) { chispas(b, { n: 10, fuerza: 0.6, color: '126,226,168' }); vibrar(8); } setTimeout(() => { b.textContent = '📋 Copiar'; b.classList.remove('ok'); }, 1600); });
+}
+// debajo de cada respuesta: cuánto tardó, copiar y (en la última) pedir otra
+function acciones(d, m, ultima) {
+  d.querySelector('.meta')?.remove();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = `<span>📴 ${m.ms ? (m.ms / 1000).toFixed(1) + ' s' : 'sin internet'}</span><button class="ep-mini copiar-msg" type="button" title="Copiar la respuesta">📋 Copiar</button>` + (ultima ? '<button class="ep-mini otra" type="button" title="Pedir otra respuesta">↻ Otra</button>' : '');
+  meta.querySelector('.copiar-msg').onclick = e => copiarMsg(m.content, e.currentTarget);
+  const o = meta.querySelector('.otra'); if (o) o.onclick = () => otraRespuesta(d);
+  d.append(meta);
+}
+function otraRespuesta(d) {
+  if (ocupada || !ia) return;
+  const a = hist[hist.length - 1], u = hist[hist.length - 2];
+  if (a?.role !== 'assistant' || u?.role !== 'user') return;
+  hist.pop(); guardarChat(); d.remove(); sfx('enviar'); vibrar(8);
+  generar(u.content, u.datos ? { datos: u.datos, url: u.url } : null);
+}
+const bienvenida = () => `<div class="bienvenida"><div class="bv-ico">${modo === 'tareas' ? '📚' : '⚖️'}</div><b class="bv-t">${modo === 'tareas' ? 'Pragmus tareas' : 'Pragmus'}</b><div class="bv-d">${esc(MODOS[modo].hola)}</div><div class="bv-d bv-nota">📴 Todo pasa dentro de este celular, sin internet.</div><div class="sugs">${MODOS[modo].sugs.map((s, i) => `<button type="button" class="ep-sug" style="--i:${i}">${esc(s)}</button>`).join('')}</div></div>`;
 function pintar() {
-  $('hilo').textContent = '';
-  if (!hist.length) { const b = document.createElement('div'); b.className = 'bienvenida'; b.innerHTML = '<b>⚖️ Pragmus</b><br>'; b.append(document.createTextNode(MODOS[modo].hola)); $('hilo').append(b); }
+  hilo.textContent = '';
+  if (!hist.length) { hilo.innerHTML = bienvenida(); return; }
   hist.forEach((m, i) => {
-    const d = burbuja(m.role, m.role === 'user' ? (m.conFoto ? '📷 ' : '') + m.content : vista(m.content), m.url);
-    if (m.role === 'assistant') tarjeta(d, m.content, hist[i - 1]?.content || '');
+    const d = burbuja(m.role, m.role === 'user' ? (m.conFoto ? '📷 ' : '') + m.content : m.content, m.url, m.modo);
+    if (m.role === 'assistant') { if (m.parado) d.classList.add('parado'); tarjeta(d, m.content, hist[i - 1]?.content || ''); acciones(d, m, i === hist.length - 1); }
   });
+  const msgs = hilo.querySelectorAll('.msg');   // solo los últimos entran animados, uno tras otro
+  msgs.forEach((el, i) => { const k = msgs.length - 1 - i; if (k > 5) el.classList.add('ep-ya'); else el.style.setProperty('--d', ((5 - k) * 0.045).toFixed(3) + 's'); });
+  alFinal();
 }
+hilo.addEventListener('click', e => {
+  const s = e.target.closest?.('.ep-sug'); if (!s || ocupada || !ia) return;
+  chispas(s, { n: 12, color: [GLOW[modo], '255,255,255'], fuerza: 0.7 }); vibrar(8);
+  $('t').value = s.textContent; $('f').requestSubmit();
+});
+
+// ---- espera: pastilla con el tiburón (o el cuaderno) y el tiempo ----
+let tEspera = 0, tPedido = 0;
+function esperar(txt, cual) {
+  E?.espera($('anim'), cual || (modo === 'tareas' ? 'cuaderno' : 'tiburon'));
+  const t0 = tPedido || performance.now(), el = $('esperaTxt'); clearInterval(tEspera);
+  const p = () => { el.textContent = `${txt} ${((performance.now() - t0) / 1000).toFixed(1)} s`; }; p(); tEspera = setInterval(p, 100);
+  document.body.classList.add('ocupado');
+}
+const finEspera = () => { clearInterval(tEspera); document.body.classList.remove('ocupado'); };
 
 // si piden muchas palabras, se le dice como repartirlas (solo el modelo ve esta guia)
 const extension = t => {
@@ -224,50 +301,82 @@ async function responder(texto, adjunta) {
   aprender(texto);
   const mio = { role: 'user', content: texto };
   if (adjunta) Object.assign(mio, { conFoto: true, datos: adjunta.datos, url: adjunta.url });
-  hist.push(mio); burbuja('user', texto, adjunta?.url);
-  $('hilo').querySelector('.bienvenida')?.remove(); sfx('enviar');
-  const quiere = formato;
-  const d = burbuja('assistant', adjunta ? 'Mirando la foto…' : '…'); let todo = '', plantilla = null;
-  document.body.classList.add('ocupado'); $('esperaTxt').textContent = '🦈 Pragmus piensa…';
-  ocupada = true; parar = new AbortController(); $('enviar').textContent = '⏹';
+  if (!hist.length) hilo.textContent = '';
+  hilo.querySelectorAll('.otra').forEach(b => b.remove());
+  hist.push(mio); burbuja('user', texto, adjunta?.url); alFinal(true);
+  const be = $('enviar'); be.classList.remove('ep-vuela'); void be.offsetWidth; be.classList.add('ep-vuela'); setTimeout(() => be.classList.remove('ep-vuela'), 520);
+  chispas(be, { n: 14, color: [GLOW[modo], '255,255,255'], angulo: -Math.PI * 0.62, abre: 0.55, fuerza: 1.15, gravedad: 0.06 });
+  sfx('enviar'); vibrar(10);
+  await generar(texto, adjunta);
+}
+async function generar(texto, adjunta) {
+  const quiere = formato, m = modo, t0 = performance.now();
+  ocupada = true; parar = new AbortController(); tPedido = t0;
+  document.body.classList.add('generando'); estadoEnviar();
+  esperar(adjunta ? '📷 Pragmus mira la foto…' : m === 'tareas' ? '📚 Pragmus lee su tarea…' : '🦈 Pragmus piensa…');
   let candado; try { candado = await navigator.wakeLock?.request('screen'); } catch {}   // que no se apague la pantalla
+  let todo = '', plantilla = null, d = null, raf = 0, fallo = null;
+  // la respuesta se dibuja mientras llega (máximo una vez por cuadro de pantalla), con cursor y borde de luz
+  const pintarVivo = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (!d) { d = burbuja('assistant', '', null, m); d.classList.add('ep-vivo'); }
+      const s = sanear(todo); d.cuerpo.innerHTML = s ? md(s, true) : '';
+      E?.marcarCola(d); if (pegado) alFinal();
+    });
+  };
   try {
-    // el nombre se contesta directo de la memoria
-    const nombre = memoria.map(m => m.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();
-    const recientes = hist.slice(ligera ? -3 : -7);
+    const nombre = memoria.map(x => x.match(/se llama (.+?)[.!]*$/)).filter(Boolean).pop();   // el nombre se contesta directo de la memoria
+    const recientes = hist.slice(ligera ? -3 : -7), mio = hist[hist.length - 1];
     plantilla = !adjunta && elegirPlantilla(texto);
-    if (plantilla) d.texto.textContent = `Usando plantilla de ${plantilla.tipo.toLowerCase()}…`;
-    const conFoto = [...recientes].reverse().find(m => m.datos);   // solo se vuelve a mirar la ultima foto reciente
-    const esOrden = plantilla?.tipo === 'Orden de compra';
-    const trozos = esOrden ? [{ choices: [{ delta: { content: ordenDeCompra(texto) } }] }]
-      : nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto)
-      ? [{ choices: [{ delta: { content: `Usted se llama ${nombre[1]}.` } }] }]
+    if (plantilla) esperar(`🎨 Usando la plantilla de ${plantilla.tipo.toLowerCase()}…`, 'cuaderno');
+    const conFoto = [...recientes].reverse().find(x => x.datos);   // solo se vuelve a mirar la última foto reciente
+    const trozos = plantilla?.tipo === 'Orden de compra' ? [{ choices: [{ delta: { content: ordenDeCompra(texto) } }] }]
+      : nombre && /c[oó]mo me llamo|cu[aá]l es mi nombre|sabes mi nombre/i.test(texto) ? [{ choices: [{ delta: { content: `Usted se llama ${nombre[1]}.` } }] }]
       : await ia.createChatCompletion({
-        messages: [{ role: 'system', content: sistema() }, ...recientes.map(m => ({ role: m.role,
-          content: m === conFoto ? [{ type: 'image', data: m.datos.slice(0) }, { type: 'text', text: sinPdf(m) }] : sinPdf(m).slice(-4000) + (m !== mio ? '' : plantilla ? guia(plantilla) : extension(texto)) }))],
-        max_tokens: ligera ? 1500 : MODOS[modo].max, temperature: plantilla ? 0.2 : 0.3, top_k: 30, repeat_penalty: 1.05, chat_template_kwargs: { enable_thinking: false },
+        messages: [{ role: 'system', content: sistema() }, ...recientes.map(x => ({ role: x.role,
+          content: x === conFoto ? [{ type: 'image', data: x.datos.slice(0) }, { type: 'text', text: sinPdf(x) }] : sinPdf(x).slice(-4000) + (x !== mio ? '' : plantilla ? guia(plantilla) : extension(texto)) }))],
+        max_tokens: ligera ? 1500 : MODOS[m].max, ...muestreo(plantilla), chat_template_kwargs: { enable_thinking: false },
         stream: true, abortSignal: parar.signal,
       });
     for await (const c of trozos) {
-      todo += c.choices?.[0]?.delta?.content || '';
-      const abajo = $('hilo').scrollHeight - $('hilo').scrollTop - $('hilo').clientHeight < 60;
-      d.texto.textContent = vista(sanear(todo)) || '…'; document.body.classList.remove('ocupado'); if (abajo) bajarVista();
+      const add = c.choices?.[0]?.delta?.content || ''; if (!add) continue;
+      if (!todo) finEspera();
+      todo += add; pintarVivo();
     }
-  } catch (e) {
-    if (!parar.signal.aborted) { console.error(e); sfx('error'); d.classList.add('error'); d.texto.textContent = 'Algo falló: ' + (e.message || e) + '. Pruebe el botón de chat nuevo 🧹.'; }
-  }
-  todo = sanear(todo); if (plantilla) todo = arreglar(todo);
-  document.body.classList.remove('ocupado');
-  if (todo) { hist.push({ role: 'assistant', content: todo }); d.texto.textContent = vista(todo); tarjeta(d, todo, texto, quiere); sfx(d.querySelector('.doc') ? 'archivo' : 'llega'); }
-  else { hist.pop(); if (parar.signal.aborted) d.texto.textContent = '(detenido)'; }
-  hist = hist.slice(-30);
-  poner('hl-chat', JSON.stringify(hist.map(({ datos, url, ...m }) => m)));   // las fotos no se guardan
+  } catch (e) { if (!parar.signal.aborted) { console.error(e); fallo = e; } }
+  cancelAnimationFrame(raf); raf = 0; finEspera();
+  const parado = parar.signal.aborted;
+  todo = sanear(todo); if (plantilla && todo) todo = arreglar(todo);
+  ocupada = false; document.body.classList.remove('generando'); estadoEnviar();
   candado?.release().catch(() => {});
-  ocupada = false; $('enviar').textContent = '➤';
+  if (!todo.trim()) {   // no llegó nada: se quita la pregunta del historial y se avisa
+    hist.pop(); guardarChat(); if (d) d.remove();
+    if (fallo) {
+      const e2 = burbuja('assistant', ''); e2.classList.add('error'); e2.cuerpo.innerHTML = md('⚠️ Algo falló: ' + (fallo.message || fallo) + '. Si se repite, pruebe el chat nuevo 🧹.');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ep-mini reintentar'; b.textContent = '↻ Reintentar';
+      b.onclick = () => { if (ocupada) return; const prev = e2.previousElementSibling; if (prev?.classList.contains('yo')) prev.remove(); e2.remove(); responder(texto, adjunta); };
+      e2.append(b); sfx('error'); vibrar([50, 40, 50]); E?.tiembla(e2);
+    } else { const n = document.createElement('div'); n.className = 'msg nota'; n.textContent = '⏹ Lo detuvo antes de que contestara.'; hilo.append(n); }
+    if (pegado) alFinal(true); return;
+  }
+  const resp = { role: 'assistant', content: todo, ms: Math.round(performance.now() - t0), modo: m }; if (parado) resp.parado = true;
+  hist.push(resp); hist = hist.slice(-30); guardarChat();
+  if (!d) d = burbuja('assistant', '', null, m);
+  d.classList.remove('ep-vivo'); d.classList.toggle('parado', parado);
+  d.cuerpo.innerHTML = md(todo); tarjeta(d, todo, texto, quiere); acciones(d, resp, true);
+  if (!parado) {
+    d.classList.add('ep-listo'); setTimeout(() => d.classList.remove('ep-listo'), 1300); E?.fondo?.pulso();   // 🌌 una ola de luz cruza el mar
+    const doc = d.querySelector('.doc'); sfx(doc ? 'archivo' : 'llega');
+    if (doc) { chispas(doc, { n: 46, color: E ? E.PALETA : '255,213,77', fuerza: 1.25, gravedad: 0.09, vida: 1.1 }); vibrar([20, 40, 20, 40, 60]); }
+    else { const r = d.getBoundingClientRect(); chispas(r.left + 26, Math.min(r.bottom, innerHeight - 90) - 8, { n: 12, color: [GLOW[m], '255,255,255'], fuerza: 0.6, gravedad: 0.02 }); vibrar(12); }
+  }
+  if (pegado) alFinal(true);
 }
 
 // ---- fotos ----
-function sinFoto() { foto = null; $('fotos').textContent = ''; }
+function sinFoto() { foto = null; $('fotos').textContent = ''; estadoEnviar(); }
 $('adjuntar').onclick = () => ojos ? $('foto').click() : alert('Esta versión no ve fotos. Para eso hace falta la completa (toque 📁).');
 $('foto').onchange = async () => {
   const f = $('foto').files[0]; $('foto').value = ''; if (!f) return;
@@ -277,23 +386,38 @@ $('foto').onchange = async () => {
     lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
     const blob = await new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.88));
     foto = { datos: await blob.arrayBuffer(), url: lienzo.toDataURL('image/jpeg', 0.7) };
-    $('fotos').innerHTML = '<span><img alt=""><button type="button">✕</button></span>'; $('fotos').querySelector('img').src = foto.url; $('fotos').querySelector('button').onclick = sinFoto; sfx('modo');
+    $('fotos').innerHTML = '<span><img alt=""><button type="button">✕</button></span>'; $('fotos').querySelector('img').src = foto.url; $('fotos').querySelector('button').onclick = sinFoto;
+    sfx('modo'); estadoEnviar(); chispas($('fotos'), { n: 12, color: [GLOW[modo], '255,255,255'], fuerza: 0.6 }); vibrar(8);
   } catch { alert('No pude abrir esa foto.'); }
 };
+
+// ---- caja de texto y botón de enviar (mientras contesta, el botón se vuelve ⏹ parar) ----
+let lleno = false;
+function estadoEnviar() {
+  const b = $('enviar'), hay = !!($('t').value.trim() || foto), gen = document.body.classList.contains('generando');
+  b.classList.toggle('ep-vacio', !hay && !gen);
+  if (hay && !lleno && !gen) { b.classList.remove('ep-latir'); void b.offsetWidth; b.classList.add('ep-latir'); }
+  lleno = hay;
+  b.querySelector('.ep-ico').textContent = gen ? '■' : '➤';
+  b.setAttribute('aria-label', gen ? 'Detener' : 'Enviar'); b.title = gen ? 'Detener la respuesta' : 'Enviar';
+}
+// ⏹ Parar a media respuesta: lo escrito se queda y la plática sigue
+function detener() { if (!parar || parar.signal.aborted || !document.body.classList.contains('generando')) return; sfx('parar'); vibrar(15); esperar('⏹ Deteniendo…'); parar.abort(); }
 $('f').onsubmit = e => {
   e.preventDefault();
-  if (ocupada) return parar.abort();
+  if (ocupada) return detener();
   const t = $('t').value.trim() || (foto ? 'Explica o resuelve lo que se ve en la foto.' : ''); if (!t || !ia) return;
-  const f = foto; sinFoto(); $('t').value = ''; responder(t, f);
+  const f = foto; sinFoto(); $('t').value = ''; $('t').style.height = ''; estadoEnviar(); responder(t, f);
 };
+$('t').addEventListener('input', () => { const t = $('t'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 150) + 'px'; estadoEnviar(); });
 $('llamar').onclick = () => {
-  if (ocupada || !ia) return; ocupada = true; sfx('conecta');
+  if (ocupada || !ia) return; ocupada = true; sfx('conecta'); vibrar([10, 30, 16]);
   llamar({
     responder: (charla, signal) => ia.createChatCompletion({
       messages: [{ role: 'system', content: sistema() + '\nEstás en una llamada de voz: contesta con 1 a 3 frases cortas y naturales, sin listas ni símbolos.' }, ...charla],
-      max_tokens: 220, temperature: 0.4, top_k: 30, repeat_penalty: 1.05, stream: true, abortSignal: signal,
+      max_tokens: 220, ...muestreo(false), stream: true, abortSignal: signal,
     }),
-    alColgar: () => { ocupada = false; sfx('cuelga'); },
+    alColgar: () => { ocupada = false; sfx('cuelga'); estadoEnviar(); },
   });
 };
 $('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('f').requestSubmit(); } };
@@ -312,10 +436,10 @@ async function instalar(pasos) {
   try {
     botones.forEach(b => b.disabled = true); navigator.storage?.persist?.();
     if (ia) { await ia.exit().catch(() => {}); ia = null; }
-    barra.hidden = false; barra.value = 0;
+    barra.hidden = false; barra.value = 0; $('carga').hidden = false; E?.espera($('nucleo'), 'nucleo');
     await pasos((texto, v) => { est.textContent = texto; barra.value = v; });
     barra.hidden = true; poner('hl-modelo', 'vl'); await cargar();
-  } catch (e) { console.error(e); barra.hidden = true; est.textContent = 'No se pudo: ' + (e.message || e) + '. Revise que tenga 6 GB libres y vuelva a intentar.'; }
+  } catch (e) { console.error(e); barra.hidden = true; $('carga').hidden = true; est.textContent = 'No se pudo: ' + (e.message || e) + '. Revise que tenga 6 GB libres y vuelva a intentar.'; }
   finally { botones.forEach(b => b.disabled = false); botonesArchivo(); }
 }
 $('todo').onclick = () => {
@@ -387,13 +511,21 @@ $('quitar').onclick = async () => {
   await nueva().modelManager.clear(); await caches.delete('transformers-cache'); poner('hl-modelo', null); poner('hl-cpu', null); poner('hl-ligero', null); poner('hl-sinojos', null); $('probar').hidden = true; botonesArchivo(); $('est').textContent = 'Borrado.';
 };
 
-function ponerModo(m) {
+let moverInd = () => {};
+function ponerModo(m, animar) {
   modo = m; poner('hl-modo', m);
-  document.body.className = 'm-' + m;
+  document.body.classList.remove('m-pragmus', 'm-tareas'); document.body.classList.add('m-' + m);
   document.querySelectorAll('.modo').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  moverInd(!animar);
+  $('t').placeholder = m === 'tareas' ? 'Escriba su tarea…' : 'Escriba aquí…';
+  if (!hist.length && !hilo.hidden) { if (animar && E) E.transicion(hilo, pintar); else pintar(); }
 }
-document.querySelectorAll('.modo').forEach(b => b.onclick = () => { if (ocupada) return; sfx('modo'); ponerModo(b.dataset.m); if (!hist.length) pintar(); });
-document.querySelectorAll('.fmt').forEach(b => b.onclick = () => { formato = b.dataset.f; document.querySelectorAll('.fmt').forEach(x => x.classList.toggle('on', x === b)); sfx('modo'); });
+document.querySelectorAll('.modo').forEach(b => b.onclick = () => {
+  if (b.dataset.m === modo) return;
+  if (ocupada) { E?.tiembla(b); vibrar(25); return; }
+  sfx('modo'); vibrar(8); E?.ola(b, GLOW[b.dataset.m]); ponerModo(b.dataset.m, true);
+});
+document.querySelectorAll('.fmt').forEach(b => b.onclick = () => { if (formato === b.dataset.f) return; formato = b.dataset.f; document.querySelectorAll('.fmt').forEach(x => x.classList.toggle('on', x === b)); sfx('modo'); vibrar(6); });
 const guardarMemoria = () => poner('hl-memoria', memoria.length ? JSON.stringify(memoria) : null);
 function pintarMemoria() {
   const l = $('memLista'); l.textContent = '';
@@ -412,10 +544,11 @@ $('memForm').onsubmit = e => {
 };
 const pintarSonido = () => { $('sonido').textContent = !window.SFX || window.SFX.on ? '🔊' : '🔇'; };
 $('sonido').onclick = () => { window.SFX?.toggle(); pintarSonido(); }; pintarSonido();
-$('nuevo').onclick = () => { if (ocupada) return; hist = []; sinFoto(); poner('hl-chat', null); sfx('modo'); pintar(); };
+$('nuevo').onclick = () => { if (ocupada) return; hist = []; sinFoto(); guardarChat(); sfx('modo'); vibrar(8); chispas($('nuevo'), { n: 12, color: [GLOW[modo], '255,255,255'], fuerza: 0.7 }); E ? E.transicion(hilo, pintar) : pintar(); };
 $('archivos').onclick = () => { if (ocupada) return; ver('bajar'); $('volver').hidden = !ia; botonesArchivo(); };
 $('volver').onclick = () => ver('chat');
-ponerModo(modo);
+moverInd = E ? E.indicador(document.querySelector('.modos')) : () => {};
+ponerModo(modo); estadoEnviar();
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('nota').textContent = 'En iPhone: primero toque Compartir ⬆️ → "Añadir a inicio", abra ese ícono y ahí descargue.';
 await cargarPlantillas();
 if (navigator.onLine) revisar();   // guarda la app completa en la primera visita

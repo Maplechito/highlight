@@ -1,5 +1,5 @@
 // 🔊 Sonidos de Highlight (suaves y profesionales, sin sonido de videojuego): todos se generan aquí con Web Audio (sin archivos, sin internet, gratis).
-// Uso: SFX.play('enviar' | 'llega' | 'archivo' | 'error' | 'modo' | 'conecta' | 'cuelga' | 'riser' | 'boom' | 'denegado' | 'carga' | 'hack' | 'drone' | 'pararDrone')
+// Uso: SFX.play('enviar' | 'llega' | 'archivo' | 'error' | 'modo' | 'parar' | 'listo' | 'conecta' | 'cuelga' | 'riser' | 'boom' | 'denegado' | 'carga' | 'hack' | 'drone' | 'pararDrone')
 (() => {
   'use strict';
   if (window.SFX) return;
@@ -37,6 +37,8 @@
     archivo() { const t = ctx.currentTime, o = salida(0.7, 0.6); [523.25, 659.25, 783.99].forEach((f, i) => tono('sine', f, t + i * 0.13, 1.3, 0.075, o)); tono('sine', 130.8, t, 1.5, 0.05, o); tono('sine', 1046.5, t + 0.4, 1.4, 0.035, o); },   // acorde mayor tranquilo: "listo"
     error() { const t = ctx.currentTime, o = salida(0.8, 0.25); tono('sine', 207.7, t, 0.32, 0.11, o, 164.8); tono('sine', 155.6, t + 0.12, 0.4, 0.07, o); },   // golpe grave y suave, sin alarma
     modo() { const t = ctx.currentTime, o = salida(0.8, 0.3); tono('triangle', 1046.5, t, 0.07, 0.045, o); tono('sine', 783.99, t + 0.035, 0.12, 0.04, o); },   // clic fino
+    parar() { const t = ctx.currentTime, o = salida(0.8, 0.22); tono('sine', 659.25, t, 0.09, 0.07, o); tono('sine', 440, t + 0.06, 0.18, 0.06, o); },   // dos notas que bajan: "me detengo"
+    listo() { const t = ctx.currentTime, o = salida(0.6, 0.55); [392, 523.25, 659.25, 1046.5].forEach((f, i) => tono('sine', f, t + i * 0.07, 0.9 - i * 0.12, 0.05, o)); },   // arpegio suave (modo sin internet listo)
     conecta() { const t = ctx.currentTime, o = salida(0.7, 0.45); tono('sine', 523.25, t, 0.28, 0.09, o); tono('sine', 783.99, t + 0.17, 0.55, 0.09, o); },
     cuelga() { const t = ctx.currentTime, o = salida(0.7, 0.35); tono('sine', 783.99, t, 0.22, 0.08, o); tono('sine', 523.25, t + 0.15, 0.45, 0.08, o); },
     // —— 🔥 Mighty: sonidos serios, graves y discretos (nada de videojuego) ——

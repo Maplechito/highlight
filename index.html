@@ -1,13 +1,73 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Highlight</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#071528">
-<style>body{font-family:system-ui;background:#071528;color:#e8f1ff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px;box-sizing:border-box}
-main{width:100%;max-width:360px}img{width:88px;border-radius:22px}a.b{display:block;margin:14px 0;padding:16px;border-radius:16px;background:#1668c7;color:#fff;text-decoration:none;font-weight:600;font-size:17px}
-a.b.sec{background:#12263f;border:1px solid #2b4a73}a.b.no{opacity:.4;pointer-events:none}p{color:#9fb6d6;font-size:14px}</style></head><body><main>
-<img src="icono-192.png" alt=""><h1>Highlight</h1>
-<a class="b no" id="on" href="#">Buscando a Highlight…</a>
-<a class="b sec" href="monito.html">🍑 Peach, mi monito</a>
-<a class="b sec" id="off" href="offline.html">📥 Instalar sin internet</a>
-<p id="m">Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.</p></main>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-192.png"><link rel="icon" href="icono-192.png"><meta name="theme-color" content="#050a1d">
+<script src="epico.js"></script>
+<style>
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#050a1d}
+body{font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;color:#eef3ff;display:grid;place-items:center;min-height:100vh;min-height:100dvh;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow-x:hidden}
+/* 🌌 el cielo: epico.js le pone la aurora, las estrellas, las montañas con pinos, las luciérnagas y las estrellas fugaces */
+#cielo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#030616 0%,#0b1436 34%,#1f1d50 62%,#45285c 86%,#5c2f57 100%)}
+#cielo i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tt 4s ease-in-out infinite}
+#cielo i.gr{box-shadow:0 0 6px 1px rgba(255,255,255,.75)}
+@keyframes tt{0%,100%{opacity:.2}50%{opacity:.9}}
+.luna{position:absolute;right:10%;top:9%;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffaf0,#f3ddb0 50%,#d5ae74);box-shadow:0 0 50px 16px rgba(245,226,184,.16)}
+html #cielo .luna{top:max(5%,calc(env(safe-area-inset-top) + 16px))}
+.nube{position:absolute;left:0;width:260px;height:70px;border-radius:50%;background:rgba(160,160,225,.12);filter:blur(10px);animation:nb linear infinite}
+@keyframes nb{from{transform:translateX(-60vw)}to{transform:translateX(130vw)}}
+.monte{position:absolute;left:0;right:0;bottom:0;height:22vh}
+.monte svg{position:absolute;bottom:0;width:100%;height:100%}
+
+/* la tarjeta de vidrio, con un borde de luz que da vueltas */
+main{position:relative;z-index:1;width:100%;max-width:360px;padding:28px 20px 16px;border-radius:30px;background:linear-gradient(180deg,rgba(20,26,62,.6),rgba(8,12,32,.5));border:1px solid rgba(150,170,255,.14);box-shadow:0 30px 80px -24px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.07);-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);animation:aparece .9s cubic-bezier(.2,.9,.25,1.08) both}
+main::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 60%,rgba(122,92,255,.95) 71%,rgba(255,126,196,.95) 80%,rgba(72,192,255,.95) 89%,transparent 97%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75;animation:gira 7s linear infinite}
+@keyframes gira{to{--ang:360deg}}
+@keyframes aparece{from{opacity:0;transform:translateY(28px) scale(.95)}}
+.e{animation:entra .75s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--i,0) * 85ms + 180ms)}
+@keyframes entra{from{opacity:0;transform:translateY(18px) scale(.96)}}
+
+/* el ícono flota con un halo de colores y un destello que lo cruza */
+.logo{position:relative;width:96px;height:96px;margin:0 auto}
+.flota{position:relative;width:100%;height:100%;animation:flota 5.5s ease-in-out infinite}
+.flota::before{content:'';position:absolute;inset:-16px;border-radius:38px;background:conic-gradient(from var(--ang),#7a5cff,#ff7ec4,#48c0ff,#6ef0c0,#7a5cff);filter:blur(18px);opacity:.5;animation:gira 6s linear infinite}
+.logo img{position:relative;display:block;width:96px;height:96px;border-radius:24px;box-shadow:0 12px 30px -10px rgba(0,0,0,.85)}
+.brillo{position:absolute;inset:0;border-radius:24px;overflow:hidden;pointer-events:none}
+.brillo::after{content:'';position:absolute;top:-30%;bottom:-30%;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-160%) skewX(-18deg);animation:destello 5s ease-in-out 1.5s infinite}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes destello{0%{transform:translateX(-160%) skewX(-18deg)}24%,100%{transform:translateX(340%) skewX(-18deg)}}
+
+h1{margin:16px 0 2px;font-size:36px;line-height:1.15;font-weight:800;letter-spacing:.3px;background:linear-gradient(100deg,#fff 0%,#fff 36%,#ffe39a 45%,#d4c6ff 55%,#fff 64%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 16px rgba(140,120,255,.45));animation:brilla 5.5s linear 1.3s infinite}
+@keyframes brilla{from{background-position:100% 0}to{background-position:-200% 0}}
+
+/* botones */
+a.b{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 0;padding:16px;border-radius:18px;color:#fff;text-decoration:none;font-weight:700;font-size:17px;overflow:hidden;isolation:isolate;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .45s,background-color .45s,color .45s}
+a.b:active{transform:scale(.965)}
+#on{background:linear-gradient(135deg,#7258ff,#4372ff 50%,#1fb6ff);box-shadow:0 12px 34px -12px rgba(96,110,255,.95),inset 0 1px 0 rgba(255,255,255,.28)}
+#on::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);background-size:250% 100%;animation:barre 2.8s ease-in-out infinite}
+@keyframes barre{from{background-position:130% 0}to{background-position:-130% 0}}
+#on.no{pointer-events:none;background:rgba(30,38,86,.62);box-shadow:inset 0 0 0 1px rgba(150,170,255,.22);color:#c9d4f7;font-weight:600}
+#on.no::before{content:'';flex:none;width:15px;height:15px;border-radius:50%;border:2px solid rgba(201,212,247,.22);border-top-color:#c9d4f7;animation:rueda .8s linear infinite}
+#on.no::after{background-image:linear-gradient(100deg,transparent 35%,rgba(150,170,255,.16) 50%,transparent 65%);animation-duration:1.7s}
+@keyframes rueda{to{transform:rotate(360deg)}}
+#on.quieto::before,#on.quieto::after{display:none}
+#on.ya{animation:late 2.4s ease-out .5s infinite}
+@keyframes late{0%{box-shadow:0 12px 34px -12px rgba(96,110,255,.95),0 0 0 0 rgba(130,150,255,.6)}70%,100%{box-shadow:0 12px 34px -12px rgba(96,110,255,.95),0 0 0 14px rgba(130,150,255,0)}}
+#on.duda{background:linear-gradient(135deg,#a8691f,#e0a040);box-shadow:0 12px 34px -14px rgba(230,160,60,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+a.b.sec{background:rgba(22,30,66,.5);box-shadow:inset 0 0 0 1px rgba(140,160,255,.2);font-weight:600;color:#e3e9ff}
+a.b.sec:hover{box-shadow:inset 0 0 0 1px rgba(175,190,255,.42)}
+#peach{box-shadow:inset 0 0 0 1px rgba(255,150,190,.26)}
+p{color:#a9b9e0;font-size:13.5px;margin:16px 4px 4px}
+@media (prefers-reduced-motion:reduce){main,main::before,.e,.flota,.flota::before,.brillo::after,h1,#on::after,#on.ya{animation:none!important}}
+</style></head><body>
+<div id="cielo" aria-hidden="true"><div class="luna"></div><div class="nube" style="top:24%;animation-duration:120s;animation-delay:-45s"></div><div class="monte"></div></div>
+<main>
+<div class="logo e" style="--i:0"><div class="flota"><img src="icono-192.png" alt=""><span class="brillo"></span></div></div>
+<h1 class="e" style="--i:1">Highlight</h1>
+<div class="e" style="--i:2"><a class="b no" id="on" href="#">Buscando a Highlight…</a></div>
+<div class="e" style="--i:3"><a class="b sec" id="peach" href="monito.html">🍑 Peach, mi monito</a></div>
+<div class="e" style="--i:4"><a class="b sec" id="off" href="offline.html">📥 Instalar sin internet</a></div>
+<p class="e" style="--i:5" id="m">Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.</p></main>
 <script>
 var K=(location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/)||[])[1]; try{ if(K) localStorage.setItem('hk',K); else K=localStorage.getItem('hk')||undefined; }catch(e){}
 var on=document.getElementById('on'), off=document.getElementById('off'), listo=false;
@@ -18,11 +78,14 @@ var guardando=false; function guardarApp(){ if(guardando || !('serviceWorker' in
 setTimeout(guardarApp,15000);
 var m=document.getElementById('m'), hallado=false, vez=0;
 var barra=u=>u.replace(/\/?$/,'/'), conClave=u=>u+(K?'?k='+K:'');
+// ✨ mientras busca, la aurora se aviva; cuando lo encuentra, chispas y una ola de luz cruza el cielo
+var E=window.EPICO||null; function buscando(si){ document.body.classList.toggle('ocupado',si); }
+function festejo(){ try{ if(!E) return; E.fondo.pulso(); setTimeout(function(){ E.chispas(on,{n:30,color:E.PALETA,fuerza:1.05,gravedad:.05}); },120); }catch(e){} }
 function pedir(url,ms,op){ var c=new AbortController(), t=setTimeout(()=>c.abort(),ms); return fetch(url,Object.assign({signal:c.signal,cache:'no-store'},op)).then(r=>r.json()).finally(()=>clearTimeout(t)); }
 function vivo(u){ return pedir(u+'api/vivo',10000).then(v=>{ if(!v.ok) throw 0; return u; }); }
-function entrar(u){ hallado=true; on.href=conClave(u); on.textContent='✨ Entrar a Highlight'; on.classList.remove('no'); m.textContent='Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.'; try{ localStorage.setItem('hl-url',u); }catch(e){} guardarApp(); }
+function entrar(u){ hallado=true; on.href=conClave(u); on.textContent='✨ Entrar a Highlight'; on.classList.remove('no','duda'); on.classList.add('ya'); buscando(false); festejo(); m.textContent='Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.'; try{ localStorage.setItem('hl-url',u); }catch(e){} guardarApp(); }
 async function buscar(){
-  vez++;
+  vez++; if(vez===1) buscando(true);
   var anterior; try{ anterior=localStorage.getItem('hl-url'); }catch(e){}
   var publicado=pedir('enlace.json?'+Date.now(),8000).then(j=>barra(j.url));
   if(listo) publicado.catch(()=>location.replace('offline.html'));   // hay "señal" pero no internet
@@ -32,10 +95,10 @@ async function buscar(){
   try{ return entrar(await Promise.any(caminos)); }catch(e){}
   if(vez===2){ try{ return entrar(await respaldo()); }catch(e){} }
   var u=await publicado.catch(()=>anterior);
-  if(u && vez>=2){ on.href=conClave(u); on.textContent='Intentar entrar de todos modos'; on.classList.remove('no'); m.textContent='No contesta todavía. Sigo buscando… Si la PC está apagada, usa el modo sin internet.'; }
+  if(u && vez>=2){ on.href=conClave(u); on.textContent='Intentar entrar de todos modos'; on.classList.remove('no'); on.classList.add('duda'); buscando(false); m.textContent='No contesta todavía. Sigo buscando… Si la PC está apagada, usa el modo sin internet.'; }
   else { on.textContent='Sigo buscando a Highlight…'; }
   setTimeout(buscar, vez<10?3000:15000);
 }
-if(!navigator.onLine){ if(listo) location.replace('offline.html'); else { on.textContent='No hay internet'; m.textContent='Instala el modo sin internet cuando tengas conexión.'; addEventListener('online',()=>location.reload()); } }
+if(!navigator.onLine){ if(listo) location.replace('offline.html'); else { on.textContent='No hay internet'; on.classList.add('quieto'); m.textContent='Instala el modo sin internet cuando tengas conexión.'; addEventListener('online',()=>location.reload()); } }
 else buscar();
 </script></body></html>

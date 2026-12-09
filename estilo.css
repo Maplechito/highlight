@@ -37,7 +37,7 @@
   .et { color:var(--claude); font-weight:700 } .msg .tit { font-size:1.06em; color:#fff }
   .meta { color:var(--mut); font-size:11.5px; margin-top:3px }
   .bienvenida { margin:12vh auto 0; text-align:center; color:#cdd8f5; background:rgba(4,8,20,.45); backdrop-filter:blur(8px); padding:18px; border-radius:18px; max-width:340px }
-  .bienvenida b { color:var(--txt); font-size:18px }
+  .bienvenida b { color:var(--txt) }
   #espera { display:none; align-items:center; gap:8px; padding:0 14px 4px; color:#dbe4ff; font-size:13.5px }
   body.ocupado #espera { display:flex }
   #espera svg { width:150px; height:62px; overflow:visible }
@@ -122,15 +122,13 @@
   html, body { font-family:ui-sans-serif,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif; -webkit-font-smoothing:antialiased; letter-spacing:-.003em; }
   #aurora { position:fixed; inset:-12vmax; z-index:0; pointer-events:none; filter:blur(64px) saturate(1.3); opacity:.62; transition:opacity .8s; }
   #aurora b { position:absolute; width:58vmax; height:58vmax; border-radius:50%; will-change:transform; animation:deriva 28s ease-in-out infinite alternate; }
-  #aurora b:nth-child(1) { left:-6%; top:-14%; background:radial-gradient(circle,rgba(112,92,255,.78),transparent 62%); }
-  #aurora b:nth-child(2) { right:-14%; top:20%; background:radial-gradient(circle,rgba(255,126,196,.5),transparent 62%); animation-duration:34s; animation-delay:-9s; }
-  #aurora b:nth-child(3) { left:16%; bottom:-26%; background:radial-gradient(circle,rgba(72,192,255,.55),transparent 62%); animation-duration:40s; animation-delay:-17s; }
-  body.m-pragmus #aurora b:nth-child(1) { background:radial-gradient(circle,rgba(16,190,200,.75),transparent 62%); }
-  body.m-pragmus #aurora b:nth-child(2) { background:radial-gradient(circle,rgba(70,120,255,.5),transparent 62%); }
-  body.m-pragmus #aurora b:nth-child(3) { background:radial-gradient(circle,rgba(30,220,160,.5),transparent 62%); }
-  body.m-tareas #aurora b:nth-child(1) { background:radial-gradient(circle,rgba(255,150,70,.6),transparent 62%); }
-  body.m-tareas #aurora b:nth-child(2) { background:radial-gradient(circle,rgba(255,206,110,.4),transparent 62%); }
-  body.m-tareas #aurora b:nth-child(3) { background:radial-gradient(circle,rgba(120,110,255,.5),transparent 62%); }
+  /* colores de la aurora por modo (epico.js los registra para que cambien suave, como un fundido) */
+  body { --a1:rgba(112,92,255,.78); --a2:rgba(255,126,196,.5); --a3:rgba(72,192,255,.55); }
+  body.m-pragmus { --a1:rgba(16,190,200,.75); --a2:rgba(70,120,255,.5); --a3:rgba(30,220,160,.5); }
+  body.m-tareas { --a1:rgba(255,150,70,.6); --a2:rgba(255,206,110,.4); --a3:rgba(120,110,255,.5); }
+  #aurora b:nth-child(1) { left:-6%; top:-14%; background:radial-gradient(circle,var(--a1),transparent 62%); }
+  #aurora b:nth-child(2) { right:-14%; top:20%; background:radial-gradient(circle,var(--a2),transparent 62%); animation-duration:34s; animation-delay:-9s; }
+  #aurora b:nth-child(3) { left:16%; bottom:-26%; background:radial-gradient(circle,var(--a3),transparent 62%); animation-duration:40s; animation-delay:-17s; }
   @keyframes deriva { from { transform:translate3d(-5vmax,-3vmax,0) scale(1) } to { transform:translate3d(7vmax,6vmax,0) scale(1.2) } }
   #grano { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.09; mix-blend-mode:overlay; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   #vineta { position:fixed; inset:0; z-index:0; pointer-events:none; background:radial-gradient(130% 95% at 50% 38%, transparent 52%, rgba(2,4,14,.6) 100%); }
@@ -156,3 +154,17 @@
   .doc { background:linear-gradient(135deg,rgba(var(--glow),.12),rgba(255,255,255,.03)); border:1px solid rgba(var(--glow),.35); box-shadow:0 10px 30px rgba(0,0,0,.3); border-radius:16px; }
   .b2.si { background:linear-gradient(135deg,rgb(var(--glow)),rgba(var(--glow),.8)); }
   main { scrollbar-width:thin; scrollbar-color:rgba(160,180,255,.3) transparent; } main::-webkit-scrollbar { width:6px } main::-webkit-scrollbar-thumb { background:rgba(160,180,255,.28); border-radius:6px }
+  /* ===== v3 épica: encabezado de cada respuesta, notas, estrellas con profundidad y barra de descarga que brilla ===== */
+  .quien { font-size:12.5px; font-weight:800; letter-spacing:.01em; margin:-1px 0 3px; }
+  .msg .cuerpo > :first-child { margin-top:.1em } .msg .cuerpo > :last-child { margin-bottom:.1em }
+  .msg.parado .meta::before { content:'⏹ Detenido · '; color:#ffb3bd; }
+  .meta { opacity:.95; display:flex; flex-wrap:wrap; align-items:center; gap:2px 4px }
+  .msg.nota { align-self:center; max-width:none; padding:5px 14px; font-size:13px; color:var(--mut); background:rgba(255,255,255,.04); border-style:dashed; box-shadow:none; }
+  .bienvenida { margin-top:9vh; max-width:360px; }
+  #cielo i.gr { box-shadow:0 0 6px 1px rgba(255,255,255,.75); }
+  #llamada .halo { transform-origin:100px 100px; transform-box:view-box; transform:scale(calc(.9 + var(--vol,0) * .34)); transition:transform 90ms linear; }
+  progress { -webkit-appearance:none; appearance:none; border:0; height:12px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.08); box-shadow:inset 0 1px 3px rgba(0,0,0,.4); }
+  progress::-webkit-progress-bar { background:rgba(255,255,255,.08); border-radius:999px; }
+  progress::-webkit-progress-value { border-radius:999px; background:linear-gradient(90deg,#ffd54d,#7ff0e4 50%,#ffd54d) 0 0 / 200% 100%; box-shadow:0 0 14px rgba(255,213,77,.6); animation:barra-brilla 1.6s linear infinite; transition:width .35s ease; }
+  progress::-moz-progress-bar { border-radius:999px; background:linear-gradient(90deg,#ffd54d,#7ff0e4 50%,#ffd54d); }
+  @keyframes barra-brilla { to { background-position:-200% 0 } }

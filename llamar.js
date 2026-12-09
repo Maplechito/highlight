@@ -10,10 +10,16 @@ export async function llamar({ responder, alColgar }) {
   nombreVoz();
   botonVoz.onclick = () => { const k = Object.keys(VOCES); voz = k[(k.indexOf(voz) + 1) % k.length]; try { localStorage.setItem('hl-voz', voz); } catch {} nombreVoz(); };
 
-  let vivo = true, mic = null, ctx = null, fuente = null, candado = null, interrumpido = false;
+  let vivo = true, mic = null, ctx = null, fuente = null, candado = null, interrumpido = false, an = null, buf = null, nivelMic = 0;
   const control = new AbortController();
+  // 🔵 la esfera (y el cielo de atrás) laten con la voz: la de Pragmus cuando habla y la suya cuando le escucha
+  const nivel = () => {
+    if (caja.dataset.e === 'habla' && an) { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length) * 4; }
+    return caja.dataset.e === 'escucha' ? nivelMic * 7 : 0;
+  };
+  const finVol = window.EPICO?.volumen ? window.EPICO.volumen(caja, nivel) : null;
   const colgar = () => {
-    if (!vivo) return; vivo = false; control.abort(); fuente?.stop(); mic?.getTracks().forEach(t => t.stop()); ctx?.close(); candado?.release().catch(() => {}); caja.classList.remove('on'); alColgar?.();
+    if (!vivo) return; vivo = false; control.abort(); finVol?.(); fuente?.stop(); mic?.getTracks().forEach(t => t.stop()); ctx?.close(); candado?.release().catch(() => {}); caja.classList.remove('on'); alColgar?.();
   };
   $('colgar').onclick = colgar;
   $('orbe').onclick = () => { interrumpido = true; fuente?.stop(); };   // tocar la esfera lo calla
@@ -21,7 +27,7 @@ export async function llamar({ responder, alColgar }) {
   const sonar = (audio, hz) => new Promise(listo => {
     if (!vivo) return listo();
     const b = ctx.createBuffer(1, audio.length, hz); b.getChannelData(0).set(audio);
-    fuente = ctx.createBufferSource(); fuente.buffer = b; fuente.connect(ctx.destination); fuente.onended = listo; fuente.start();
+    fuente = ctx.createBufferSource(); fuente.buffer = b; fuente.connect(an || ctx.destination); fuente.onended = listo; fuente.start();
   });
   const decir = async s => {
     const limpio = s.replace(/[*#`>_|\[\]]/g, '').trim(); if (!limpio || !vivo || interrumpido) return;
@@ -41,7 +47,7 @@ export async function llamar({ responder, alColgar }) {
     control.signal.addEventListener('abort', fin);
     nodo.onaudioprocess = e => {
       const d = e.inputBuffer.getChannelData(0); let s = 0; for (const v of d) s += v * v; const vol = Math.sqrt(s / d.length), paso = d.length / ctx.sampleRate;
-      const hay = vol > Math.max(0.015, ruido * 3);
+      const hay = vol > Math.max(0.015, ruido * 3); nivelMic = hay ? vol : vol * 0.4;
       if (!hablo && !hay) ruido = ruido * 0.9 + vol * 0.1;
       if (hay) { hablo = true; silencio = 0; } else if (hablo) silencio += paso;
       trozos.push(new Float32Array(d)); if (!hablo && trozos.length > 5) trozos.shift();
@@ -54,6 +60,7 @@ export async function llamar({ responder, alColgar }) {
   try {
     if (!await vozInstalada()) throw new Error('Faltan las voces. Toque 📁 y después "Descargar todo".');
     ctx = new AudioContext(); await ctx.resume();
+    an = ctx.createAnalyser(); an.fftSize = 512; buf = new Float32Array(an.fftSize); an.connect(ctx.destination);
     mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     try { candado = await navigator.wakeLock?.request('screen'); } catch {}
     est.textContent = 'Encendiendo la voz…'; await encender();
