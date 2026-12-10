@@ -124,6 +124,21 @@
 
   /* 💻 código */
   .mgCodCard{display:flex;flex-direction:column;gap:8px}
+
+  .vp{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .vpPags{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:thin}
+  .vpPags img{flex:none;width:min(62vw,240px);aspect-ratio:8.5/11;object-fit:cover;border-radius:8px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);scroll-snap-align:start}
+  .vpPags small{align-self:center;flex:none;opacity:.7;font-size:12px;padding:0 6px}
+  .vpDis{display:flex;gap:8px}
+  .vpDis button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+  .vpDis button img{width:100%;aspect-ratio:8.5/11;object-fit:cover;object-position:top;border-radius:6px;background:#fff}
+  .vpDis button[aria-pressed=true]{border-color:#ffb020;background:rgba(255,176,32,.16)}
+  .vpAcc{display:flex;flex-wrap:wrap;gap:6px}.vpAcc a,.vpAcc button{flex:1;min-width:30%;text-align:center;text-decoration:none;padding:9px 10px;border-radius:10px;border:none;font:inherit;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.12);color:inherit;cursor:pointer}
+  .vpAcc .si{background:linear-gradient(135deg,#ffb020,#ff6a00);color:#1a0b00}
+  .vpShow{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}.vpShow header{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#111;color:#fff;font-weight:800}.vpShow header span{flex:1}.vpShow header button{border:none;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font:inherit}.vpShow iframe{flex:1;border:0;width:100%}
+  .mgVivo{max-height:30vh;overflow:hidden;position:relative;background:#05070a;border:1px solid rgba(120,200,255,.25);border-radius:12px;padding:8px 10px;font:11.5px/1.45 ui-monospace,Consolas,monospace;color:#9fd6ff;white-space:pre-wrap;word-break:break-all;margin:0;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+  .mgVivo:empty{display:none}.mgVivo i{display:inline-block;width:.55em;height:1em;background:#ff7a1a;vertical-align:-2px;animation:mgParpa .8s steps(2) infinite}
+  .mgPrev{width:100%;height:min(62vh,520px);border:1px solid rgba(255,140,60,.4);border-radius:12px;background:#000}
   .mgCodCard pre{max-height:46vh;overflow:auto;background:#07090c;border:1px solid rgba(120,200,255,.25);border-radius:12px;padding:10px;font:12px/1.45 ui-monospace,Consolas,monospace;color:#cfe8ff;white-space:pre;margin:0}
   .mgAviso2{font-size:12px;color:rgba(255,225,200,.65)}
   .mgJuego{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
@@ -417,7 +432,8 @@
         if (o.t === 'archivo') {
           fase('listo'); sfx('mgForja'); vibrar([20, 40, 30]);
           const kb = o.tam ? Math.max(1, Math.round(o.tam / 1024)) + ' KB' : '';
-          c.innerHTML = `<div>${md(o.msg || 'Listo.')}</div><a class="mgArchivo" href="${esc(o.url)}" download="${esc(o.nombre)}"><span>📕</span><div><b>${esc(o.nombre)}</b><small>${[o.plantilla, o.palabras ? o.palabras + ' palabras' : '', kb, Math.round((o.ms || 0) / 1000) + ' s'].filter(Boolean).join(' · ')}</small></div></a><div class="mgAcc"><button data-otra="1">🎲 Otro diseño</button></div>`;
+          c.innerHTML = `<div>${md(o.msg || 'Listo.')}</div><div class="mgArchivo"><span>📕</span><div><b>${esc(o.nombre)}</b><small>${[o.plantilla, o.palabras ? o.palabras + ' palabras' : '', kb, Math.round((o.ms || 0) / 1000) + ' s'].filter(Boolean).join(' · ')}</small></div></div><div class="mgAcc"><button data-otra="1">🎲 Otra versión</button></div>`;
+          vistaPrevia(c, o, cab, CHAT);
           c.querySelector('[data-otra]').onclick = () => forjar('Hazlo otra vez con un enfoque y un diseño distintos: ' + texto);
           if (!quieto) { const r = c.getBoundingClientRect(); for (let i = 0; i < 40; i++) brasa(r.left + Math.random() * r.width, r.top + r.height * Math.random(), true); }
         }
@@ -428,6 +444,33 @@
   }
   $('#mgFormDoc').onsubmit = (e) => { e.preventDefault(); forjar($('#mgTxtDoc').value); };
 
+
+  // 🎨 Vista previa del PDF: páginas, 3 diseños y 🎬 Presentar (presentación animada)
+  function vistaPrevia(caja, a, cabeceras, idChat) {
+    const ds = (a.disenos && a.disenos.length ? a.disenos : [{ url: a.url, nombre: a.nombre, tam: a.tam, minis: [], paginas: 0 }]);
+    let sel = 0;
+    const w = document.createElement('div'); w.className = 'vp';
+    w.innerHTML = `<div class="vpPags"></div>${ds.length > 1 ? '<div class="vpDis">' + ds.map((d, k) => `<button type="button" aria-pressed="${k === 0}" data-k="${k}">${d.minis[0] ? `<img src="${d.minis[0]}" alt="">` : ''}Diseño ${k + 1}</button>`).join('') + '</div>' : ''}<div class="vpAcc"><a class="ver" target="_blank" rel="noopener">👁 Ver</a><a class="si bajar" download>⬇ Bajar</a><button type="button" class="pres">🎬 Presentar</button></div>`;
+    const pintar = () => {
+      const d = ds[sel];
+      w.querySelector('.vpPags').innerHTML = (d.minis || []).map((u) => `<img src="${u}" alt="página">`).join('') + (d.paginas > (d.minis || []).length ? `<small>+${d.paginas - d.minis.length} págs.</small>` : '');
+      w.querySelector('.ver').href = d.url; w.querySelector('.bajar').href = d.url + '?bajar'; w.querySelector('.bajar').setAttribute('download', d.nombre);
+      w.querySelectorAll('.vpDis button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.k === sel)));
+    };
+    w.addEventListener('click', async (e) => {
+      const b = e.target.closest('.vpDis button'); if (b) { sel = +b.dataset.k; pintar(); try { window.SFX && SFX.play('modo'); } catch { /* nada */ } return; }
+      const p = e.target.closest('.pres'); if (!p) return;
+      p.textContent = '⏳ Armando…'; p.disabled = true;
+      try {
+        const r = await fetch('/api/presentar', { method: 'POST', headers: cabeceras(), body: JSON.stringify({ chat: idChat(), url: ds[sel].url }) }); const j = await r.json(); if (!j.ok) throw new Error(j.txt);
+        const v = document.createElement('div'); v.className = 'vpShow';
+        v.innerHTML = `<header><span>🎬 Presentación</span><a href="${j.url}?bajar" download style="color:#fff;text-decoration:none;padding:7px 10px">⬇</a><button type="button">✕ Cerrar</button></header><iframe sandbox="allow-scripts" allow="fullscreen" src="${j.url}" title="Presentación"></iframe>`;
+        v.querySelector('button').onclick = () => v.remove(); document.body.appendChild(v); v.querySelector('iframe').focus();
+      } catch (err) { alert(err.message || 'No se pudo armar la presentación.'); }
+      p.textContent = '🎬 Presentar'; p.disabled = false;
+    });
+    caja.appendChild(w); pintar(); return w;
+  }
   // ---------- 📞 llamada: voz grave, orbe de fuego que late con la voz ----------
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
   let enLlamada = false, reco = null, escuchando = false, tLlam = 0, relojLl = 0, nivel = 0, analizador = null, colaAudio = [], sonando = null, ctrlLl = null, hablandoIA = false;
@@ -509,7 +552,7 @@
 
 
   // ---------- 💻 código: juegos y programas completos ----------
-  const histCod = [], histHack = [];
+  const histCod = [], histHack = [], colaCod = [];
   let programando = null;
   const COD_SUG = ['🚀 Juego de naves con jefes', '🐍 Snake neón con power-ups', '🧱 Rompe bloques con niveles', '🧠 Memorama de emojis', '🏎️ Carreras esquivando coches', '🎯 Juego de reflejos', '🐍 Calculadora en Python', '🎮 Script de Roblox: puerta que se abre'];
   $('#mgCodSug').innerHTML = COD_SUG.map((x) => `<button>${esc(x)}</button>`).join('');
@@ -520,21 +563,31 @@
   $('#mgJuegoRe').onclick = () => { const f = $('#mgJuegoF'), u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 60); };
   async function programar(texto) {
     texto = String(texto || '').trim(); if (!texto) return aviso('Describe el juego o programa.');
-    if (programando) return aviso('Mighty sigue programando. Espera tantito.');
+    if (programando) { colaCod.push(texto); $('#mgTxtCod').value = ''; aviso('📝 Anotado: Mighty lo aplica en cuanto termine.'); return; }
     const hiloC = $('#mgCod'); $('#mgTxtCod').value = '';
     const yo = document.createElement('div'); yo.className = 'mgM yo'; yo.textContent = texto; hiloC.appendChild(yo);
     histCod.push({ yo: true, texto: texto.slice(0, 1500) });
     const c = document.createElement('div'); c.className = 'mgM ia mgForja';
-    c.innerHTML = `<div class="mgPiensa"><span class="orbe"></span><b>Mighty está programando…</b></div><div class="mgFases"><div data-f="plan">Planeando la arquitectura</div><div data-f="codigo">Escribiendo el código</div><div data-f="cierre">Revisando y probando</div><div data-f="listo">Listo</div></div><div class="mgBarra"><b></b></div><div class="mgCuenta"></div>`;
+    c.innerHTML = `<div class="mgPiensa"><span class="orbe"></span><b>Mighty está programando…</b></div><div class="mgFases"><div data-f="plan">Planeando la arquitectura</div><div data-f="codigo">Escribiendo el código (en vivo 👇)</div><div data-f="cierre">Revisando y probando</div><div data-f="listo">Listo</div></div><div class="mgBarra"><b></b></div><div class="mgCuenta"></div><pre class="mgVivo"></pre><div class="mgPrevW"></div>`;
     hiloC.appendChild(c); hiloC.scrollTop = hiloC.scrollHeight;
     const fase = (f) => { let ya = true; c.querySelectorAll('.mgFases div').forEach((d) => { if (d.dataset.f === f) { ya = false; d.className = 'va'; } else d.className = ya ? 'ya' : ''; }); };
-    fase('plan'); sfx('riser'); $('#mgProgramar').disabled = true; programando = new AbortController();
-    const t1 = performance.now(); let lineas = 0;
+    fase('plan'); sfx('riser'); programando = new AbortController();
+    const t1 = performance.now(); let lineas = 0, crudo = '', ultimaVista = 0, yaPrevia = false;
+    // 👀 código en vivo: las últimas líneas mientras Mighty escribe, y el juego en cuanto el bloque se cierra
+    const pintarVivo = () => {
+      const m = crudo.match(/```([\w+#-]*)[^\n]*\n([\s\S]*?)(```|$)/); if (!m) return;
+      const pre = c.querySelector('.mgVivo'); if (!pre) return;
+      if (performance.now() - ultimaVista > 120) { ultimaVista = performance.now(); pre.textContent = m[2].split('\n').slice(-22).join('\n'); pre.insertAdjacentHTML('beforeend', '<i></i>'); }
+      if (m[3] === '```' && !yaPrevia && (/html/i.test(m[1]) || /<html|<!doctype/i.test(m[2]))) {
+        yaPrevia = true; const f = document.createElement('iframe'); f.className = 'mgPrev'; f.setAttribute('sandbox', 'allow-scripts allow-pointer-lock'); f.title = 'Vista previa';
+        f.srcdoc = m[2]; c.querySelector('.mgPrevW').append(Object.assign(document.createElement('small'), { textContent: '⚡ Ya puedes probarlo mientras Mighty termina de revisar:' }), f); sfx('mgForja'); vibrar(20);
+      }
+    };
     const reloj = setInterval(() => { c.querySelector('.mgCuenta').textContent = `${Math.round((performance.now() - t1) / 1000)} s` + (lineas ? ` · ${lineas} líneas` : ''); }, 1000);
     try {
       let fin = null;
       await pedir('codigo', { texto, previo: histCod.slice(-6) }, (o) => {
-        if (o.t === 'progreso') { lineas = o.lineas; fase(o.fase); c.querySelector('.mgBarra b').style.width = Math.min(92, 8 + lineas / 6) + '%'; if (o.fase === 'codigo' && Math.random() < 0.3) sfx('hack'); }
+        if (o.t === 'progreso') { if (o.txt != null) crudo = o.txt; else if (o.add) crudo += o.add; pintarVivo(); lineas = o.lineas; fase(o.fase); c.querySelector('.mgBarra b').style.width = Math.min(92, 8 + lineas / 6) + '%'; if (o.fase === 'codigo' && Math.random() < 0.3) sfx('hack'); }
         else if (o.t === 'fin') fin = o;
         else if (o.t === 'error') throw new Error(o.txt);
       }, programando.signal);
@@ -562,6 +615,7 @@
       if (!quieto) { const r = c.getBoundingClientRect(); for (let i = 0; i < 30; i++) brasa(r.left + Math.random() * r.width, r.top + r.height * Math.random(), true); }
     } catch (err) { c.classList.remove('mgForja'); c.innerHTML = `<em>${esc(err.name === 'AbortError' ? '(Lo paraste.)' : err.message || 'No se pudo programar.')}</em>`; sfx('error'); }
     clearInterval(reloj); programando = null; $('#mgProgramar').disabled = false; hiloC.scrollTop = hiloC.scrollHeight;
+    if (colaCod.length) { const cambios = colaCod.splice(0); setTimeout(() => programar('Aplica estos cambios a lo último que hiciste y entrégalo completo: ' + cambios.join('; ')), 600); }
   }
   $('#mgFormCod').onsubmit = (e) => { e.preventDefault(); programar($('#mgTxtCod').value); };
 

@@ -75,6 +75,7 @@
   function quitar(tipo) { const e = EF[tipo]; if (e && e.hasta > ahora + 0.6) { e.hasta = ahora + 0.6; e.t0 = min(e.t0, ahora - 0.4); } }
   function fuerza(tipo, ent = 0.5, sal = 0.7) { const e = EF[tipo]; if (!e) return 0; if (ahora >= e.hasta) { delete EF[tipo]; return 0; } return max(0, min(1, (ahora - e.t0) / ent, (e.hasta - ahora) / sal)); }
   const activo = (tipo) => fuerza(tipo) > 0;
+  function mantener(tipo, dur) { const e = EF[tipo]; if (e && ahora < e.hasta) { e.hasta = max(e.hasta, ahora + dur); return e; } return efecto(tipo, dur); }   // el clima real: sin reiniciar la entrada suave
   function limpiarEfectos() { for (const k of Object.keys(EF)) delete EF[k]; parts.length = 0; }
 
   // ---------- cielos según la hora real (o el efecto que pidan) ----------
@@ -518,7 +519,7 @@
     R, E, O, L, T, lienzo, hacer, pon, ponGirado, marca, mascara, letras, anchoLetras, semilla, az, azI, al, rr,
     tic(dt) { ahora += dt; }, get t() { return ahora; },
     CIELOS, faseReal, fase, oscuridad, degradado, pintaCielo, sol, luna,
-    efecto, quitar, fuerza, activo, limpiarEfectos, temblor, zoom, ritmo, clima, pintaCieloExtra, pintaPantalla, iris,
+    efecto, mantener, quitar, fuerza, activo, limpiarEfectos, temblor, zoom, ritmo, clima, pintaCieloExtra, pintaPantalla, iris,
     fx: lanzar, moverFx, pintaFx, get particulas() { return parts.length; },
     luz, luzRapida, pintaLuces,
     bichos, bicho, moverBichos, pintaBichos, quitarBichos(f) { for (let i = bichos.length - 1; i >= 0; i--) if (!f || f(bichos[i])) bichos.splice(i, 1); },

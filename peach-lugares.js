@@ -295,7 +295,7 @@
     return false;
   }
   function ocio() { const l = P.LUGARES[lugar].ocio; if (l?.length) pedir([{ fn: al(l), veces: 1, mudo: Math.random() < 0.6 }], true); }
-  function prefijo() { const d = new Date(); return `[Lugar: ${P.LUGARES[lugar].nombre}. Hora: ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}] `; }
+  function prefijo() { const d = new Date(), f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return `[Lugar: ${P.LUGARES[lugar].nombre}. Fecha: ${f} (${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()]}). Hora: ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}${window.PEACH_CLIMA ? '. Clima: ' + window.PEACH_CLIMA : ''}] `; }
 
   // ---------- tocar cosas del lugar ----------
   function toque(q) {

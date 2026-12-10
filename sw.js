@@ -28,3 +28,10 @@ self.addEventListener('fetch', e => {
     catch { return aislar(guardado); }
   })());
 });
+
+// 🔔 avisos push (Mighty/Pragmus terminaron, Peach te recuerda algo)
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { titulo: e.data ? e.data.text() : 'Aviso' }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Aviso', { body: d.cuerpo || '', tag: d.tag || 'aviso', renotify: true, icon: d.icono || 'icono-192.png', badge: 'icono-192.png', data: { url: d.url || './' }, vibrate: [80, 40, 80] }));
+});
+self.addEventListener('notificationclick', (e) => { e.notification.close(); const u = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href; e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => { const v = l.find((c) => c.url.split('?')[0] === u); return v ? v.focus() : clients.openWindow(u); })); });

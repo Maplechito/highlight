@@ -23,6 +23,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 #lengua{position:absolute;left:-52px;top:calc(12px + env(safe-area-inset-top));width:48px;height:48px;border:3px solid #3b2314;border-right:0;border-radius:14px 0 0 14px;background:#fff;font-size:22px;box-shadow:none;padding:0}
 #chat h1{margin:0;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;font-size:17px;color:#3b2314;border-bottom:3px solid #3b2314}
 #modo{font-size:11px;font-weight:700;opacity:.65}
+#climaChip{font-size:11px;font-weight:700;opacity:.8;margin-left:6px}
 #hilo{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px;-webkit-user-select:text;user-select:text}
 #hilo div{max-width:85%;padding:8px 12px;border-radius:14px;background:#ffe9bd;color:#3b2314;font-size:14.5px;align-self:flex-start;overflow-wrap:anywhere}
 #hilo div.yo{align-self:flex-end;background:#cfeaff}
@@ -50,7 +51,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
   <button id="lugar" type="button" title="Cambiar de lugar"></button><div id="lugares" hidden></div><button id="magia" class="redondo" type="button" title="Cosas para hacer">✨</button><button id="dado" class="redondo" type="button" title="Algo al azar">🎲</button><div id="hoja" hidden><h2><span id="hojaT"></span><button id="cerrarHoja" type="button" title="Cerrar">✕</button></h2><div id="chips"></div></div>
   <div id="elegir" hidden><div><b>🍑 Peach</b><p id="pasos">Toca el botón y llega solito.</p><button id="traer">Traer a Peach 🐵</button><button id="escoger" hidden>Elegir el GIF a mano</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
-<aside id="chat"><button id="lengua" title="Chat">💬</button><h1>Chat con Peach <small id="modo"></small></h1><div id="hilo" aria-live="polite"></div><form id="f"><input id="t" placeholder="Escríbele…" autocomplete="off" maxlength="300"><button>➤</button></form></aside>
+<aside id="chat"><button id="lengua" title="Chat">💬</button><h1>Chat con Peach <small id="modo"></small><small id="climaChip"></small></h1><div id="hilo" aria-live="polite"></div><form id="f"><input id="t" placeholder="Escríbele…" autocomplete="off" maxlength="300"><button>➤</button></form></aside>
 <script src="peach-frases.js"></script>
 <script src="peach-ordenes.js"></script>
 <script src="sonidos.js"></script>
@@ -532,6 +533,7 @@ async function oir(frase) {
   pensando = true; pintaOido('Peach está pensando…');
   try {
     const resp = await compu({ texto: LUGAR.prefijo() + frase, mudo: true });
+    if (resp.recordatorios && resp.recordatorios.length) { agregarRecs(resp.recordatorios); pedirPush(); }
     const marcas = LUGAR.marcas(resp.txt).map(m => m.fn ? { ...m, mudo: true } : m);
     const entero = resp.txt.replace(/\[[^\]]*\]/g, '').replace(/[*#_`]/g, '').trim(), r = recorta(entero, 60);
     if (r !== entero) resp.audio = undefined;
@@ -585,7 +587,7 @@ $('mic').onclick = () => { audio(); ultimoTrato = reloj; if (escuchando) { quier
 addEventListener('pointerdown', e => {
   audio(); if (!mio || panel.contains(e.target)) return;
   ultimoTrato = reloj;
-  if (!saludado && e.target !== $('mic')) { saludado = true; hacer('saluda'); }
+  if (!saludado && e.target !== $('mic')) { saludado = true; hacer('saluda'); ubicar(); }
   saludado = true;
 }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); callar(); } else if (quiereOir) escuchar(); });
@@ -718,4 +720,53 @@ function cuadroNuevo(ahora) {
 }
 new ResizeObserver(medir).observe($('caja')); medir(); pelota.y = SUELO - pelota.r; requestAnimationFrame(cuadroNuevo);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// ---- 🌦️ clima real (Open-Meteo, sin clave): llueve/nieva en los lugares de afuera si allá afuera de verdad pasa ----
+const CLIMA_COD = { 0: 'despejado', 1: 'casi despejado', 2: 'medio nublado', 3: 'nublado', 45: 'neblina', 48: 'neblina', 51: 'llovizna', 53: 'llovizna', 55: 'llovizna fuerte', 56: 'llovizna helada', 57: 'llovizna helada', 61: 'lluvia ligera', 63: 'lluvia', 65: 'lluvia fuerte', 66: 'lluvia helada', 67: 'lluvia helada', 71: 'nieve ligera', 73: 'nieve', 75: 'nieve fuerte', 77: 'aguanieve', 80: 'chubascos', 81: 'chubascos', 82: 'aguacero', 85: 'nieve', 86: 'nieve fuerte', 95: 'tormenta', 96: 'tormenta con granizo', 99: 'tormenta con granizo' };
+const CLIMA_ICO = (c, dia) => c >= 95 ? '⛈️' : c >= 71 && c <= 86 && !(c >= 80 && c <= 82) ? '❄️' : c >= 51 ? '🌧️' : c >= 45 ? '🌫️' : c >= 3 ? '☁️' : c >= 1 ? (dia ? '🌤️' : '☁️') : dia ? '☀️' : '🌙';
+let clima = null; const climaPuso = {};
+async function traerClima() {
+  let lat = 19.4, lon = -99.1; try { const g = JSON.parse(localStorage.getItem('peach-donde') || 'null'); if (g) [lat, lon] = g; } catch { /* CDMX */ }
+  try {
+    const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`)).json();
+    const c = j.current, d = j.daily;
+    clima = { cod: c.weather_code, dia: !!c.is_day, temp: Math.round(c.temperature_2m), txt: CLIMA_COD[c.weather_code] || 'normal', max: Math.round(d.temperature_2m_max[0]), min: Math.round(d.temperature_2m_min[0]), lluvia: d.precipitation_probability_max[0] ?? 0 };
+    window.PEACH_CLIMA = `${clima.temp}°C y ${clima.txt} (hoy de ${clima.min} a ${clima.max}°C, ${clima.lluvia}% de probabilidad de lluvia)`;
+    $('climaChip').textContent = `${CLIMA_ICO(clima.cod, clima.dia)} ${clima.temp}°`; $('climaChip').title = window.PEACH_CLIMA;
+    aplicarClima();
+  } catch { /* sin internet: sin clima */ }
+}
+function aplicarClima() {
+  if (!clima || !window.CUARTOS) return;
+  const L = window.CUARTOS[LUGAR.id], fuera = !!L && !L.interior, c = clima.cod;
+  const tipo = c >= 95 ? 'tormenta' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'lluvia' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'nieve' : null;
+  for (const t of ['lluvia', 'tormenta', 'nieve']) if (climaPuso[t] && (t !== tipo || !fuera)) { MUNDO.quitar(t); climaPuso[t] = false; }
+  if (tipo && fuera) { MUNDO.mantener(tipo, 40); climaPuso[tipo] = true; }
+}
+function ubicar() {
+  if (!navigator.geolocation || localStorage.getItem('peach-donde')) return;
+  navigator.geolocation.getCurrentPosition((p) => { localStorage.setItem('peach-donde', JSON.stringify([+p.coords.latitude.toFixed(1), +p.coords.longitude.toFixed(1)])); traerClima(); }, () => {}, { timeout: 15000, maximumAge: 864e5 });
+}
+traerClima(); setInterval(traerClima, 15 * 60e3); setInterval(aplicarClima, 20e3);
+// ---- ⏰ recordatorios: Peach te avisa (en voz si estás aquí, y con notificación al celular aunque esté cerrado) ----
+let recsLoc = []; try { recsLoc = JSON.parse(localStorage.getItem('peach-recs') || '[]'); } catch { /* nada */ }
+const guardarRecsLoc = () => { try { localStorage.setItem('peach-recs', JSON.stringify(recsLoc.slice(-30))); } catch { /* nada */ } };
+function agregarRecs(l) { for (const r of l || []) if (!recsLoc.some((x) => x.id === r.id)) recsLoc.push({ ...r, dicho: false }); guardarRecsLoc(); }
+setInterval(() => {
+  const ya = recsLoc.filter((r) => !r.dicho && r.cuando <= Date.now()); if (!ya.length || document.hidden || !mio) return;
+  for (const r of ya) r.dicho = true; recsLoc = recsLoc.filter((r) => !r.dicho || Date.now() - r.cuando < 864e5); guardarRecsLoc();
+  hacer('saluda'); di('¡Humano! Te recuerdo: ' + ya.map((r) => r.texto).join('. '));
+}, 10e3);
+const b64aU8 = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function pedirPush() {
+  try {
+    if (!('PushManager' in window) || !llave()) return;
+    if (Notification.permission === 'default') await Notification.requestPermission();
+    if (Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    let s = await reg.pushManager.getSubscription();
+    if (!s) { const { pub } = await compu({ pushClave: true }, 15000); s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64aU8(pub) }); }
+    await compu({ push: s.toJSON() }, 15000);
+  } catch { /* sin avisos */ }
+}
+if (llave()) { if ('Notification' in window && Notification.permission === 'granted') pedirPush(); compu({ recordatorios: true }, 20000).then((r) => agregarRecs(r.lista)).catch(() => {}); }
 </script></body></html>
