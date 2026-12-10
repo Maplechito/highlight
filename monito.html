@@ -29,14 +29,35 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 #chat form{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:3px solid #3b2314}
 #chat input{flex:1;min-width:0;border:3px solid #3b2314;border-radius:12px;padding:9px 10px;font-size:15px;-webkit-user-select:text;user-select:text}
 #chat form button{width:48px;font-size:16px}
-@media (min-width:760px){#chat{transform:none}#lengua{display:none}#caja{margin-right:min(320px,82%)}}
+#lugar{position:absolute;right:62px;top:calc(12px + env(safe-area-inset-top));z-index:2;font-size:13px;padding:8px 12px;background:#fff}
+#lugares{position:absolute;right:62px;top:calc(62px + env(safe-area-inset-top));z-index:3;display:grid;gap:6px;background:#fff;border:3px solid #3b2314;border-radius:16px;padding:8px;min-width:160px;box-shadow:0 6px 0 rgba(59,35,20,.35);animation:sale .18s ease-out}
+#lugares[hidden],#hoja[hidden]{display:none}
+#lugares button{font-size:14px;padding:9px 10px;text-align:left}
+#lugares button.ya{background:#ffd36b}
+#lugares button.chico{font-size:12px;background:#eef6ff}
+.redondo{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;font-size:22px;padding:0;background:#fff;z-index:1}
+#magia{right:12px}#dado{left:12px}
+#hoja{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:56%;display:flex;flex-direction:column;background:rgba(255,250,240,.98);border-top:4px solid #3b2314;border-radius:20px 20px 0 0;animation:sube .22s ease-out}
+#hoja h2{margin:0;padding:10px 12px;font-size:14px;color:#3b2314;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hoja h2 button{width:36px;height:36px;padding:0;font-size:15px;flex:none}
+#chips{overflow:auto;padding:4px 10px calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:7px}
+#chips button{font-size:13px;padding:8px 10px;box-shadow:0 3px 0 #3b2314}
+@keyframes sale{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+@keyframes sube{from{transform:translateY(100%)}}
+@media (min-width:760px){#chat{transform:none}#lengua{display:none}#caja{margin-right:min(320px,82%)}#lugar,#lugares{right:10px}}
 </style></head><body>
 <div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div><a id="volver" href="./">‹ Highlight</a><button id="mic" type="button" title="Micrófono" aria-pressed="false">🎤</button>
+  <button id="lugar" type="button" title="Cambiar de lugar"></button><div id="lugares" hidden></div><button id="magia" class="redondo" type="button" title="Cosas para hacer">✨</button><button id="dado" class="redondo" type="button" title="Algo al azar">🎲</button><div id="hoja" hidden><h2><span id="hojaT"></span><button id="cerrarHoja" type="button" title="Cerrar">✕</button></h2><div id="chips"></div></div>
   <div id="elegir" hidden><div><b>🍑 Peach</b><p id="pasos">Toca el botón y llega solito.</p><button id="traer">Traer a Peach 🐵</button><button id="escoger" hidden>Elegir el GIF a mano</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
 <aside id="chat"><button id="lengua" title="Chat">💬</button><h1>Chat con Peach <small id="modo"></small></h1><div id="hilo" aria-live="polite"></div><form id="f"><input id="t" placeholder="Escríbele…" autocomplete="off" maxlength="300"><button>➤</button></form></aside>
 <script src="peach-frases.js"></script>
 <script src="peach-ordenes.js"></script>
+<script src="sonidos.js"></script>
+<script src="peach-mundo.js"></script>
+<script src="peach-cuartos.js"></script>
+<script src="peach-funciones.js"></script>
+<script src="peach-lugares.js"></script>
 <script>
 // Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), globo = $('globo');
@@ -53,26 +74,11 @@ function elipse(x, y, rx, ry, color, d = g) {
 }
 const cuadro = (x, y, w, h, color, d = g) => { d.fillStyle = color; d.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-// ---- jardín ----
-function jardin() {
-  fondo = document.createElement('canvas'); fondo.width = W; fondo.height = H; const d = fondo.getContext('2d');
-  ['#6cc3ff', '#83ceff', '#9cd9ff', '#b8e6ff'].forEach((c, i) => cuadro(0, i * SUELO / 4, W, Math.ceil(SUELO / 4) + 1, c, d));
-  elipse(W - 18, 34, 11, 11, '#ffd93b', d); elipse(W - 18, 34, 8, 8, '#fff08a', d);
-  for (const [x, y] of [[22, 46], [76, 66]]) { elipse(x, y, 12, 5, '#fff', d); elipse(x + 8, y - 3, 8, 5, '#fff', d); elipse(x - 7, y - 2, 6, 4, '#fff', d); }
-  const base = SUELO - 22;
-  for (let x = 4; x < W; x += 14) { cuadro(x - 1, base - 17, 9, 25, '#8a6a45', d); cuadro(x, base - 16, 7, 24, '#e8c99a', d); cuadro(x + 1, base - 19, 5, 3, '#e8c99a', d); }
-  cuadro(0, base - 9, W, 3, '#c9a574', d);
-  for (let x = 0; x <= W; x += 22) { elipse(x, base + 8, 15, 13, '#2f8f4a', d); elipse(x - 3, base + 5, 8, 7, '#43a85c', d); }
-  cuadro(0, base + 10, W, H, '#6ccb4f', d); cuadro(0, SUELO + 12, W, H, '#5fbb45', d);
-  let s = 7; const az = n => (s = (s * 73 + 41) % 997) % n;
-  for (let i = 0; i < 90; i++) { const x = az(W), y = base + 14 + az(Math.max(1, H - base - 16)); cuadro(x, y, 1, 3, '#4a9e36', d); cuadro(x + 2, y + 1, 1, 2, '#4a9e36', d); }
-  for (let i = 0; i < 14; i++) { const x = 4 + az(W - 8), y = i < 7 ? base + 12 + az(10) : SUELO + 8 + az(Math.max(1, H - SUELO - 12)), c = ['#ff6fa5', '#fff', '#ffd93b', '#b388ff'][i % 4]; cuadro(x, y + 2, 1, 3, '#2f7d2f', d); cuadro(x - 2, y, 5, 1, c, d); cuadro(x, y - 2, 1, 5, c, d); cuadro(x, y, 1, 1, '#ff9e2c', d); }
-}
 function medir() {
   const r = cv.getBoundingClientRect(); if (!r.width) return;
   W = 120; H = Math.max(110, Math.round(120 * r.height / r.width)); if (r.width > r.height) { H = 150; W = Math.round(H * r.width / r.height); }
   ZOOM = Math.max(3, Math.min(8, Math.round(r.width * devicePixelRatio / W)));
-  cv.width = W * ZOOM; cv.height = H * ZOOM; g.setTransform(ZOOM, 0, 0, ZOOM, 0, 0); SUELO = H - Math.max(14, Math.round(H * 0.14)); g.imageSmoothingEnabled = false; jardin();
+  cv.width = W * ZOOM; cv.height = H * ZOOM; g.setTransform(ZOOM, 0, 0, ZOOM, 0, 0); SUELO = H - Math.max(14, Math.round(H * 0.14)); g.imageSmoothingEnabled = false; LUGAR.medida(); pelota.r = LUGAR.fisica().r;
   mono.x = Math.min(mono.x, W - 25); pelota.x = Math.min(pelota.x, W - 12); pelota.y = Math.min(pelota.y || H, SUELO - pelota.r);
 }
 
@@ -237,6 +243,7 @@ function brazos(habla) {
   if (mono.come > 0) return [0, -130 + Math.sin(reloj * 6) * 8];
   if (mono.beso > 0) return [0, mono.beso > 1.6 ? -135 : 100];
   if (mono.risa > 0) return [-55, -55];
+  if (LUGAR.sostiene()) return [0, -75];
   if (pelota.estado === 'agarrada') return [-50, -50];
   if (pelota.estado === 'cabeza') return [75, 75];
   if (habla) { const v = Math.sin(reloj * 3); return [v < 0 ? -v * 80 : 0, v > 0 ? v * 80 : 0]; }
@@ -281,34 +288,17 @@ function dibujaPeach() {
   alto += (po.y || 0) + (mono.alto || 0);
   const cx = mono.x + (po.x || 0), pies = SUELO + 3 - alto, medio = (u.y1 - u.y0) * k / 2;
   const sx = po.sx ?? 1, sy = po.sy ?? 1, giro = mono.cargado ? Math.sin(reloj * 8) * 9 : po.r || 0;
-  elipse(cx, SUELO + 2, Math.max(8, 20 - alto / 3), 3, '#4a9e36');
+  if (!LUGAR.sinSombra()) elipse(cx, SUELO + 2, Math.max(8, 20 - alto / 3), 3, LUGAR.sombra());
   g.save(); g.translate(Math.round(cx * ZOOM) / ZOOM, Math.round(pies * ZOOM) / ZOOM); g.scale(sx, sy);
   g.translate(0, -medio); g.rotate(giro * Math.PI / 180); g.translate(0, medio);
   const x = Math.round(-q.cabeza * k * ZOOM) / ZOOM, y = Math.round(-u.y1 * k * ZOOM) / ZOOM;
-  dibujado = { x, y, k, m: g.getTransform() };
+  dibujado = { x, y, k, q, m: g.getTransform() };
   g.drawImage(capaCuerpo, x - MARGEN * k, y - MARGEN * k, capaCuerpo.width * k, capaCuerpo.height * k);
   g.restore();
   mono.hx = cx; mono.hy = pies - (u.y1 - q.y0) * k * sy + 14;
 }
-function dibujaTrampolin() {
-  const pisa = Math.abs(mono.x - TX) < 17 && mono.vuela && mono.alto < 14 ? 3 : 0, y = SUELO - 5;
-  for (const i of [-17, -7, 6, 16]) cuadro(TX + i, y + 2, 2, 9, '#3b2314');
-  elipse(TX, y + 1, 21, 6, '#3b2314'); elipse(TX, y, 20, 5, '#ef2f3c'); elipse(TX, y + pisa / 2, 15, 3, '#3b2314'); elipse(TX, y + pisa, 13, 2, '#1f6fe0');
-}
-
 // pelota de playa de gajos de colores
-const GAJOS = ['#ef2f3c', '#ffffff', '#1f6fe0', '#ffd21f', '#ffffff', '#21b35a', '#ff8a1f', '#ffffff'];
-function dibujaPelota() {
-  const { x, y, r, giro } = pelota, X = Math.round(x), Y = Math.round(y);
-  if (pelota.estado === 'libre') elipse(x, SUELO + 2, Math.max(2, r - (SUELO - y) / 25), 2, '#4a9e36');
-  elipse(X, Y, r + 1, r + 1, '#3b2314');
-  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
-    if (i * i + j * j > r * r + r) continue;
-    const a = (Math.atan2(j, i) + giro) / (Math.PI * 2);
-    cuadro(X + i, Y + j, 1, 1, GAJOS[Math.floor((a - Math.floor(a)) * 8)]);
-  }
-  elipse(X, Y, 2, 2, '#fff'); cuadro(X - r + 3, Y - r + 3, 2, 2, '#fff');
-}
+function dibujaPelota() { pintaPelota(g, pelota, LUGAR.pelota(), SUELO, LUGAR.sombra()); }
 
 // ---- voz 5: frases grabadas, y la compu manda el audio de la plática ----
 let finHabla = 0, hastaGlobo = 0, turnoVoz = 0, fuente = null, oreja = null, LISTA = {};
@@ -325,8 +315,8 @@ function callar() { turnoVoz++; try { fuente?.stop(); } catch {} fuente = null; 
 function conElCelular(texto) {
   if (!window.speechSynthesis) { finHabla = 0; return; }
   const u = new SpeechSynthesisUtterance(texto.replace(/peach/gi, 'Pich').replace(/\p{Extended_Pictographic}/gu, ''));
-  const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
-  u.lang = v?.lang || 'es-MX'; u.pitch = 1.8; u.rate = 1.05;
+  const v = LUGAR.vozCel(); if (v) u.voice = v;
+  u.lang = v?.lang || 'es-MX'; u.pitch = 1.5; u.rate = 1.06;
   const t = turnoVoz; u.onend = () => { if (t === turnoVoz) finHabla = 0; };
   speechSynthesis.speak(u);
 }
@@ -352,7 +342,7 @@ async function di(texto, audio64) {
     if (turno !== turnoVoz) return;
     if (ac.state !== 'running') throw 0;
     oreja = ac.createAnalyser(); oreja.fftSize = 256;
-    fuente = ac.createBufferSource(); fuente.buffer = sonido; fuente.connect(oreja); oreja.connect(ac.destination);
+    fuente = ac.createBufferSource(); fuente.buffer = sonido; fuente.connect(oreja); oreja.connect(LUGAR.voz(ac));
     fuente.onended = () => { if (turno === turnoVoz) { fuente = null; finHabla = 0; } };
     finHabla = reloj + sonido.duration + 0.3; fuente.start();
   } catch { if (turno === turnoVoz) conElCelular(texto); }
@@ -371,18 +361,11 @@ const al = l => l[Math.floor(Math.random() * l.length)];
 
 // ---- acciones ----
 let musica = null, ac = null;
-function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
-function sonar(hz, dur, tipo = 'square', vol = 0.035) {
-  if (!ac) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
-  o.type = tipo; o.frequency.value = hz; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t + dur);
-}
-function tocar() {
-  parar(); let n = 0; const notas = [523, 0, 659, 784, 0, 659, 880, 784, 698, 0, 587, 698, 0, 784, 659, 587];
-  musica = setInterval(() => { const f = notas[n % 16], baja = hablando() ? 0.3 : 1; if (f) sonar(f, 0.14, 'square', 0.03 * baja); if (n % 2 === 0) sonar(n % 4 ? 196 : 131, 0.18, 'triangle', 0.1 * baja); n++; }, 150);
-}
-function parar() { clearInterval(musica); musica = null; }
-function soltar(vx, vy) { pelota.mia = false; pelota.estado = 'libre'; pelota.vx = vx; pelota.vy = vy; }
-function aLaCabeza() { pelota.estado = 'cabeza'; pelota.vx = pelota.vy = 0; sonar(520, 0.09); }
+function audio() { try { ac = window.SFX?.contexto() || ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); LUGAR.despierta(); } catch {} }
+function tocar() { parar(); musica = 1; LUGAR.musica('baile'); }
+function parar() { if (musica) { musica = null; LUGAR.musica(null); } }
+function soltar(vx, vy) { pelota.mia = false; pelota.ultimo = 'peach'; pelota.estado = 'libre'; pelota.vx = vx; pelota.vy = vy; }
+function aLaCabeza() { pelota.estado = 'cabeza'; pelota.vx = pelota.vy = 0; LUGAR.s('pop'); }
 function hacer(a, callado) {
   if (a !== 'duerme') mono.duerme = 0;
   if (a !== 'cabeza') { mono.baile = 0; mono.saludo = 0; parar(); }
@@ -396,13 +379,13 @@ function hacer(a, callado) {
     else { soltar(pelota.x > W / 2 ? -90 : 90, -150); mono.meta = { pelota: true }; }
   }
   if (a === 'lanza') soltar((mono.x < W / 2 ? 1 : -1) * (30 + Math.random() * 40), -240);
-  if (a === 'salta') { mono.salto = 0.7; sonar(660, 0.15); }
+  if (a === 'salta') { mono.salto = 0.7; LUGAR.s('salto'); }
   if (a === 'duerme') mono.duerme = 12;
   if (a === 'ven') mono.meta = { x: W / 2 };
   for (const k of ['gira', 'aplaude', 'come', 'beso', 'risa']) mono[k] = 0;
   if (a === 'vueltas') mono.meta = { x: W - 24, vueltas: 4 };
   if (a === 'gira') mono.gira = 1.2;
-  if (a === 'aplaude') { mono.aplaude = 2.5; for (let i = 0; i < 8; i++) setTimeout(() => sonar(900, 0.03), i * 285); }
+  if (a === 'aplaude') { mono.aplaude = 2.5; LUGAR.s('aplauso'); }
   if (a === 'come') { mono.come = 3; if (pelota.estado === 'agarrada') soltar(40, -80); }
   if (a === 'beso') mono.beso = 2.5;
   if (a === 'risa') mono.risa = 2;
@@ -411,20 +394,21 @@ function hacer(a, callado) {
 
 // ---- lo que se pide va en fila, una cosa tras otra ----
 let cola = [], anim = null, ultimoTrato = 0, ultimaQueja = 0;
-const TX = 32;   // trampolín
+let TX = 32;   // trampolín (cada lugar dice dónde; -999 si no hay)
 const dentro = x => Math.max(24, Math.min(W - 24, x));
-const ocupado = () => anim || mono.meta || mono.cargado || mono.vuela || mono.salto > 0 || mono.gira > 0 || mono.saludo > 0 || mono.aplaude > 0 || mono.come > 0 || mono.beso > 0 || mono.risa > 0 || mono.baile > 0 || mono.duerme > 0 || mono.fuera;
-function limpiar() { cola = []; anim = null; mono.meta = null; mono.saltos = 0; mono.sigue = 0; mono.domina = 0; mono.fuera = false; for (const k of ['baile', 'saludo', 'salto', 'duerme', 'gira', 'aplaude', 'come', 'beso', 'risa']) mono[k] = 0; parar(); }
+const ocupado = () => anim || mono.meta || mono.cargado || mono.vuela || mono.salto > 0 || mono.gira > 0 || mono.saludo > 0 || mono.aplaude > 0 || mono.come > 0 || mono.beso > 0 || mono.risa > 0 || mono.baile > 0 || mono.duerme > 0 || mono.fuera || LUGAR.ocupado();
+function limpiar() { cola = []; anim = null; mono.meta = null; mono.saltos = 0; mono.sigue = 0; mono.domina = 0; mono.fuera = false; for (const k of ['baile', 'saludo', 'salto', 'duerme', 'gira', 'aplaude', 'come', 'beso', 'risa']) mono[k] = 0; mono.mortales = 0; parar(); LUGAR.abortar(); }
 function pedir(pasos, callado) {
   const habia = mono.fuera; limpiar(); if (habia) mono.x = -20;
-  for (const p of pasos) for (let i = 0; i < p.veces; i++) cola.push({ id: p.id, lado: p.lado });
+  for (const p of LUGAR.arregla(pasos)) for (let i = 0; i < (p.veces || 1); i++) cola.push({ id: p.id, lado: p.lado, fn: p.fn, lugar: p.lugar, texto: p.texto, mudo: p.mudo });
   cola.length = Math.min(cola.length, 24);
   if (cola.length) ejecutar(cola.shift(), callado);
 }
 function frase(id, texto) { const f = FRASES[id] ? al(FRASES[id]) : DEF[id]?.frase || texto; if (f) di(f); }
 function caminar(x, extra) { mono.meta = { x: dentro(x), ...extra }; }
 function ejecutar(p, callado) {
-  const { id, lado } = p, d = DEF[id];
+  if (p.fn || p.lugar) return LUGAR.paso(p);
+  const { id, lado } = p, d = DEF[id]; if (!d) return;
   if (mono.x < 24 || mono.x > W - 24) caminar(dentro(mono.x));
   if (d.pose) { anim = { d, t: 0 }; if (lado && !/derech|izquierd/.test(d.re.source)) caminar(mono.x + lado * 30); if (!callado) di(d.frase); return; }
   if (id === 'derecha' || id === 'izquierda' || id === 'orilla_derecha' || id === 'orilla_izquierda') {
@@ -455,9 +439,9 @@ function fisica(dt) {
     mono.vy -= 330 * dt; mono.alto += mono.vy * dt;
     const lona = Math.abs(mono.x - TX) < 17 ? 9 : 0;
     if (mono.vy < 0 && mono.alto <= lona) {
-      if (lona && mono.saltos > 0) { mono.saltos--; mono.alto = lona; mono.vy = 175 + Math.random() * 40; sonar(300, .12, 'sine', .08); setTimeout(() => sonar(600, .1, 'sine', .06), 70); if (mono.saltos === 3) di(al(DICHOS.rebote)); if (mono.saltos === 1 && Math.random() < .6) anim = { d: DEF.voltereta, t: 0 }; }
+      if (lona && mono.saltos > 0) { mono.saltos--; mono.alto = lona; mono.vy = 175 + Math.random() * 40; LUGAR.s('boing'); if (mono.saltos === 3 && !mono.mortales) di(al(DICHOS.rebote)); if (mono.mortales > 0 && mono.saltos <= 3) { mono.mortales--; anim = { d: DEF.voltereta, t: 0 }; } else if (mono.saltos === 1 && Math.random() < .6) anim = { d: DEF.voltereta, t: 0 }; }
       else if (lona) { mono.vuela = false; mono.alto = 0; mono.vy = 0; caminar(TX + 34); }
-      else { const duro = mono.vy < -170; mono.vuela = false; mono.alto = 0; mono.vy = 0; if (duro) { di(al(DICHOS.caida)); anim = { d: DEF.aplastate, t: 1.4 }; } else sonar(160, .06); }
+      else { const duro = mono.vy < -170; mono.vuela = false; mono.alto = 0; mono.vy = 0; if (duro) { di(al(DICHOS.caida)); anim = { d: DEF.aplastate, t: 1.4 }; } else LUGAR.s('paso'); }
     }
     return;
   }
@@ -475,10 +459,10 @@ function entiende(t) {
   const pasos = []; let sobra = 0;
   for (const trozo of t.split(/,|\by (?:luego|despues|entonces|ya despues)\b|\bluego\b|\bdespues\b|\by\b/)) {
     const c = trozo.replace(/\b(peach|pich|porfa|ahora|ya|oye|monito)\b/g, '').trim(); if (!c) continue;
-    const o = ORDENES.find(([id]) => DEF[id].re.test(c)); if (!o) { sobra++; continue; }
     const m = c.match(/(\d+|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|varias|muchas) (veces|vez)/);
     const lado = /derech/.test(c) ? 1 : /izquierd/.test(c) ? -1 : 0;
-    pasos.push({ id: o[0], veces: m ? Math.min(10, +m[1] || NUM[m[1]]) : 1, lado });
+    const r = LUGAR.entiende(c, m ? Math.min(10, +m[1] || NUM[m[1]]) : 1, lado); if (!r) { sobra++; continue; }
+    pasos.push(...r);
   }
   return { pasos, sobra };
 }
@@ -540,14 +524,15 @@ async function oir(frase) {
   apunta(frase.trim(), true); ultimoTrato = reloj; mono.duerme = 0;
   const fija = FIJAS.find(([, re]) => re.test(t))?.[0] || (muchoTexto(t) ? 'canso' : '');
   if (fija) { limpiar(); if (fija === 'canso') anim = { d: { dur: 3.5, pose: () => ({ cara: 'aburrido', sy: 0.93 }) }, t: 0 }; return di(al(DICHOS[fija])); }
+  if (LUGAR.directo(t)) return;
   const pregunta = esPregunta(t), { pasos, sobra } = entiende(t);
   const charla = /^(me|estoy|tengo|hoy|yo|mi|te gusta)\b|\bme siento\b|\bno\b(?! (veas|mires|te muevas|se$))/.test(t);
   if (!pregunta && !charla && pasos.length && !sobra) return pedir(pasos);   // orden clara: al instante, sin esperar a nadie
   if (pensando) return;
   pensando = true; pintaOido('Peach está pensando…');
   try {
-    const resp = await compu({ texto: frase, mudo: true });
-    const marcas = [...resp.txt.matchAll(/\[(\w+)(?::(\d+))?\]/g)].filter(m => DEF[m[1]]).map(m => ({ id: m[1], veces: Math.min(10, +m[2] || 1), lado: 0 }));
+    const resp = await compu({ texto: LUGAR.prefijo() + frase, mudo: true });
+    const marcas = LUGAR.marcas(resp.txt).map(m => m.fn ? { ...m, mudo: true } : m);
     const entero = resp.txt.replace(/\[[^\]]*\]/g, '').replace(/[*#_`]/g, '').trim(), r = recorta(entero, 60);
     if (r !== entero) resp.audio = undefined;
     cerebro(true);
@@ -619,7 +604,8 @@ function mover(dt) {
     proximo = reloj + 7 + Math.random() * 7;
     if (mio && !ocupado() && !cola.length && !mono.escucha && !hablando() && !pensando && p.estado !== 'mano' && reloj - ultimoTrato > 8) {
       const gusto = Math.random();
-      if (gusto < 0.4) anim = { d: DEF[al(['rascar_panza', 'rascar_cabeza', 'estirate', 'mira_lados', 'equilibrio', 'guino', 'sacudete', 'respira'])], t: 0 };
+      if (gusto < 0.18 && reloj - ultimoTrato > 20) LUGAR.ocio();
+      else if (gusto < 0.4) anim = { d: DEF[al(['rascar_panza', 'rascar_cabeza', 'estirate', 'mira_lados', 'equilibrio', 'guino', 'sacudete', 'respira'])], t: 0 };
       else if (gusto < 0.65) caminar(30 + Math.random() * (W - 60));
       else if (reloj - ultimoTrato > 25 && gusto < 0.85) di(al(DICHOS.ocio));
       else mono.salto = 0.7;
@@ -634,38 +620,41 @@ function mover(dt) {
   if (p.estado === 'cabeza') { p.x = mono.hx + Math.sin(reloj * 3) * 1.5; p.y = mono.hy - 14 - p.r; p.giro += dt * 0.6; return; }
   if (p.estado === 'agarrada') { p.x = mono.x; p.y = mono.hy + 23 + Math.sin(reloj * 4); return; }
   if (p.estado === 'mano') return;
-  p.vy += 240 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vx * dt / p.r;   // de playa: cae despacio
+  const pb = LUGAR.fisica();
+  p.vy += pb.gravedad * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.giro += p.vx * dt / p.r;   // cada pelota cae a su modo
   if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.8; }
   if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * 0.8; }
   if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * 0.6; }
-  if (p.y > SUELO - p.r) { p.y = SUELO - p.r; if (p.vy > 40) sonar(140, 0.05); p.vy = p.vy > 30 ? -p.vy * 0.68 : 0; p.vx *= 0.98; }
+  if (p.y > SUELO - p.r) { p.y = SUELO - p.r; if (p.vy > 40) LUGAR.bote(p); p.vy = p.vy > 30 ? -p.vy * pb.rebote : 0; p.vx *= pb.roce; }
+  LUGAR.fisicaPelota(p, dt);
   const dx = p.x - mono.hx, dy = p.y - mono.hy;
   // un pelotazo tuyo sí duele
   const cuerpo = Math.abs(dx) < 18 + p.r && p.y > mono.hy - 16 && p.y < SUELO - (mono.alto || 0);
   if (mio && p.mia && cuerpo && Math.hypot(p.vx, p.vy) > 70) {
-    p.mia = false; p.vx = (Math.sign(dx) || 1) * Math.max(70, Math.abs(p.vx) * 0.7); p.vy = -130; mono.golpe = 0.3; sonar(110, 0.15, 'square', 0.07);
+    p.mia = false; p.vx = (Math.sign(dx) || 1) * Math.max(70, Math.abs(p.vx) * 0.7); p.vy = -130; mono.golpe = 0.3; LUGAR.s('golpecito');
     limpiar(); anim = { d: { dur: 1.1, pose: (t, u) => ({ x: Math.sin(t * 30) * 3 * (1 - u), sy: 0.9, cara: 'dolor', a: 150, b: 150 }) }, t: 0 }; di(al(DICHOS.ouch)); ultimoTrato = reloj; return;
   }
-  if (mio && !mono.meta && !mono.cargado && p.vy > 20 && dy < 0 && Math.hypot(dx, dy) < 22 + p.r) { p.vx = dx * 5 + (Math.random() - 0.5) * 20; p.vy = -Math.max(110, p.vy * 0.8); mono.golpe = 0.15; sonar(620, 0.07); }
+  if (mio && !mono.meta && !mono.cargado && p.vy > 20 && dy < 0 && Math.hypot(dx, dy) < 22 + p.r) { p.vx = dx * 5 + (Math.random() - 0.5) * 20; p.vy = -Math.max(110, p.vy * 0.8); mono.golpe = 0.15; LUGAR.s('rebote', { vol: 0.6 }); }
 }
 function llega(m) {
   mono.meta = null; mono.vel = 0;
   if (mono.fuera) return;
-  if (m.trampolin) { mono.x = TX; mono.vuela = true; mono.saltos = 6; mono.alto = 9; mono.vy = 170; sonar(300, 0.12, 'sine', 0.08); return; }
-  if (m.patear) { soltar((mono.x < W / 2 ? 1 : -1) * 190, -140); sonar(180, 0.1); anim = { d: { dur: 0.5, pose: (t, u) => ({ r: -14 * Math.sin(u * Math.PI), a: 90, b: 90 }) }, t: 0 }; return; }
+  if (m.trampolin) { mono.x = TX; mono.vuela = true; mono.saltos = 6; mono.alto = 9; mono.vy = 170; LUGAR.s('boing'); return; }
+  if (m.patear) { soltar((mono.x < W / 2 ? 1 : -1) * 190, -140); LUGAR.s('patada'); anim = { d: { dur: 0.5, pose: (t, u) => ({ r: -14 * Math.sin(u * Math.PI), a: 90, b: 90 }) }, t: 0 }; return; }
   if (m.vueltas > 1) { mono.meta = { x: m.x > W / 2 ? 24 : W - 24, vueltas: m.vueltas - 1 }; return; }
   if (!m.pelota || pelota.estado !== 'libre') return;
-  if (m.agarrar) { pelota.estado = 'agarrada'; sonar(700, 0.1); di(al(DICHOS.tengo)); }
+  if (m.agarrar) { pelota.estado = 'agarrada'; LUGAR.s('pop'); di(al(DICHOS.tengo)); }
   else { soltar((mono.x < W / 2 ? 1 : -1) * 45, -150); di(al(DICHOS.llegue)); }
 }
 
 // ---- tocar y arrastrar: la pelota o al mismo Peach ----
 let agarre = null, preso = null, toques = [];
-const punto = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, t: performance.now() }; };
+const punto = e => { const r = cv.getBoundingClientRect(); return LUGAR.desCamara({ x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, t: performance.now() }); };
 cv.onpointerdown = e => {
   const q = punto(e); audio();
   if (Math.hypot(q.x - pelota.x, q.y - pelota.y) < pelota.r + 7) { cv.setPointerCapture(e.pointerId); pelota.estado = 'mano'; mono.meta = null; agarre = [q]; }
   else if (mio && Math.abs(q.x - mono.hx) < 26 && q.y > mono.hy - 18 && q.y < SUELO + 8 - (mono.alto || 0)) { cv.setPointerCapture(e.pointerId); preso = { q, dx: mono.x - q.x, dy: mono.alto || 0, alzado: false }; }
+  else LUGAR.toque(q);
 };
 cv.onpointermove = e => {
   const q = punto(e);
@@ -692,7 +681,7 @@ cv.onpointerup = cv.onpointercancel = () => {
   if (!agarre) return; const a = agarre[0], b = agarre[agarre.length - 1], s = Math.max(0.016, (b.t - a.t) / 1000); agarre = null; ultimoTrato = reloj;
   const vx = (b.x - a.x) / s, vy = (b.y - a.y) / s, suave = Math.hypot(vx, vy) < 90 || performance.now() - b.t > 120;
   if (suave && Math.hypot(pelota.x - mono.hx, pelota.y - (mono.hy - 18)) < 24) { aLaCabeza(); return di(al(FRASES.cabeza)); }
-  soltar(suave ? 0 : Math.max(-240, Math.min(240, vx)), suave ? 0 : Math.max(-300, Math.min(300, vy))); pelota.mia = !suave;
+  soltar(suave ? 0 : Math.max(-240, Math.min(240, vx)), suave ? 0 : Math.max(-300, Math.min(300, vy))); pelota.mia = !suave; if (!suave) pelota.ultimo = 'humano';
 };
 
 // ---- guardar el GIF en el celular ----
@@ -723,10 +712,8 @@ guardado('leer').then(async f => { if (f) mio = await leerGif(f); }).catch(() =>
 
 let antes = performance.now();
 function cuadroNuevo(ahora) {
-  const dt = Math.min(0.04, (ahora - antes) / 1000); antes = ahora; reloj += dt;
-  mover(dt); g.imageSmoothingEnabled = false; g.drawImage(fondo, 0, 0); dibujaTrampolin();
-  if (pelota.estado === 'agarrada') { dibujaPeach(); dibujaPelota(); } else { dibujaPelota(); dibujaPeach(); }
-  if (mio) pegar(capaBrazos);
+  const real = Math.min(0.04, (ahora - antes) / 1000); antes = ahora;
+  try { const dt = real * MUNDO.ritmo(); reloj += dt; mover(dt); LUGAR.pinta(real, dt); } catch (e) { console.error('Peach cuadro', e); }
   requestAnimationFrame(cuadroNuevo);
 }
 new ResizeObserver(medir).observe($('caja')); medir(); pelota.y = SUELO - pelota.r; requestAnimationFrame(cuadroNuevo);
