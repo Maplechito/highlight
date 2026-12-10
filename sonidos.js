@@ -136,6 +136,17 @@
     boom(t, S) { const o = S(1, 0.5); golpe(72, t, 1.1, 0.42, o, 0.5); osc('sine', 144, t, 0.5, 0.08, o, { f2: 80 }); aire(t, 0.5, 0.13, o, 300, 90, { tipo: 'lowpass', q: 0.7, at: 0.005, rosado: true }); },   // puerta pesada a lo lejos
     denegado(t, S) { const o = S(0.9, 0.6); mazo(220, t, 0.7, 0.15, o); mazo(164.81, t + 0.35, 1.1, 0.15, o); osc('sine', 82.41, t + 0.35, 1.1, 0.12, o); },
     carga(t, S) { const o = S(0.7, 0.6); [196, 246.94, 293.66].forEach((f, i) => mazo(f, t + i * 0.28, 0.9, 0.085, o)); },
+    mgCadena(t, S) {   // cadenas de hierro que chocan (Desatar)
+      const o = S(0.75, 0.35);
+      for (let i = 0; i < 7; i++) { const tt = t + i * 0.065 + Math.random() * 0.03, f = 900 + Math.random() * 1500; osc('square', f, tt, 0.09, 0.012, o, { f2: f * 0.97, at: 0.001 }); campana(f * 0.71, tt, 0.35, 0.03, o, 2.76, 3); clic(tt, 0.03, o, 4200); }
+    },
+    mgRompe(t, S) {   // se rompen las cadenas: golpe grave + metal que se abre
+      const o = S(1, 0.6); golpe(58, t, 1.3, 0.45, o, 0.45); aire(t, 0.9, 0.12, o, 4200, 300, { tipo: 'lowpass', q: 0.7, at: 0.003, rosado: true });
+      for (let i = 0; i < 5; i++) campana(1400 + Math.random() * 1600, t + 0.05 + i * 0.09, 0.6, 0.025, o, 2.76, 3);
+    },
+    mgChispa(t, S) { const o = S(0.6, 0.15); for (let i = 0; i < 3; i++) clic(t + Math.random() * 0.12, 0.006 + Math.random() * 0.01, o, 1200 + Math.random() * 2400); },   // fuego mientras escribe
+    mgTono(t, S) { const o = S(0.8, 0.25); for (let i = 0; i < 2; i++) { osc('sine', 98, t + i * 0.5, 0.34, 0.13, o, { at: 0.02, sost: 0.2 }); osc('sine', 147, t + i * 0.5, 0.34, 0.07, o, { at: 0.02, sost: 0.2 }); } },   // tono de llamada grave
+    mgForja(t, S) { const o = S(0.9, 0.5); mazo(130.81, t, 0.5, 0.16, o); campana(523.25, t + 0.01, 1.4, 0.05, o, 3.5, 2); aire(t, 0.4, 0.05, o, 3000, 700, { at: 0.002 }); },   // martillazo de forja (PDF listo)
     hack(t, S) { const o = S(0.5, 0.2); for (let i = 0; i < 5; i++) clic(t + i * 0.3 + Math.random() * 0.1, 0.028, o, 2200 + Math.random() * 1600); },
     drone(t, S) {   // fondo muy grave y suave mientras estás en Mighty
       if (drone) return; const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 3); lp.connect(g); g.connect(S(0.8, 0.9));
