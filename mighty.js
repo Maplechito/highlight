@@ -1,4 +1,4 @@
-// 🔥 Mighty: el modo más potente de Highlight. Tres poderes activos: 💬 chat, 📄 PDF y 📞 llamada; lo demás está "En mantenimiento".
+// 🔥 Mighty: el modo más potente de Highlight. Cinco poderes activos: 💬 chat, 📄 PDF, 📞 llamada, 💻 código (juegos completos) y 🕶️ hacking (hacker ético); lo demás está "En mantenimiento".
 // Fondo épico (volcán vivo en WebGL, o mighty-fondo.webp si existe), brasas, fuego en el cursor al escribir, cadenas y el interruptor "Desatar" (solo el dueño).
 // Lo carga haiku.html (el puente lo sirve en /mighty.js). Habla con el puente en /api/mighty. Respeta prefers-reduced-motion.
 (() => {
@@ -121,6 +121,38 @@
   @keyframes mgFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
   #mighty.tiembla .mgCapa{animation:mgTiembla .5s linear}
   @keyframes mgTiembla{10%,50%,90%{transform:translate(-4px,2px)}30%,70%{transform:translate(4px,-2px)}}
+
+  /* 💻 código */
+  .mgCodCard{display:flex;flex-direction:column;gap:8px}
+  .mgCodCard pre{max-height:46vh;overflow:auto;background:#07090c;border:1px solid rgba(120,200,255,.25);border-radius:12px;padding:10px;font:12px/1.45 ui-monospace,Consolas,monospace;color:#cfe8ff;white-space:pre;margin:0}
+  .mgAviso2{font-size:12px;color:rgba(255,225,200,.65)}
+  .mgJuego{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
+  .mgJuego.on{display:flex}
+  .mgJuego header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(90deg,#1a0703,#2a0c05);color:#ffd9b8;font-weight:800}
+  .mgJuego header span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mgJuego header button{border:none;border-radius:10px;padding:7px 11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}
+  .mgJuego iframe{flex:1;border:0;width:100%;background:#000}
+  /* 🕶️ hacking: terminal */
+  .mgPanel[data-p="hacking"]{background:radial-gradient(ellipse at 50% 0%,rgba(0,255,120,.10),transparent 60%),rgba(0,6,2,.86)}
+  .mgTerm{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace!important}
+  .mgTerm .mgM{border-radius:6px;max-width:96%}
+  .mgTerm .mgM.ia{background:rgba(0,14,5,.9);border:1px solid rgba(0,255,120,.28);color:#b6ffcf;box-shadow:0 0 18px rgba(0,255,120,.08)}
+  .mgTerm .mgM.ia.escribe{border-color:rgba(0,255,120,.6)}
+  .mgTerm .mgM.ia code,.mgTerm .mgM.ia pre{color:#7dffb0}
+  .mgTerm .mgM.yo{background:rgba(0,40,16,.9);border:1px solid rgba(0,255,120,.35);color:#eafff1}
+  .mgTerm .mgM.yo::before{content:"$ ";color:#00ff7b}
+  .mgTerm .mgIntro{color:#8dffb8;border-color:rgba(0,255,120,.3)!important;background:rgba(0,20,8,.7)!important}
+  .mgCursor{display:inline-block;width:.6em;height:1.05em;background:#00ff7b;vertical-align:-2px;margin-left:2px;animation:mgParpa .9s steps(2) infinite;box-shadow:0 0 8px #00ff7b}
+  @keyframes mgParpa{50%{opacity:0}}
+  .mgHackSug button{border-color:rgba(0,255,120,.35)!important;background:rgba(0,20,8,.85)!important;color:#a8ffc8!important;font-family:ui-monospace,Consolas,monospace}
+  .mgPanel[data-p="hacking"] .mgForm textarea{background:rgba(0,14,5,.92);color:#b6ffcf;border-color:rgba(0,255,120,.35);font-family:ui-monospace,Consolas,monospace}
+  .mgPanel[data-p="hacking"] .mgBtn{background:linear-gradient(135deg,#00c853,#00695c);color:#001b0a}
+  .mgLluvia{position:absolute;inset:0;pointer-events:none;opacity:.22}
+  .mgPanel[data-p="hacking"]{position:relative}.mgTerm .mgHilo,.mgTerm .mgPie{position:relative;z-index:1}
+  .mgPass{border:1px solid rgba(0,255,120,.35);border-radius:10px;padding:12px;background:rgba(0,14,5,.92);color:#b6ffcf;display:flex;flex-direction:column;gap:8px}
+  .mgPass input{width:100%;box-sizing:border-box;background:#000;color:#00ff7b;border:1px solid rgba(0,255,120,.4);border-radius:8px;padding:10px;font:15px ui-monospace,Consolas,monospace}
+  .mgMedidor{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.mgMedidor b{display:block;height:100%;width:0;transition:.3s}
+  .mgPass ul{margin:0;padding-left:18px;font-size:13px}
   @media (prefers-reduced-motion:reduce){#mighty *{animation:none!important;transition:none!important}#mgFoto.ok{transform:scale(1.05)}}
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -139,8 +171,10 @@
       <button class="mgTab" data-p="chat" aria-pressed="true">💬 Chat</button>
       <button class="mgTab" data-p="pdf" aria-pressed="false">📄 PDF</button>
       <button class="mgTab" data-p="llamada" aria-pressed="false">📞 Llamada</button>
+      <button class="mgTab" data-p="codigo" aria-pressed="false">💻 Código</button>
+      <button class="mgTab" data-p="hacking" aria-pressed="false">🕶️ Hacking</button>
       <button class="mgTab mant" data-m="Imágenes">🎨 Imágenes</button><button class="mgTab mant" data-m="Video">🎬 Video</button>
-      <button class="mgTab mant" data-m="Agente">🤖 Agente</button><button class="mgTab mant" data-m="Código en vivo">💻 Código</button>
+      <button class="mgTab mant" data-m="Agente">🤖 Agente</button>
       <button class="mgTab mant" data-m="Música">🎵 Música</button><button class="mgTab mant" data-m="Visión 3D">🪐 3D</button>
     </div>
     <section class="mgPanel on" data-p="chat">
@@ -162,7 +196,19 @@
       <div class="mgPie" id="mgPieLl" hidden><form class="mgForm" id="mgFormLl"><textarea id="mgTxtLl" rows="1" placeholder="O escríbele aquí…"></textarea><button class="mgBtn">➤</button></form></div>
       <div class="mgBotones"><button class="mgRed" id="mgMic" aria-label="Hablar" hidden>🎤</button><button class="mgRed verde" id="mgLlamar" aria-label="Llamar">📞</button></div>
     </section>
+    <section class="mgPanel" data-p="codigo">
+      <div class="mgHilo" id="mgCod"><div class="mgIntro">💻 <b>Código de Mighty:</b> juegos y programas COMPLETOS, hechos con todo su esfuerzo. Los juegos se abren aquí mismo con ▶ Jugar. El archivo se guarda en la compu solo 1 día y luego se borra solo (descárgalo si lo quieres conservar).</div></div>
+      <div class="mgPie"><div class="mgSug" id="mgCodSug"></div>
+        <form class="mgForm" id="mgFormCod"><textarea id="mgTxtCod" rows="2" placeholder="Ej. un juego de naves con jefes y power-ups para celular"></textarea><button class="mgBtn" id="mgProgramar">Programar</button></form></div>
+    </section>
+    <section class="mgPanel mgTerm" data-p="hacking">
+      <canvas class="mgLluvia" id="mgLluvia"></canvas>
+      <div class="mgHilo" id="mgHack"><div class="mgIntro">🕶️ <b>mighty@highlight:~$</b> modo hacker ÉTICO. Retos CTF, detectar phishing, revisar código y blindar tus cuentas. Aquí se juega limpio: nada contra personas o cuentas ajenas.</div></div>
+      <div class="mgPie"><div class="mgSug mgHackSug" id="mgHackSug"></div>
+        <form class="mgForm" id="mgFormHack"><textarea id="mgTxtHack" rows="1" placeholder="$ escribe un comando o pregunta…" autocapitalize="off" spellcheck="false"></textarea><button class="mgBtn" id="mgHackBtn">⏎</button></form></div>
+    </section>
   </div>
+  <div class="mgJuego" id="mgJuego"><header><span id="mgJuegoN">Juego</span><button id="mgJuegoRe">↻</button><button id="mgJuegoX">✕ Cerrar</button></header><iframe id="mgJuegoF" sandbox="allow-scripts allow-pointer-lock" allow="autoplay; fullscreen" title="Juego de Mighty"></iframe></div>
   <div class="mgAviso" id="mgAviso"></div>`;
   document.body.appendChild(raiz);
 
@@ -454,11 +500,155 @@
     ox.globalCompositeOperation = 'source-over';
   }
 
+
+  // ---------- 💻 código: juegos y programas completos ----------
+  const histCod = [], histHack = [];
+  let programando = null;
+  const COD_SUG = ['🚀 Juego de naves con jefes', '🐍 Snake neón con power-ups', '🧱 Rompe bloques con niveles', '🧠 Memorama de emojis', '🏎️ Carreras esquivando coches', '🎯 Juego de reflejos', '🐍 Calculadora en Python', '🎮 Script de Roblox: puerta que se abre'];
+  $('#mgCodSug').innerHTML = COD_SUG.map((x) => `<button>${esc(x)}</button>`).join('');
+  $('#mgCodSug').onclick = (e) => { const b = e.target.closest('button'); if (b) programar('Hazme ' + b.textContent.replace(/^\S+\s/, '').toLowerCase()); };
+  const quitarCodigo = (t, c) => { if (!c) return t; const m = [...t.matchAll(/```[^\n]*\n[\s\S]*?```/g)].sort((a, b) => b[0].length - a[0].length)[0]; return m ? t.replace(m[0], `\n> 💾 **${c.nombre}** · ${c.lineas} líneas de ${c.lenguaje}\n`) : t; };
+  const verJuego = (url, nombre) => { $('#mgJuegoN').textContent = '🎮 ' + nombre; $('#mgJuegoF').src = url; $('#mgJuego').classList.add('on'); sfx('mgForja'); };
+  $('#mgJuegoX').onclick = () => { $('#mgJuego').classList.remove('on'); $('#mgJuegoF').src = 'about:blank'; };
+  $('#mgJuegoRe').onclick = () => { const f = $('#mgJuegoF'), u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 60); };
+  async function programar(texto) {
+    texto = String(texto || '').trim(); if (!texto) return aviso('Describe el juego o programa.');
+    if (programando) return aviso('Mighty sigue programando. Espera tantito.');
+    const hiloC = $('#mgCod'); $('#mgTxtCod').value = '';
+    const yo = document.createElement('div'); yo.className = 'mgM yo'; yo.textContent = texto; hiloC.appendChild(yo);
+    histCod.push({ yo: true, texto: texto.slice(0, 1500) });
+    const c = document.createElement('div'); c.className = 'mgM ia mgForja';
+    c.innerHTML = `<div class="mgPiensa"><span class="orbe"></span><b>Mighty está programando…</b></div><div class="mgFases"><div data-f="plan">Planeando la arquitectura</div><div data-f="codigo">Escribiendo el código</div><div data-f="cierre">Revisando y probando</div><div data-f="listo">Listo</div></div><div class="mgBarra"><b></b></div><div class="mgCuenta"></div>`;
+    hiloC.appendChild(c); hiloC.scrollTop = hiloC.scrollHeight;
+    const fase = (f) => { let ya = true; c.querySelectorAll('.mgFases div').forEach((d) => { if (d.dataset.f === f) { ya = false; d.className = 'va'; } else d.className = ya ? 'ya' : ''; }); };
+    fase('plan'); sfx('riser'); $('#mgProgramar').disabled = true; programando = new AbortController();
+    const t1 = performance.now(); let lineas = 0;
+    const reloj = setInterval(() => { c.querySelector('.mgCuenta').textContent = `${Math.round((performance.now() - t1) / 1000)} s` + (lineas ? ` · ${lineas} líneas` : ''); }, 1000);
+    try {
+      let fin = null;
+      await pedir('codigo', { texto, previo: histCod.slice(-6) }, (o) => {
+        if (o.t === 'progreso') { lineas = o.lineas; fase(o.fase); c.querySelector('.mgBarra b').style.width = Math.min(92, 8 + lineas / 6) + '%'; if (o.fase === 'codigo' && Math.random() < 0.3) sfx('hack'); }
+        else if (o.t === 'fin') fin = o;
+        else if (o.t === 'error') throw new Error(o.txt);
+      }, programando.signal);
+      if (!fin || fin.parado) throw new Error('Se cortó. Intenta otra vez.');
+      fase('listo'); sfx('mgForja'); vibrar([20, 40, 30]);
+      const a = fin.archivo, txt = quitarCodigo(fin.txt || '', a);
+      histCod.push({ yo: false, texto: txt.slice(0, 1500) });
+      c.classList.remove('mgForja'); c.classList.add('mgCodCard');
+      c.innerHTML = md(txt) + (a ? `<a class="mgArchivo" href="${esc(a.url)}?bajar" download="${esc(a.nombre)}"><span>${a.html ? '🎮' : '📄'}</span><div><b>${esc(a.nombre)}</b><small>${a.lineas} líneas · ${esc(a.lenguaje)} · ${Math.max(1, Math.round(a.tam / 1024))} KB · ${Math.round((fin.ms || 0) / 1000)} s</small></div></a>
+        <div class="mgAcc">${a.html ? '<button data-c="jugar">▶ Jugar</button>' : ''}<button data-c="ver">👁 Ver código</button><button data-c="copiar">📋 Copiar</button><button data-c="mejora">🔧 Mejóralo</button></div>
+        <div class="mgAviso2">🧹 Se borra solo de la compu en 24 h: descárgalo si lo quieres guardar.</div>` : '');
+      if (a) {
+        let codigo = null; const traer = async () => codigo ?? (codigo = await (await fetch(a.url)).text());
+        c.querySelector('.mgAcc').onclick = async (ev) => {
+          const b = ev.target.closest('button'); if (!b) return;
+          if (b.dataset.c === 'jugar') verJuego(a.url, a.nombre);
+          if (b.dataset.c === 'mejora') { $('#mgTxtCod').value = 'Mejora lo último que hiciste: '; $('#mgTxtCod').focus(); }
+          try {
+            if (b.dataset.c === 'copiar') { await navigator.clipboard.writeText(await traer()); aviso('Código copiado.'); sfx('copiar'); }
+            if (b.dataset.c === 'ver') { let pre = c.querySelector('pre.mgVer'); if (pre) { pre.remove(); return; } pre = document.createElement('pre'); pre.className = 'mgVer'; pre.textContent = await traer(); c.querySelector('.mgAcc').after(pre); }
+          } catch { aviso('El archivo ya no existe (duran 1 día).'); }
+        };
+        if (a.html) setTimeout(() => verJuego(a.url, a.nombre), 700);
+      }
+      if (!quieto) { const r = c.getBoundingClientRect(); for (let i = 0; i < 30; i++) brasa(r.left + Math.random() * r.width, r.top + r.height * Math.random(), true); }
+    } catch (err) { c.classList.remove('mgForja'); c.innerHTML = `<em>${esc(err.name === 'AbortError' ? '(Lo paraste.)' : err.message || 'No se pudo programar.')}</em>`; sfx('error'); }
+    clearInterval(reloj); programando = null; $('#mgProgramar').disabled = false; hiloC.scrollTop = hiloC.scrollHeight;
+  }
+  $('#mgFormCod').onsubmit = (e) => { e.preventDefault(); programar($('#mgTxtCod').value); };
+
+  // ---------- 🕶️ hacking: terminal de hacker ético ----------
+  const hiloH = $('#mgHack'); let hackeando = null;
+  const HACK_SUG = [['🧩 Reto CTF', 'Dame un reto CTF nivel fácil para empezar'], ['🎣 ¿Es phishing?', ''], ['🔐 Probar contraseña', '#pass'], ['🐞 Revisar código', ''], ['📚 Enséñame', 'Enséñame cómo funciona un ataque de phishing y cómo defenderme'], ['🛡️ Blindar mis cuentas', 'Dame una checklist para blindar mis cuentas de Google, Instagram y Roblox'], ['🗺️ Ruta hacker', '¿Cómo empiezo a aprender ciberseguridad de forma legal? Dame una ruta']];
+  $('#mgHackSug').innerHTML = HACK_SUG.map(([n, q]) => `<button data-q="${esc(q)}">${esc(n)}</button>`).join('');
+  $('#mgHackSug').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; sfx('hack');
+    if (b.dataset.q === '#pass') return probarPass();
+    if (!b.dataset.q) { const t = b.textContent.includes('phishing') ? 'Analiza si esto es phishing:\n' : 'Busca vulnerabilidades en este código:\n'; $('#mgTxtHack').value = t; $('#mgTxtHack').focus(); return; }
+    hackear(b.dataset.q);
+  };
+  async function hackear(texto) {
+    texto = String(texto || '').trim(); if (!texto) return;
+    if (hackeando) return aviso('Sigo en eso. Espera o tócale ⏹.');
+    $('#mgTxtHack').value = '';
+    const yo = document.createElement('div'); yo.className = 'mgM yo'; yo.textContent = texto; hiloH.appendChild(yo); histHack.push({ yo: true, texto: texto.slice(0, 1500) });
+    const el = document.createElement('div'); el.className = 'mgM ia escribe'; el.innerHTML = '<span>&gt; conectando… </span><i class="mgCursor"></i>'; hiloH.appendChild(el); hiloH.scrollTop = hiloH.scrollHeight;
+    sfx('hack'); hackeando = new AbortController(); $('#mgHackBtn').textContent = '⏹';
+    let meta = '', vis = 0, listo = false, ultimoBip = 0;
+    const tipo = () => { if (vis < meta.length) { vis = Math.min(meta.length, vis + Math.max(2, Math.ceil((meta.length - vis) / 25))); el.innerHTML = md(meta.slice(0, vis), true) + '<i class="mgCursor"></i>'; if (performance.now() - ultimoBip > 380) { ultimoBip = performance.now(); sfx('hack'); } if (hiloH.scrollHeight - hiloH.scrollTop - hiloH.clientHeight < 160) hiloH.scrollTop = hiloH.scrollHeight; } if (!listo || vis < meta.length) requestAnimationFrame(tipo); else { el.classList.remove('escribe'); el.innerHTML = md(meta); } };
+    requestAnimationFrame(tipo);
+    try {
+      await pedir('hacking', { texto, previo: histHack.slice(-6) }, (o) => {
+        if (o.t === 'delta') { if (o.add != null) meta += o.add; else if (o.txt != null) meta = o.txt; }
+        else if (o.t === 'fin') { if (o.txt) meta = o.txt; }
+        else if (o.t === 'error') throw new Error(o.txt);
+      }, hackeando.signal);
+      if (!meta) meta = '(sin respuesta)';
+      histHack.push({ yo: false, texto: meta.slice(0, 1500) });
+    } catch (err) { if (err.name !== 'AbortError') { meta = '⚠ ' + (err.message || 'Falló la conexión.'); sfx('error'); } else if (!meta) meta = '(cancelado)'; }
+    listo = true; hackeando = null; $('#mgHackBtn').textContent = '⏎';
+  }
+  $('#mgFormHack').onsubmit = (e) => { e.preventDefault(); if (hackeando) { hackeando.abort(); fetch('/api/parar', { method: 'POST', headers: cab(), body: JSON.stringify({ chat: CHAT(), modo: 'mighty', desatado }) }).catch(() => {}); return; } hackear($('#mgTxtHack').value); };
+  $('#mgTxtHack').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); $('#mgFormHack').requestSubmit(); } });
+
+  // 🔐 Medidor de contraseñas: se calcula SOLO en el celular, nunca se manda a ningún lado
+  const COMUNES = ['123456', 'password', 'contraseña', 'qwerty', '111111', 'abc123', 'iloveyou', 'teamo', 'admin', 'roblox', 'minecraft', 'futbol', 'america', '12345678', '000000', 'hola123', 'mexico'];
+  function medirPass(p) {
+    let pool = 0; if (/[a-z]/.test(p)) pool += 26; if (/[A-Z]/.test(p)) pool += 26; if (/[0-9]/.test(p)) pool += 10; if (/[^a-zA-Z0-9]/.test(p)) pool += 33;
+    let bits = p.length * Math.log2(pool || 1); const consejos = [];
+    const baja = p.toLowerCase();
+    if (COMUNES.some((c) => baja.includes(c))) { bits = Math.min(bits, 12); consejos.push('Trae una contraseña de las más usadas: es lo primero que prueban.'); }
+    if (/(.)\1{2,}/.test(p)) { bits -= 8; consejos.push('Tiene caracteres repetidos seguidos.'); }
+    if (/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/i.test(p)) { bits -= 10; consejos.push('Tiene secuencias fáciles (1234, abcd, qwer…).'); }
+    if (/(19|20)\d{2}/.test(p)) { bits -= 6; consejos.push('Parece tener un año: es fácil de adivinar.'); }
+    if (p.length < 12) consejos.push('Usa 12 caracteres o más (mejor una frase de 4 palabras raras).');
+    if (pool < 60) consejos.push('Mezcla mayúsculas, minúsculas, números y símbolos.');
+    bits = Math.max(0, bits);
+    const seg = Math.pow(2, bits) / 1e10 / 2;   // equipo potente probando 10 mil millones por segundo
+    const t = seg < 1 ? 'al instante' : seg < 3600 ? Math.round(seg / 60) + ' minutos' : seg < 86400 * 2 ? Math.round(seg / 3600) + ' horas' : seg < 86400 * 365 * 2 ? Math.round(seg / 86400) + ' días' : seg < 86400 * 365 * 1e6 ? Math.round(seg / 86400 / 365).toLocaleString('es-MX') + ' años' : 'millones de años';
+    const nivel = bits < 28 ? 0 : bits < 45 ? 1 : bits < 65 ? 2 : 3;
+    return { bits: Math.round(bits), t, nivel, consejos };
+  }
+  function probarPass() {
+    if (hiloH.querySelector('.mgPass')) return hiloH.querySelector('.mgPass input').focus();
+    const d = document.createElement('div'); d.className = 'mgM ia mgPass';
+    d.innerHTML = `<b>&gt; analizador_de_contraseñas.exe</b><small>🔒 Se revisa solo en tu celular: no se manda a ningún lado ni a Mighty.</small><input type="password" placeholder="Escribe una contraseña de prueba" autocomplete="off" autocapitalize="off" spellcheck="false"><label><input type="checkbox" style="width:auto"> mostrar</label><div class="mgMedidor"><b></b></div><div class="mgRes"></div><ul></ul><button type="button" style="align-self:flex-start">✕ Cerrar</button>`;
+    hiloH.appendChild(d); hiloH.scrollTop = hiloH.scrollHeight;
+    const inp = d.querySelector('input[type=password]'), COL = ['#ff3b30', '#ff9500', '#ffd60a', '#00ff7b'], NIV = ['MUY DÉBIL', 'DÉBIL', 'BUENA', 'FUERTE'];
+    d.querySelector('input[type=checkbox]').onchange = (e) => { inp.type = e.target.checked ? 'text' : 'password'; };
+    d.querySelector('button').onclick = () => { inp.value = ''; d.remove(); };
+    inp.oninput = () => {
+      const p = inp.value; if (!p) { d.querySelector('.mgRes').textContent = ''; d.querySelector('ul').innerHTML = ''; d.querySelector('.mgMedidor b').style.width = '0'; return; }
+      const r = medirPass(p);
+      const b = d.querySelector('.mgMedidor b'); b.style.width = Math.min(100, 10 + r.bits) + '%'; b.style.background = COL[r.nivel];
+      d.querySelector('.mgRes').innerHTML = `<b style="color:${COL[r.nivel]}">${NIV[r.nivel]}</b> · ${r.bits} bits · se rompería en <b>${r.t}</b>`;
+      d.querySelector('ul').innerHTML = (r.consejos.length ? r.consejos : ['Bien hecho. Úsala en un solo sitio y activa la verificación en dos pasos.']).map((x) => `<li>${esc(x)}</li>`).join('');
+      if (Math.random() < 0.4) sfx('hack');
+    };
+    inp.focus();
+  }
+
+  // Lluvia de código de fondo (solo con la pestaña de hacking abierta)
+  let lluviaOn = false;
+  function lluvia() {
+    const cv = $('#mgLluvia'), g = cv.getContext('2d'); if (!g) return;
+    const r = cv.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
+    const tam = 14, cols = Math.ceil(cv.width / tam), y = Array.from({ length: cols }, () => Math.random() * cv.height / tam);
+    const paso = () => {
+      if (!lluviaOn) return;
+      g.fillStyle = 'rgba(0,6,2,.12)'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#00ff7b'; g.font = tam + 'px monospace';
+      for (let i = 0; i < cols; i++) { g.fillText(String.fromCharCode(0x30A0 + Math.random() * 96 | 0), i * tam, y[i] * tam); if (y[i] * tam > cv.height && Math.random() > 0.975) y[i] = 0; y[i]++; }
+      setTimeout(() => requestAnimationFrame(paso), 55);
+    };
+    paso();
+  }
   // ---------- pestañas, mantenimiento y Desatar ----------
   function pestaña(p) {
     raiz.querySelectorAll('.mgTab[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
     raiz.querySelectorAll('.mgPanel').forEach((s) => s.classList.toggle('on', s.dataset.p === p));
     if (p !== 'llamada' && enLlamada) colgar();
+    const eraLluvia = lluviaOn; lluviaOn = p === 'hacking' && !quieto; if (lluviaOn && !eraLluvia) requestAnimationFrame(lluvia);
     calentar(p);
   }
   raiz.querySelector('.mgTabs').onclick = (e) => {
@@ -491,7 +681,7 @@
     calentar('chat');
   }
   function cerrar() {
-    if (enLlamada) colgar(); if (ctrl) ctrl.abort();
+    if (enLlamada) colgar(); if (ctrl) ctrl.abort(); lluviaOn = false; $('#mgJuegoX').click();
     raiz.classList.remove('on'); document.documentElement.style.overflow = ''; corriendo = false; sfx('pararDrone'); sfx('cerrar');
   }
   $('#mgCerrar').onclick = cerrar;
