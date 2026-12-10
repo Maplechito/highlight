@@ -148,6 +148,13 @@
   .mgPanel[data-p="hacking"] .mgForm textarea{background:rgba(0,14,5,.92);color:#b6ffcf;border-color:rgba(0,255,120,.35);font-family:ui-monospace,Consolas,monospace}
   .mgPanel[data-p="hacking"] .mgBtn{background:linear-gradient(135deg,#00c853,#00695c);color:#001b0a}
   .mgLluvia{position:absolute;inset:0;pointer-events:none;opacity:.22}
+  #mighty.azul .mgTab[data-p]:not([data-p=hacking]){opacity:.35}
+  .mgCuentas{border:1px solid rgba(80,170,255,.45);border-radius:10px;padding:12px;background:rgba(0,10,24,.92);color:#cfe6ff;display:flex;flex-direction:column;gap:8px}
+  .mgCuentas .us{display:flex;flex-wrap:wrap;gap:6px}.mgCuentas .us button{border:1px solid rgba(80,170,255,.5);background:rgba(10,40,80,.8);color:#e4f1ff;border-radius:999px;padding:6px 12px;font:13px ui-monospace,Consolas,monospace}
+  .mgCuentas .us button.on{background:#1f7ae0;color:#fff}.mgCuentas .us i{font-style:normal;margin-left:6px;opacity:.7}
+  .mgCuentas input[type=text]{flex:1;min-width:0;background:#000;color:#9fd0ff;border:1px solid rgba(80,170,255,.4);border-radius:8px;padding:8px;font:14px ui-monospace,Consolas,monospace}
+  .mgCuentas ol{margin:0;padding-left:20px;max-height:40vh;overflow:auto;font-size:13px}.mgCuentas ol a{color:#7cc4ff}
+  .mgCuentas .go{background:linear-gradient(135deg,#1f7ae0,#0b3d91);color:#fff;border:none;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800}
   .mgPanel[data-p="hacking"]{position:relative}.mgTerm .mgHilo,.mgTerm .mgPie{position:relative;z-index:1}
   .mgPass{border:1px solid rgba(0,255,120,.35);border-radius:10px;padding:12px;background:rgba(0,14,5,.92);color:#b6ffcf;display:flex;flex-direction:column;gap:8px}
   .mgPass input{width:100%;box-sizing:border-box;background:#000;color:#00ff7b;border:1px solid rgba(0,255,120,.4);border-radius:8px;padding:10px;font:15px ui-monospace,Consolas,monospace}
@@ -216,7 +223,7 @@
 
   // ---------- estado ----------
   const CHAT = () => (String((HK.chatId && HK.chatId()) || leer('hk-chat', 'highlight')).toLowerCase().replace(/[^a-z0-9]/g, '') + 'xxxxxx').slice(0, 28) + 'mg';   // el puente solo acepta [a-z0-9]{6,32}
-  let desatado = leer('mg-desatado', '0') === '1', dueno = false;
+  let desatado = leer('mg-desatado', '0') === '1', dueno = false, azul = false;
   const historial = [];   // {yo, texto}
   const pintarEgo = () => {
     raiz.classList.toggle('desatado', desatado);
@@ -560,11 +567,12 @@
 
   // ---------- 🕶️ hacking: terminal de hacker ético ----------
   const hiloH = $('#mgHack'); let hackeando = null;
-  const HACK_SUG = [['🧩 Reto CTF', 'Dame un reto CTF nivel fácil para empezar'], ['🎣 ¿Es phishing?', ''], ['🔐 Probar contraseña', '#pass'], ['🐞 Revisar código', ''], ['📚 Enséñame', 'Enséñame cómo funciona un ataque de phishing y cómo defenderme'], ['🛡️ Blindar mis cuentas', 'Dame una checklist para blindar mis cuentas de Google, Instagram y Roblox'], ['🗺️ Ruta hacker', '¿Cómo empiezo a aprender ciberseguridad de forma legal? Dame una ruta']];
+  const HACK_SUG = [['🔎 Mis cuentas', '#cuentas'], ['🧩 Reto CTF', 'Dame un reto CTF nivel fácil para empezar'], ['🎣 ¿Es phishing?', ''], ['🔐 Probar contraseña', '#pass'], ['🐞 Revisar código', ''], ['📚 Enséñame', 'Enséñame cómo funciona un ataque de phishing y cómo defenderme'], ['🛡️ Blindar mis cuentas', 'Dame una checklist para blindar mis cuentas de Google, Instagram y Roblox'], ['🗺️ Ruta hacker', '¿Cómo empiezo a aprender ciberseguridad de forma legal? Dame una ruta']];
   $('#mgHackSug').innerHTML = HACK_SUG.map(([n, q]) => `<button data-q="${esc(q)}">${esc(n)}</button>`).join('');
   $('#mgHackSug').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; sfx('hack');
     if (b.dataset.q === '#pass') return probarPass();
+    if (b.dataset.q === '#cuentas') return misCuentas();
     if (!b.dataset.q) { const t = b.textContent.includes('phishing') ? 'Analiza si esto es phishing:\n' : 'Busca vulnerabilidades en este código:\n'; $('#mgTxtHack').value = t; $('#mgTxtHack').focus(); return; }
     hackear(b.dataset.q);
   };
@@ -629,6 +637,51 @@
     inp.focus();
   }
 
+  // 🔎 Mis cuentas (Maigret): en qué sitios existe un usuario TUYO, para recuperar cuentas. Solo usuarios aprobados por el dueño.
+  async function misCuentas() {
+    if (hiloH.querySelector('.mgCuentas')) return hiloH.querySelector('.mgCuentas').scrollIntoView({ behavior: 'smooth' });
+    const d = document.createElement('div'); d.className = 'mgM ia mgCuentas';
+    d.innerHTML = `<b>&gt; mis_cuentas.exe <small>(Maigret)</small></b><small>Busca en cientos de sitios dónde existe tu usuario, para encontrar cuentas que olvidaste. Solo funciona con usuarios aprobados por el dueño, y cada búsqueda queda registrada.</small><div class="us"></div><div class="agr" hidden style="display:flex;gap:6px"><input type="text" placeholder="agrega un usuario tuyo" autocapitalize="off" spellcheck="false"><button type="button" class="go">＋</button></div><label style="font-size:12.5px"><input type="checkbox" class="comp"> búsqueda completa (3000 sitios, tarda ~10 min)</label><button type="button" class="go buscar" disabled>🔎 Buscar</button><div class="est" style="font-size:13px"></div><ol></ol><button type="button" class="cerrar" style="align-self:flex-start;background:none;border:1px solid rgba(80,170,255,.4);color:#cfe6ff;border-radius:8px;padding:5px 10px">✕ Cerrar</button>`;
+    hiloH.appendChild(d); hiloH.scrollTop = hiloH.scrollHeight;
+    let elegido = '', busq = null;
+    const post = (o) => fetch('/api/maigret', { method: 'POST', headers: cab(), body: JSON.stringify({ chat: CHAT(), ...o }) });
+    const pintar = (j) => {
+      const us = j.usuarios || [];
+      d.querySelector('.agr').hidden = !j.dueno; d.querySelector('.agr').style.display = j.dueno ? 'flex' : 'none';
+      d.querySelector('.us').innerHTML = us.length ? us.map((u) => `<button data-u="${esc(u)}" class="${u === elegido ? 'on' : ''}">@${esc(u)}${j.dueno ? '<i data-x="1">✕</i>' : ''}</button>`).join('') : `<small>${j.dueno ? 'Agrega abajo tus usuarios (los de tus cuentas).' : 'El dueño todavía no aprueba usuarios para tu llave.'}</small>`;
+      d.querySelector('.buscar').disabled = !elegido;
+    };
+    try { const r = await post({ ver: true }); const j = await r.json(); if (!r.ok) throw new Error(j.error); pintar(j); } catch (e) { d.querySelector('.est').textContent = '⚠ ' + (e.message || 'No se pudo cargar.'); }
+    d.querySelector('.us').onclick = async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (e.target.dataset.x) { const r = await post({ quitar: b.dataset.u }); const j = await r.json(); if (elegido === b.dataset.u) elegido = ''; return pintar(j); }
+      elegido = b.dataset.u; d.querySelectorAll('.us button').forEach((x) => x.classList.toggle('on', x === b)); d.querySelector('.buscar').disabled = false; sfx('hack');
+    };
+    d.querySelector('.agr .go').onclick = async () => { const i = d.querySelector('.agr input'); if (!i.value.trim()) return; const r = await post({ agregar: i.value }); const j = await r.json(); if (!r.ok) return aviso(j.error || 'Usuario inválido.'); elegido = i.value.trim().replace(/^@/, ''); i.value = ''; pintar(j); };
+    d.querySelector('.cerrar').onclick = () => { if (busq) busq.abort(); d.remove(); };
+    d.querySelector('.buscar').onclick = async () => {
+      if (busq || !elegido) return;
+      const ol = d.querySelector('ol'), est = d.querySelector('.est'), bt = d.querySelector('.buscar'); ol.innerHTML = ''; bt.disabled = true; bt.textContent = '⏳ Buscando…';
+      busq = new AbortController(); let n = 0; sfx('riser');
+      try {
+        const r = await fetch('/api/maigret', { method: 'POST', headers: cab(), signal: busq.signal, body: JSON.stringify({ chat: CHAT(), usuario: elegido, completo: d.querySelector('.comp').checked }) });
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'No se pudo buscar.'); }
+        const lector = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+        for (;;) {
+          const { value, done } = await lector.read(); if (done) break; buf += dec.decode(value, { stream: true }); let k;
+          while ((k = buf.indexOf('\n')) >= 0) {
+            const l = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (!l) continue; let o; try { o = JSON.parse(l); } catch { continue; }
+            if (o.t === 'hallado') { n++; const li = document.createElement('li'); li.innerHTML = `<b>${esc(o.sitio)}</b> · <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.url.replace(/^https?:\/\//, '').slice(0, 60))}</a>`; ol.appendChild(li); sfx('hack'); }
+            if (o.t === 'ping') est.textContent = `> escaneando… ${o.s} s · ${o.n} encontradas`;
+            if (o.t === 'fin') { est.textContent = `✔ Terminó en ${Math.round(o.ms / 1000)} s: @${o.usuario} aparece en ${o.hallados.length} sitios. Ojo: puede haber cuentas de otras personas con el mismo usuario.`; sfx('mgForja'); }
+            if (o.t === 'error') throw new Error(o.txt);
+          }
+        }
+      } catch (e) { est.textContent = e.name === 'AbortError' ? '(cancelado)' : '⚠ ' + e.message; sfx('error'); }
+      busq = null; bt.disabled = false; bt.textContent = '🔎 Buscar';
+    };
+  }
+
   // Lluvia de código de fondo (solo con la pestaña de hacking abierta)
   let lluviaOn = false;
   function lluvia() {
@@ -654,6 +707,7 @@
   raiz.querySelector('.mgTabs').onclick = (e) => {
     const b = e.target.closest('.mgTab'); if (!b) return;
     if (b.dataset.m) { sfx('denegado'); vibrar([30, 40, 30]); return aviso(`🔧 ${b.dataset.m}: en mantenimiento. Mighty lo está forjando.`); }
+    if (azul && b.dataset.p !== 'hacking') { sfx('denegado'); vibrar([30, 40, 30]); return aviso('🔵 Tu llave azul solo abre 🕶️ Hacking.'); }
     sfx('modo'); pestaña(b.dataset.p);
   };
   $('#mgDesatar').onclick = () => {
@@ -677,8 +731,12 @@
     medirB(); pintarEgo(); corriendo = true; requestAnimationFrame(bucle);
     sfx('riser'); setTimeout(() => sfx('boom'), 900); try { window.SFX && window.SFX.play('drone'); } catch { /* nada */ }
     vibrar([15, 40, 25]);
-    fetch('/api/yo', { method: 'POST', headers: cab(), body: '{}' }).then((r) => r.json()).then((j) => { dueno = !!j.dueno; $('#mgDesatar').hidden = !dueno; if (!dueno) { aviso('⛓ Mighty sigue encadenado para ti: el dueño todavía no te da acceso.', 4200); } }).catch(() => {});
-    calentar('chat');
+    fetch('/api/yo', { method: 'POST', headers: cab(), body: '{}' }).then((r) => r.json()).then((j) => {
+      dueno = !!j.dueno; azul = !dueno && !!j.azul; $('#mgDesatar').hidden = !dueno; raiz.classList.toggle('azul', azul);
+      if (azul) { desatado = false; pintarEgo(); pestaña('hacking'); aviso('🔵 Llave azul: tienes el modo 🕶️ Hacking.', 3600); }
+      else if (!dueno) aviso('⛓ Mighty sigue encadenado para ti: el dueño todavía no te da acceso.', 4200);
+      else calentar('chat');
+    }).catch(() => {});
   }
   function cerrar() {
     if (enLlamada) colgar(); if (ctrl) ctrl.abort(); lluviaOn = false; $('#mgJuegoX').click();
