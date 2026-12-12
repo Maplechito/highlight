@@ -213,6 +213,16 @@
   .arNueva{align-self:center;border:1px solid rgba(57,255,136,.45);background:rgba(10,30,18,.6);color:#d9ffe8;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
   .mgPanel[data-p="arana"] .mgForm textarea{background:rgba(10,6,24,.9);border-color:rgba(57,255,136,.35);color:#f1edff}
   .mgPanel[data-p="arana"] .mgBtn{background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;box-shadow:0 0 22px rgba(57,255,136,.35)}
+  .mgEscoba{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:12px;height:30px;min-width:34px;padding:0 8px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
+  .mgEscoba.seguro{background:#e11d48;border-color:#fb7185;font-size:12px;box-shadow:0 0 16px rgba(225,29,72,.6);animation:mgTiembla .25s 2}
+  @keyframes mgTiembla{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  .mgBarre{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+  .mgBarre i{position:absolute;top:42%;left:-120px;font-style:normal;font-size:84px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:mgBarrer 1.1s cubic-bezier(.5,0,.5,1) forwards}
+  .mgBarre b{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(220,200,170,.8);animation:mgPolvo .9s ease-out forwards}
+  @keyframes mgBarrer{0%{transform:translateX(0) rotate(-25deg)}20%{transform:translateX(25vw) rotate(20deg)}40%{transform:translateX(45vw) rotate(-20deg)}60%{transform:translateX(65vw) rotate(20deg)}80%{transform:translateX(85vw) rotate(-20deg)}100%{transform:translateX(calc(100vw + 140px)) rotate(10deg)}}
+  @keyframes mgPolvo{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  .mgHilo.barrido>*:not(.mgIntro){animation:mgSeVa .6s ease-in forwards}
+  @keyframes mgSeVa{to{transform:translateX(110%) rotate(4deg);opacity:0}}
   .mgMusica{position:relative;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:12px;height:30px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:none;align-items:center;gap:6px}
   #mighty.musicable .mgMusica{display:inline-flex}
   .mgMusica .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.mgMusica .eq u{width:3px;height:3px;background:#22d3ee;text-decoration:none;border-radius:1px}
@@ -269,7 +279,7 @@
   <canvas id="mgFondo"></canvas><img id="mgFoto" alt=""><div class="mgVela"></div><canvas id="mgBrasas"></canvas>
   <div class="mgCadenas">${cadena('izq')}${cadena('der')}</div><div class="mgDestello"></div>
   <div class="mgCapa">
-    <div class="mgTop"><h2 class="mgTitulo">MIGHTY</h2><span class="mgEstado" id="mgEstado">⛓ Encadenado</span><button class="mgMusica" id="mgMusica" aria-pressed="false" title="Música épica"><span class="eq"><u></u><u></u><u></u></span>🎵</button>
+    <div class="mgTop"><h2 class="mgTitulo">MIGHTY</h2><span class="mgEstado" id="mgEstado">⛓ Encadenado</span><button class="mgEscoba" id="mgEscoba" title="Escoba: borra todo el chat y lo que generó">🧹</button><button class="mgMusica" id="mgMusica" aria-pressed="false" title="Música épica"><span class="eq"><u></u><u></u><u></u></span>🎵</button>
       <button class="mgX" id="mgCerrar" aria-label="Cerrar Mighty">✕</button></div>
     <div class="mgEgo">Ego <i><b></b></i><span id="mgEgoN">38%</span><button class="mgSwitch" id="mgDesatar" hidden aria-pressed="false" title="Solo el dueño"><u></u>Desatar</button></div>
     <div class="mgTabs" role="tablist">
@@ -1381,6 +1391,29 @@
   };
 
   // ---------- abrir / cerrar ----------
+  // ---------- 🧹 escoba: borra todo el chat de Mighty y lo que generó (también con la llave azul) ----------
+  {
+    const b = $('#mgEscoba'); let armada = 0;
+    b.onclick = async () => {
+      if (!armada) { armada = setTimeout(() => { armada = 0; b.classList.remove('seguro'); b.textContent = '🧹'; }, 3200); b.classList.add('seguro'); b.textContent = '🧹 ¿Borrar todo?'; sfx('modo'); vibrar(15); return; }
+      clearTimeout(armada); armada = 0; b.classList.remove('seguro'); b.textContent = '🧹';
+      if (araCtrl) araCtrl.abort();
+      let j = {}; try { const r = await fetch('/api/mighty/limpiar', { method: 'POST', headers: cab(), body: JSON.stringify({ chat: CHAT() }) }); j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo limpiar.'); }
+      catch (e) { sfx('denegado'); return aviso('🧹 ' + (e.message || 'No se pudo limpiar.')); }
+      // barrido: la escoba cruza la pantalla, levanta polvo y se lleva los mensajes
+      const capa = document.createElement('div'); capa.className = 'mgBarre'; capa.innerHTML = '<i>🧹</i>';
+      if (!quieto) for (let k = 0; k < 26; k++) { const p = document.createElement('b'); p.style.left = (k / 26 * 100) + 'vw'; p.style.top = (44 + Math.random() * 14) + '%'; p.style.animationDelay = (k / 26 * 1.0) + 's'; p.style.setProperty('--dx', (Math.random() * 120 - 20) + 'px'); p.style.setProperty('--dy', (-Math.random() * 90) + 'px'); capa.appendChild(p); }
+      document.body.appendChild(capa); sfx('hack'); vibrar([10, 30, 10, 30, 10]);
+      raiz.querySelectorAll('.mgHilo:not(#mgAra)').forEach((h) => h.classList.add('barrido'));
+      setTimeout(() => {
+        raiz.querySelectorAll('.mgHilo:not(#mgAra)').forEach((h) => { h.classList.remove('barrido'); [...h.children].forEach((x) => { if (!x.classList.contains('mgIntro')) x.remove(); }); });
+        historial.length = 0; histCod.length = 0; histHack.length = 0; colaCod.length = 0;
+        T.reiniciar(); comida.splice(0); $('#arPega').value = ''; pintarComida(); $('#arDoc').hidden = true; $('#arDoc').innerHTML = ''; $('#arEntrada').hidden = false; $('#arRes').innerHTML = ''; $('#arProcT').textContent = '⚙️ Procesador · en espera'; $('#arBarra').style.width = '0';
+      }, 650);
+      setTimeout(() => capa.remove(), 1300);
+      aviso(`🧹 Listo: borré la plática${j.archivos ? ' y ' + j.archivos + (j.archivos === 1 ? ' archivo generado' : ' archivos generados') : ''}.`, 3000);
+    };
+  }
   function abrir() {
     raiz.classList.add('on'); document.documentElement.style.overflow = 'hidden';
     if (!gl && !quieto) gl = fondoGL(); else if (!gl && quieto) { gl = fondoGL(); if (gl) gl.dibujar(12); }
