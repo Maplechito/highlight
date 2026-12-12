@@ -261,8 +261,24 @@
   @keyframes mgPolvo{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
   .mgHilo.barrido>*:not(.mgIntro){animation:mgSeVa .6s ease-in forwards}
   @keyframes mgSeVa{to{transform:translateX(110%) rotate(4deg);opacity:0}}
-  .mgMusica{position:relative;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:12px;height:30px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:none;align-items:center;gap:6px}
-  #mighty.musicable .mgMusica{display:inline-flex}
+  .mgMusica{position:relative;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:12px;height:30px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  #mgAvisos.on{border-color:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.45)}
+  /* 🎵 reproductor (YouTube oficial): panel grande o mini reproductor flotante */
+  .mgRep{position:fixed;z-index:70;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,94vw);max-height:80vh;display:none;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:rgba(8,6,18,.96);border:1px solid rgba(34,211,238,.4);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px rgba(34,211,238,.18);color:#eef;font:14px/1.4 system-ui,'Segoe UI',sans-serif;backdrop-filter:blur(10px)}
+  .mgRep.on{display:flex}
+  .rpCab{display:flex;align-items:center;gap:6px}.rpCab b{flex:1;font-size:15px}.rpCab button,.rpCtl button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;height:32px;min-width:36px;font:inherit;cursor:pointer}
+  .rpVid{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000 center/cover no-repeat}.rpVid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .rpVid:not(.con)::after{content:'🎵 Busca una canción abajo';position:absolute;inset:0;display:grid;place-items:center;color:#8be9fd;font-weight:800}
+  .rpAhora{display:flex;flex-direction:column;min-width:0}.rpTit{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpAhora small{opacity:.7}
+  .rpCtl{display:flex;gap:6px;justify-content:center}.rpCtl button{flex:1;height:38px;font-size:16px}
+  .rpBus{display:flex;gap:6px}.rpBus input{flex:1;min-width:0;height:38px;border-radius:11px;border:1px solid rgba(34,211,238,.4);background:rgba(0,0,0,.45);color:#fff;padding:0 12px;font:inherit;outline:none}.rpBus button{border:none;border-radius:11px;width:44px;background:linear-gradient(135deg,#0891b2,#7c3aed);color:#fff;font-size:16px;cursor:pointer}
+  .rpLista{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:5px;max-height:34vh}.rpLista:empty{display:none}
+  .rpItem{display:flex;align-items:center;gap:8px;padding:5px;border-radius:10px;background:rgba(255,255,255,.05);cursor:pointer;text-align:left;border:none;color:inherit;font:inherit;width:100%}
+  .rpItem img{width:64px;height:36px;object-fit:cover;border-radius:6px;flex:none}.rpItem span{flex:1;min-width:0;font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rpItem small{opacity:.6;font-size:11px}
+  .rpItem i{font-style:normal;flex:none;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:2px 8px}.rpItem.sonando{background:rgba(34,211,238,.18);outline:1px solid rgba(34,211,238,.5)}
+  .rpHack{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.85}
+  .mgRep.mini{left:auto;right:10px;transform:none;width:224px;padding:6px;gap:5px;bottom:calc(86px + env(safe-area-inset-bottom))}
+  .mgRep.mini .rpBus,.mgRep.mini .rpLista,.mgRep.mini .rpHack,.mgRep.mini .rpCab b{display:none}.mgRep.mini .rpCab{order:3}.mgRep.mini .rpCtl button{height:30px;font-size:14px}.mgRep.mini .rpAhora{font-size:12px}
   .mgMusica .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.mgMusica .eq u{width:3px;height:3px;background:#22d3ee;text-decoration:none;border-radius:1px}
   .mgMusica[aria-pressed=true]{border-color:#22d3ee;box-shadow:0 0 14px rgba(34,211,238,.45)}
   .mgMusica[aria-pressed=true] .eq u{animation:mgEq .5s ease-in-out infinite alternate}.mgMusica .eq u:nth-child(2){animation-delay:.15s!important}.mgMusica .eq u:nth-child(3){animation-delay:.3s!important}
@@ -316,7 +332,7 @@
   <canvas id="mgFondo"></canvas><img id="mgFoto" alt=""><div class="mgVela"></div><canvas id="mgBrasas"></canvas>
   <div class="mgCadenas">${cadena('izq')}${cadena('der')}</div><div class="mgDestello"></div>
   <div class="mgCapa">
-    <div class="mgTop"><h2 class="mgTitulo">MIGHTY</h2><span class="mgEstado" id="mgEstado">⛓ Encadenado</span><button class="mgEscoba" id="mgEscoba" title="Escoba: borra todo el chat y lo que generó">🧹</button><button class="mgMusica" id="mgMusica" aria-pressed="false" title="Música épica"><span class="eq"><u></u><u></u><u></u></span>🎵</button>
+    <div class="mgTop"><h2 class="mgTitulo">MIGHTY</h2><span class="mgEstado" id="mgEstado">⛓ Encadenado</span><button class="mgEscoba" id="mgEscoba" title="Escoba: borra todo el chat y lo que generó">🧹</button><button class="mgEscoba" id="mgAvisos" title="Avisos: te aviso cuando Mighty termine">🔕</button><button class="mgMusica" id="mgMusica" aria-pressed="false" title="Música"><span class="eq"><u></u><u></u><u></u></span>🎵</button>
       <button class="mgX" id="mgCerrar" aria-label="Cerrar Mighty">✕</button></div>
     <div class="mgEgo">Ego <i><b></b></i><span id="mgEgoN">38%</span><button class="mgSwitch" id="mgDesatar" hidden aria-pressed="false" title="Solo el dueño"><u></u>Desatar</button></div>
     <div class="mgTabs" role="tablist">
@@ -706,10 +722,91 @@
   let musicaSi = leer('mg-musica', '1') === '1', panelMusical = false;
   function musicaSegun(p) {
     panelMusical = p === 'hacking' || p === 'arana'; raiz.classList.toggle('musicable', panelMusical);
-    $('#mgMusica').setAttribute('aria-pressed', String(musicaSi && panelMusical));
-    if (panelMusical && musicaSi) { sfx('pararDrone'); Musica.prender(); } else Musica.apagar();
+    $('#mgMusica').setAttribute('aria-pressed', String((musicaSi && panelMusical) || (window.mgRep && window.mgRep.sonando())));
+    if (panelMusical && musicaSi && !(window.mgRep && window.mgRep.sonando())) { sfx('pararDrone'); Musica.prender(); } else Musica.apagar();
   }
-  $('#mgMusica').onclick = () => { musicaSi = !musicaSi; guardar('mg-musica', musicaSi ? '1' : '0'); musicaSegun(panelMusical ? raiz.querySelector('.mgTab[aria-pressed=true]').dataset.p : ''); aviso(musicaSi ? '🎵 Música épica encendida' : '🔇 Música apagada'); };
+  // ======================= 🎵 reproductor: cualquier canción (reproductor oficial de YouTube), con mini reproductor =======================
+  const Rep = (() => {
+    const YT = 'https://www.youtube-nocookie.com', el = document.createElement('div'); el.className = 'mgRep'; el.id = 'mgRep';
+    el.innerHTML = `<div class="rpCab"><b>🎵 Música</b><button type="button" data-a="min" title="Minimizar">▁</button><button type="button" data-a="cerrar" title="Cerrar">✕</button></div>
+      <div class="rpVid"></div><div class="rpAhora"><span class="rpTit">Nada sonando</span><small class="rpSub">Busca cualquier canción</small></div>
+      <div class="rpCtl"><button type="button" data-a="ant" title="Anterior">⏮</button><button type="button" data-a="pp" title="Reproducir o pausar">▶</button><button type="button" data-a="sig" title="Siguiente">⏭</button></div>
+      <form class="rpBus"><input type="search" placeholder="Busca cualquier canción…" aria-label="Buscar canción"><button aria-label="Buscar">🔎</button></form>
+      <div class="rpLista"></div><label class="rpHack"><input type="checkbox"> 🎧 Música épica de Mighty en Hacking y Araña</label>`;
+    document.body.appendChild(el);
+    const q = (x) => el.querySelector(x), vid = q('.rpVid'); let frame = null, cola = [], i = -1, estado = -1, resultados = [];
+    const dur = (d) => (d ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}` : '');
+    const cmd = (f, a = []) => { try { frame && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a }), YT); } catch { /* nada */ } };
+    function pintar() {
+      const c = cola[i]; q('.rpTit').textContent = c ? c.t : 'Nada sonando'; q('.rpSub').textContent = c ? `${i + 1} de ${cola.length}${cola.length > i + 1 ? ' · sigue: ' + cola[i + 1].t.slice(0, 40) : ''}` : 'Busca cualquier canción';
+      q('[data-a=pp]').textContent = estado === 1 ? '⏸' : '▶';
+      $('#mgMusica').setAttribute('aria-pressed', String(estado === 1 || (musicaSi && panelMusical)));
+      el.querySelectorAll('.rpItem').forEach((b) => b.classList.toggle('sonando', !!c && b.dataset.id === c.id));
+      try {
+        if (c && 'mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: c.t, artist: c.c || 'Mighty · Música', artwork: [{ src: `https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }] });
+          navigator.mediaSession.playbackState = estado === 1 ? 'playing' : 'paused';
+        }
+      } catch { /* nada */ }
+    }
+    function poner(k) {
+      if (!cola[k]) return; i = k; const c = cola[i]; estado = -1; Musica.apagar();
+      vid.classList.add('con'); vid.innerHTML = '';
+      frame = document.createElement('iframe'); frame.allow = 'autoplay; encrypted-media; picture-in-picture'; frame.title = c.t; frame.referrerPolicy = 'strict-origin-when-cross-origin';   // YouTube pide saber desde dónde se abre (error 153 sin esto)
+      frame.src = `${YT}/embed/${c.id}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+      frame.onload = () => { try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mg', channel: 'widget' }), YT); } catch { /* nada */ } cmd('addEventListener', ['onStateChange']); cmd('addEventListener', ['onError']); };
+      vid.appendChild(frame); pintar();
+    }
+    const sig = () => { if (i + 1 < cola.length) poner(i + 1); else { estado = 0; pintar(); } };
+    addEventListener('message', (e) => {
+      if (!frame || e.source !== frame.contentWindow) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+      const st = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info && d.info.playerState != null ? d.info.playerState : null;
+      if (st != null && st !== estado) { estado = st; if (st === 0) sig(); pintar(); }
+      if (d.event === 'onError') { aviso('🎵 Esa no se deja poner aquí; paso a la siguiente.', 2600); sig(); }
+    });
+    try {
+      navigator.mediaSession.setActionHandler('play', () => cmd('playVideo')); navigator.mediaSession.setActionHandler('pause', () => cmd('pauseVideo'));
+      navigator.mediaSession.setActionHandler('nexttrack', sig); navigator.mediaSession.setActionHandler('previoustrack', () => poner(Math.max(0, i - 1)));
+    } catch { /* nada */ }
+    async function buscar(t) {
+      const L = q('.rpLista'); L.innerHTML = '<small style="opacity:.7;padding:6px">🔎 Buscando…</small>';
+      try {
+        const r = await fetch('/api/musica/buscar', { method: 'POST', headers: cab(), body: JSON.stringify({ q: t }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error);
+        resultados = j.canciones;
+        L.innerHTML = resultados.length ? resultados.map((c, k) => `<button type="button" class="rpItem" data-k="${k}" data-id="${esc(c.id)}"><img src="https://i.ytimg.com/vi/${esc(c.id)}/mqdefault.jpg" alt="" loading="lazy"><span>${esc(c.t)}<br><small>${dur(c.d)}</small></span><i data-mas="1" title="Agregar a la fila">＋</i></button>`).join('') : '<small style="opacity:.7;padding:6px">No encontré nada.</small>';
+        pintar();
+      } catch (err) { L.innerHTML = `<small style="color:#fca5a5;padding:6px">${esc(err.message || 'No pude buscar.')}</small>`; }
+    }
+    q('.rpBus').onsubmit = (e) => { e.preventDefault(); const t = q('.rpBus input').value.trim(); if (t.length > 1) { buscar(t); q('.rpBus input').blur(); } };
+    q('.rpLista').onclick = (e) => {
+      const b = e.target.closest('.rpItem'); if (!b) return; const c = resultados[+b.dataset.k]; if (!c) return;
+      if (e.target.closest('[data-mas]')) { cola.push(c); if (i < 0) poner(0); else { aviso(`➕ En la fila: ${c.t.slice(0, 40)}`, 1800); pintar(); } return; }
+      cola.splice(i + 1, 0, c); poner(i + 1);
+    };
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-a]'); if (!b) { if (el.classList.contains('mini') && e.target.closest('.rpAhora')) el.classList.remove('mini'); return; }
+      const a = b.dataset.a;
+      if (a === 'pp') { if (!cola[i]) return q('.rpBus input').focus(); cmd(estado === 1 ? 'pauseVideo' : 'playVideo'); }
+      else if (a === 'sig') sig(); else if (a === 'ant') poner(Math.max(0, i - 1));
+      else if (a === 'min') el.classList.toggle('mini');
+      else if (a === 'cerrar') { if (estado === 1 || estado === 3) { el.classList.add('mini'); aviso('🎵 Sigue sonando en el mini reproductor. Para apagarla, pausa y ciérralo.', 3200); } else { el.classList.remove('on', 'mini'); vid.innerHTML = ''; vid.classList.remove('con'); frame = null; estado = -1; pintar(); } }
+    });
+    const hack = q('.rpHack input'); hack.checked = musicaSi;
+    hack.onchange = () => { musicaSi = hack.checked; guardar('mg-musica', musicaSi ? '1' : '0'); musicaSegun(panelMusical ? raiz.querySelector('.mgTab[aria-pressed=true]').dataset.p : ''); };
+    return { abrir: () => { el.classList.add('on'); el.classList.remove('mini'); if (!cola.length) setTimeout(() => q('.rpBus input').focus(), 120); }, sonando: () => estado === 1 || estado === 3 };
+  })();
+  window.mgRep = Rep; $('#mgMusica').onclick = () => { sfx('modo'); Rep.abrir(); };
+  // ======================= 🔔 avisos: te avisa al celular cuando Mighty termina (aunque cierres la app) =======================
+  const pintarAvisos = () => { const p = 'Notification' in window ? Notification.permission : 'denied', b = $('#mgAvisos'); b.textContent = p === 'granted' ? '🔔' : '🔕'; b.classList.toggle('on', p === 'granted'); b.title = p === 'granted' ? 'Avisos activados' : 'Activar avisos'; };
+  $('#mgAvisos').onclick = async () => {
+    if (!('Notification' in window)) return aviso('📲 Este navegador no deja mandar avisos aquí. Crea el acceso directo y ábrelo desde ahí.', 4600);
+    if (Notification.permission === 'denied') return aviso('🔕 Los avisos están bloqueados. Toca el candado 🔒 junto a la dirección → Notificaciones → Permitir.', 5600);
+    if (Notification.permission === 'default') { const r = await Notification.requestPermission(); pintarAvisos(); if (r !== 'granted') return aviso('🔕 Sin avisos por ahora.'); }
+    try { if (HK.suscribir) await HK.suscribir(); } catch { /* nada */ }
+    pintarAvisos(); sfx('modo'); vibrar([10, 30, 10]); aviso('🔔 Listo: te aviso cuando Mighty termine algo que tarde, aunque cierres la app.', 3800);
+    try { if (HK.notificar) HK.notificar('🔔 Avisos de Mighty activados', 'Así te van a llegar.'); } catch { /* nada */ }
+  };
+  pintarAvisos();
 
   // ======================= 🕷️ ARAÑA =======================
   const VERDE = '#39ff88', dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -983,11 +1080,11 @@
       riel.querySelectorAll('.arPg.on').forEach((x) => x.classList.remove('on'));
       card.classList.add('on'); st.carta = card; const enfocar = () => {};   // la cámara ya sigue a la araña sola
       st.modo = 'leer'; sp.mirar = null; job.info(card.dataset.info);
-      const prisa = job.rapido ? 99 : job.cola.length; sp.rapida = job.rapido ? 230 : prisa > 4 ? 190 : 140;
+      const prisa = job.rapido ? 99 : job.cola.length; sp.rapida = job.rapido ? 380 : prisa > 8 ? 260 : prisa > 4 ? 190 : 140;
       const ex = 0.2 + Math.random() * 0.6;
       await ir(() => { const r = rel(card); return [r.x + r.w * ex, r.y + 10]; }, 1500);
       let ws = [...card.querySelectorAll('.arW.k')].filter((w) => w.offsetTop + w.offsetHeight < card.clientHeight - 8);
-      const cuantas = job.rapido ? 7 : prisa > 6 ? 10 : prisa > 2 ? 13 : 16;
+      const cuantas = job.rapido ? 1 : prisa > 15 ? 3 : prisa > 8 ? 5 : prisa > 4 ? 8 : prisa > 2 ? 12 : 16;
       if (ws.length > cuantas) { const sal = [], paso = ws.length / cuantas; for (let i = 0; i < cuantas; i++) sal.push(ws[Math.min(ws.length - 1, Math.floor(i * paso + Math.random() * paso))]); ws = [...new Set(sal)]; }
       if (!ws.length) {   // foto o página sin texto: la escanea renglón por renglón en zigzag
         const filas = prisa > 2 ? 3 : 5; st.scan = { el: card, f: 0.05, obj: 0.05 };
@@ -1133,7 +1230,7 @@
         const gq = grupos[o.k]; if (!gq) return;
         if (o.total) barra(0.14 + 0.3 * ((o.k - 1 + o.n / o.total) / nF));
         const conPal = Array.isArray(o.pal) && o.pal.length;
-        if (!((conPal && gq.conPal < 8) || gq.cartas < 6)) return;
+        if (gq.cartas >= 40) return;   // la araña camina por todas las hojas
         const c = cartaDe(o, gq); gq.cartas++; if (conPal) gq.conPal++;
         $('#arRiel').appendChild(c); job.cola.push(c);
         if (job.cola.length === 1 && !info) job.info(c.dataset.info);
@@ -1177,7 +1274,7 @@
       if (fin.t === 'fin') throw new DOMException('parado', 'AbortError');
       if (fin.bruto || fin.md) { const b2 = fin.bruto || fin.md; if (b2.startsWith(crudo.slice(0, 200))) crudo = b2; }
       terminado = true; apuro = true; job.rapido = true; const tF = Date.now();   // la araña termina su camino y la tinta termina de caer
-      while ((job.cola.length || job.leyendo || lanzado < crudo.trimEnd().length || enVuelo > 0) && Date.now() - tF < 14000 && !araCtrl.signal.aborted) await dormir(120);
+      while ((job.cola.length || job.leyendo || lanzado < crudo.trimEnd().length || enVuelo > 0) && Date.now() - tF < 180000 && !araCtrl.signal.aborted) { if (job.cola.length) fase(`🕷️ Terminando de recorrer · faltan ${job.cola.length} hojas`); await dormir(120); }
       job.vivo = false; T.st.modo = 'quieta'; T.st.laser = T.st.scan = null; clearInterval(tinta);
       barra(1); sfx('mgForja'); vibrar([20, 40, 30]);
       doc.classList.remove('teje'); pintarDoc(true); doc.scrollTo({ top: 0, behavior: 'smooth' });

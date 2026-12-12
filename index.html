@@ -66,6 +66,7 @@ p{color:#a9b9e0;font-size:13.5px;margin:16px 4px 4px}
 <h1 class="e" style="--i:1">Highlight</h1>
 <div class="e" style="--i:2"><a class="b no" id="on" href="#">Buscando a Highlight…</a></div>
 <div class="e" style="--i:3"><a class="b sec" id="peach" href="monito.html">🍑 Peach, mi monito</a></div>
+<div class="e" style="--i:4"><a class="b sec" id="app" href="#" hidden>📲 Crear acceso directo</a></div>
 <div class="e" style="--i:4"><a class="b sec" id="off" href="offline.html">📥 Instalar sin internet</a></div>
 <p class="e" style="--i:5" id="m">Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.</p></main>
 <script>
@@ -77,13 +78,21 @@ if(listo) off.textContent='📴 Usar sin internet';
 var guardando=false; function guardarApp(){ if(guardando || !('serviceWorker' in navigator)) return; guardando=true; navigator.serviceWorker.register('sw.js'); }
 setTimeout(guardarApp,15000);
 var m=document.getElementById('m'), hallado=false, vez=0;
-var barra=u=>u.replace(/\/?$/,'/'), conClave=u=>u+(K?'?k='+K:'');
+var MIGHTY=/[?&]mighty=1\b/.test(location.search);
+var barra=u=>u.replace(/\/?$/,'/'), conClave=u=>u+(K?'?k='+K:'')+(MIGHTY?(K?'&':'?')+'mighty=1':'');
+// 📲 acceso directo (instalar como app)
+var app=document.getElementById('app'), pide=null, solo=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); pide=e; if(!solo) app.hidden=false; });
+addEventListener('appinstalled',function(){ app.textContent='✅ Acceso directo creado'; });
+if(!solo){ app.hidden=false; if(/instalar/.test(location.hash)){ guardarApp(); app.classList.add('ya'); } }
+app.onclick=function(ev){ ev.preventDefault(); if(pide){ pide.prompt(); pide.userChoice.then(function(r){ if(r.outcome==='accepted') app.textContent='✅ Listo: búscalo en tu pantalla'; }); pide=null; return; }
+  m.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'En iPhone: abre esta página en Safari, toca Compartir (el cuadrito con flecha) y luego "Agregar a inicio".':'Toca el menú ⋮ de Chrome y luego "Instalar app" o "Agregar a la pantalla principal".'; };
 // ✨ mientras busca, la aurora se aviva; cuando lo encuentra, chispas y una ola de luz cruza el cielo
 var E=window.EPICO||null; function buscando(si){ document.body.classList.toggle('ocupado',si); }
 function festejo(){ try{ if(!E) return; E.fondo.pulso(); setTimeout(function(){ E.chispas(on,{n:30,color:E.PALETA,fuerza:1.05,gravedad:.05}); },120); }catch(e){} }
 function pedir(url,ms,op){ var c=new AbortController(), t=setTimeout(()=>c.abort(),ms); return fetch(url,Object.assign({signal:c.signal,cache:'no-store'},op)).then(r=>r.json()).finally(()=>clearTimeout(t)); }
 function vivo(u){ return pedir(u+'api/vivo',10000).then(v=>{ if(!v.ok) throw 0; return u; }); }
-function entrar(u){ hallado=true; on.href=conClave(u); on.textContent='✨ Entrar a Highlight'; on.classList.remove('no','duda'); on.classList.add('ya'); buscando(false); festejo(); m.textContent='Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.'; try{ localStorage.setItem('hl-url',u); }catch(e){} guardarApp(); }
+function entrar(u){ hallado=true; on.href=conClave(u); if(MIGHTY){ setTimeout(function(){ location.href=on.href; },700); } on.textContent='✨ Entrar a Highlight'; on.classList.remove('no','duda'); on.classList.add('ya'); buscando(false); festejo(); m.textContent='Sin internet funciona un modelo pequeño dentro de tu celular. Con internet usas el Highlight completo.'; try{ localStorage.setItem('hl-url',u); }catch(e){} guardarApp(); }
 async function buscar(){
   vez++; if(vez===1) buscando(true);
   var anterior; try{ anterior=localStorage.getItem('hl-url'); }catch(e){}
