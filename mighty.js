@@ -12,6 +12,8 @@
   const sfx = (n, op) => { try { window.SFX && window.SFX.play(n, op); } catch { /* sin sonido */ } };
   const vibrar = (p) => { try { HK.vibrar ? HK.vibrar(p) : navigator.vibrate && navigator.vibrate(p); } catch { /* nada */ } };
   const cab = () => (HK.cab ? HK.cab() : { 'Content-Type': 'application/json' });
+  // mueve SOLO el hilo que contiene al elemento (scrollIntoView también movía la ventana de Mighty y la dejaba trabada)
+  const verEn = (el) => { if (!el) return; const h = el.closest('.mgHilo'); if (!h) return; h.scrollBy({ top: el.getBoundingClientRect().top - h.getBoundingClientRect().top - 8, behavior: 'smooth' }); };
   const leer = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } };
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* nada */ } };
 
@@ -137,7 +139,7 @@
   .vpAcc .si{background:linear-gradient(135deg,#ffb020,#ff6a00);color:#1a0b00}
   .vpShow{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}.vpShow header{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#111;color:#fff;font-weight:800}.vpShow header span{flex:1}.vpShow header button{border:none;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font:inherit}.vpShow iframe{flex:1;border:0;width:100%}
 
-  /* ---------- 🕷️ Araña IQ: taller con camino vertical, hoja grande y procesador ---------- */
+  /* ---------- 🕷️ Araña IQ: escenario grande (la hoja que lee), procesador y ventanita con el documento que se arma ---------- */
   .mgPanel[data-p="arana"]{position:relative;background:radial-gradient(ellipse at 50% -10%,rgba(124,58,237,.24),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(57,255,136,.07),transparent 55%),rgba(5,3,12,.93)}
   .mgPanel[data-p="arana"] .mgHilo,.mgPanel[data-p="arana"] .mgPie{position:relative;z-index:1}
   #mgAra [hidden]{display:none!important}
@@ -145,74 +147,85 @@
   .arTop{display:flex;align-items:center;gap:8px;flex:none}
   .arTop canvas{width:44px;height:36px;flex:none}
   .arTop h3{flex:1;margin:0;font-size:19px;letter-spacing:.16em;font-weight:900;color:#ede9fe;text-shadow:0 0 16px rgba(167,139,250,.8)}
-  .arTop h3 b{color:#39ff88;text-shadow:0 0 12px #39ff88}
-  .arModoBtn{display:flex;align-items:center;gap:6px;border:1px solid rgba(57,255,136,.45);background:rgba(10,30,18,.6);color:#d9ffe8;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .arTop h3 b{color:#6dff7a;text-shadow:0 0 12px #6dff7a}
+  .arModoBtn{display:flex;align-items:center;gap:6px;border:1px solid rgba(109,255,122,.45);background:rgba(10,30,18,.6);color:#d9ffe8;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
   .arModoBtn .arFl{transition:transform .25s}.arModoBtn[aria-expanded=true] .arFl{transform:rotate(180deg)}
   .arModo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none;overflow:hidden;max-height:70px;transition:max-height .3s ease,opacity .25s,margin .3s}
   .arModo.cerrado{max-height:0;opacity:0;margin-top:-10px;pointer-events:none}
   .arModo button{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:12px;border:1px solid rgba(167,139,250,.3);background:rgba(10,6,24,.75);color:#d8d2f5;font:inherit;cursor:pointer}
   .arModo button b{font-size:13px}.arModo button small{font-size:10.5px;opacity:.7}
-  .arModo button[aria-pressed=true]{background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(57,255,136,.35)}
-  .arTaller{position:relative;display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-rows:minmax(300px,47vh) 86px;gap:8px;flex:none}
-  .arCamino{position:relative;overflow:hidden;border-radius:14px;background:#000;border:1px solid rgba(57,255,136,.2)}
-  .arRiel{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:24px;padding:84px 0 220px;will-change:transform}
-  .arPg{position:relative;flex:none;width:90px;height:116px;border-radius:4px;background:#050505;box-shadow:0 0 0 1px rgba(255,255,255,.08);opacity:.42;transform:scale(.9);transition:opacity .5s,transform .5s,box-shadow .5s;overflow:hidden;animation:arPop .4s ease-out}
-  .arPg.on{opacity:1;transform:none;box-shadow:0 0 0 1px rgba(109,255,122,.6),0 0 18px rgba(109,255,122,.25)}
+  .arModo button[aria-pressed=true]{background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(109,255,122,.35)}
+  .arTaller{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44%;grid-template-rows:minmax(340px,54vh) 38px 156px;gap:8px;flex:none}
+  .arTaller.trabajando{grid-template-rows:minmax(340px,54vh) 156px}
+  .arTaller.trabajando .arLink{display:none}
+  .arEsc{grid-column:1/3;position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(109,255,122,.22)}
+  .arCamino{position:absolute;inset:0;overflow:hidden;background:#000}
+  .arRiel{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:30px;padding:18px 0 340px;will-change:transform}
+  .arPg{position:relative;flex:none;width:calc(100% - 22px);border-radius:4px;background:#050505;box-shadow:0 0 0 1px rgba(255,255,255,.08);opacity:.5;transition:opacity .5s,box-shadow .5s;overflow:hidden;animation:arPop .4s ease-out}
+  .arPg.img{aspect-ratio:.773}
+  .arPg.on{opacity:1;box-shadow:0 0 0 1px rgba(109,255,122,.55),0 0 26px rgba(109,255,122,.18)}
+  .arPg.leida{opacity:.5}
   .arPg.img::before{content:'';position:absolute;inset:0;background:var(--img) center/cover no-repeat;filter:invert(.93) hue-rotate(180deg) contrast(1.15) brightness(.9)}
-  .arPg.leida{opacity:.6;transform:scale(.94)}.arPg.leida::after{content:'✓';position:absolute;right:3px;top:1px;font-size:11px;color:#059669;font-weight:900}
-  .arPg.txt{padding:6px 6px;color:#a3a3a3;font-size:6.3px;line-height:1.5;text-align:justify;hyphens:auto}
-  .arPg.txt h6{margin:0 0 3px;font-size:7.4px;line-height:1.2;color:#e5e5e5;text-align:center}
-  .arMini{height:38px;margin:-6px -6px 4px;background:center/cover no-repeat;filter:invert(.93) hue-rotate(180deg)}
+  .arPg.txt{padding:16px 16px 28px;color:#a3a3a3;font-size:11.5px;line-height:1.75;text-align:justify;hyphens:auto}
+  .arPg.txt h6{margin:0 0 10px;font-size:14px;line-height:1.3;color:#e5e5e5;text-align:center}
+  .arMini{height:120px;margin:-16px -16px 12px;background:center/cover no-repeat;filter:invert(.93) hue-rotate(180deg)}
   .arW{border-radius:2px;transition:background .25s,color .25s,box-shadow .25s}
-  .arPg.txt .arW.on{background:#6dff7a;color:#031a08;box-shadow:0 0 6px #6dff7a}
+  .arPg.txt .arW.on{background:#6dff7a;color:#031a08;box-shadow:0 0 8px #6dff7a}
   .arPg.txt .arW.mor{outline:1px solid #b48cff;color:#e9dcff}
+  .arPg.txt.leida .arW.on{background:transparent;color:#6dff7a;box-shadow:none;outline:1px solid rgba(109,255,122,.7)}
   .arW.caja{position:absolute;z-index:1}.arW.caja.on{background:#6dff7a;box-shadow:0 0 8px #6dff7a}.arW.caja.mor{box-shadow:0 0 0 1px #b48cff}
   .arPg.leida .arW.caja.on{background:transparent;box-shadow:0 0 0 1px #6dff7a}
-  .arPg em{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2;white-space:nowrap;font:800 7.5px ui-monospace,Consolas,monospace;color:#d9ffe0;background:#0a0a0a;border:1px solid rgba(109,255,122,.5);padding:0 5px;border-radius:999px}
-  .arDer{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .arHoja{position:relative;flex:1;min-height:0;border-radius:10px;background:linear-gradient(#fdfcff,#f1effa);color:#221c3a;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(167,139,250,.3);overflow:hidden;transition:box-shadow .2s}
-  .arHoja.sobre,.arHoja.come{box-shadow:0 0 0 2px #39ff88,0 0 28px rgba(57,255,136,.45),0 10px 30px rgba(0,0,0,.55)}
-  .arEntrada{position:absolute;inset:0;display:flex;flex-direction:column}
-  .arInvita{position:absolute;inset:0 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;text-align:center;pointer-events:none;color:#4c4470;transition:opacity .2s}
-  .arInvita i{font-style:normal;font-size:34px;filter:drop-shadow(0 4px 8px rgba(91,33,182,.3))}.arInvita b{font-size:15px;line-height:1.25;color:#2e1065}.arInvita small{font-size:11.5px;line-height:1.35;opacity:.8}
+  .arPg em{position:absolute;right:8px;top:6px;z-index:2;font-style:normal;font:800 9px ui-monospace,Consolas,monospace;color:#9dffc4;opacity:.8}
+  .arProcT{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 11px ui-monospace,Consolas,monospace;color:#d9ffe0;background:#070707;border:1px solid rgba(109,255,122,.55);padding:3px 12px;border-radius:999px;box-shadow:0 0 14px rgba(109,255,122,.2)}
+  .arTaller:not(.trabajando) .arProcT{display:none}
+  .arStop{position:absolute;right:8px;top:8px;z-index:6;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;border-radius:9px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer}
+  .arBarra{position:absolute;left:0;bottom:0;height:3px;width:0;z-index:6;background:linear-gradient(90deg,#6d28d9,#6dff7a);box-shadow:0 0 10px #6dff7a;transition:width .5s}
+  .arEntrada{position:absolute;inset:0;background:linear-gradient(#fdfcff,#f1effa);color:#221c3a;transition:box-shadow .2s}
+  .arEntrada.sobre{box-shadow:inset 0 0 0 3px #6dff7a}
+  .arInvita{position:absolute;inset:0 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px;text-align:center;pointer-events:none;color:#4c4470;transition:opacity .2s}
+  .arInvita i{font-style:normal;font-size:44px;filter:drop-shadow(0 4px 8px rgba(91,33,182,.3))}.arInvita b{font-size:18px;line-height:1.25;color:#2e1065}.arInvita small{font-size:12.5px;line-height:1.4;opacity:.8;max-width:280px}
   .arEntrada.lleno .arInvita{opacity:0}
-  .arEntrada textarea{position:absolute;left:0;right:0;top:0;bottom:44px;width:100%;height:auto;max-height:none;min-height:0;border:none;background:transparent;resize:none;outline:none;padding:12px;font:13px/1.45 system-ui,sans-serif;color:#221c3a}
+  .arEntrada textarea{position:absolute;left:0;right:0;top:0;bottom:44px;width:100%;height:auto;max-height:none;min-height:0;box-sizing:border-box;border:none;background:transparent;resize:none;outline:none;padding:14px;font:14px/1.5 system-ui,sans-serif;color:#221c3a}
   .arHerr{position:absolute;left:0;right:0;bottom:0;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:6px;border-top:1px solid #e6e2f3;background:rgba(255,255,255,.75)}
   .arIco{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:9px;background:#ede9fe;font-size:15px;cursor:pointer}
   .arIco input{position:absolute;inset:0;opacity:0;cursor:pointer}
   .arChips{display:flex;gap:5px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
-  .arChip{flex:none;display:flex;align-items:center;gap:4px;max-width:150px;padding:3px 4px 3px 7px;border-radius:999px;background:#f5f3ff;border:1px solid #ddd6fe;color:#2e1065;font-size:11px;animation:arPop .35s cubic-bezier(.2,1.6,.4,1)}
+  .arChip{flex:none;display:flex;align-items:center;gap:4px;max-width:170px;padding:3px 4px 3px 7px;border-radius:999px;background:#f5f3ff;border:1px solid #ddd6fe;color:#2e1065;font-size:11px;animation:arPop .35s cubic-bezier(.2,1.6,.4,1)}
   .arChip img{width:18px;height:18px;border-radius:5px;object-fit:cover}.arChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .arChip button{flex:none;border:none;background:#ddd6fe;color:#4c1d95;border-radius:50%;width:17px;height:17px;font-size:9px;cursor:pointer}
   @keyframes arPop{from{transform:scale(.4);opacity:0}}
-  .arLink{display:flex;align-items:center;gap:6px;height:38px;flex:none;padding:0 4px 0 10px;border-radius:12px;background:rgba(10,6,24,.88);border:1px solid rgba(57,255,136,.3)}
+  .arLink{grid-column:1/3;display:flex;align-items:center;gap:6px;height:38px;padding:0 4px 0 10px;border-radius:12px;background:rgba(10,6,24,.88);border:1px solid rgba(109,255,122,.3)}
   .arLink input{flex:1;min-width:0;border:none;background:transparent;color:#e8fff1;font:inherit;font-size:13px;outline:none}
   .arLink button{border:none;background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;border-radius:9px;width:30px;height:30px;font-weight:900;cursor:pointer}
-  .arDoc{position:absolute;inset:0;overflow-y:auto;padding:12px 12px 34px;font:11.5px/1.5 system-ui,"Segoe UI",sans-serif;color:#221c3a;scrollbar-width:thin;--ac:#5b21b6;--ac2:#059669}
+  .arProc{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(6,20,12,.92),rgba(4,8,14,.92));border:1px solid rgba(109,255,122,.25);box-shadow:inset 0 0 24px rgba(109,255,122,.08)}
+  .arProc small{position:absolute;left:10px;top:7px;font:800 9.5px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#9dffc4;opacity:.75}
+  .arHoja{position:relative;border-radius:10px;background:linear-gradient(#fdfcff,#f1effa);color:#221c3a;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(167,139,250,.3);overflow:hidden;cursor:zoom-in;transition:box-shadow .2s}
+  .arHoja.come{box-shadow:0 0 0 2px #6dff7a,0 0 22px rgba(109,255,122,.45)}
+  .arHoja.grande{position:absolute;left:0;right:0;top:0;bottom:164px;z-index:8;cursor:zoom-out;animation:arPop .25s ease-out}
+  .arDocT{position:absolute;left:0;right:0;top:0;height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font:800 9.5px system-ui,sans-serif;color:#5b21b6;background:rgba(237,233,254,.92);border-bottom:1px solid #e6e2f3;z-index:1}
+  .arDocT small{font-weight:600;opacity:.7}
+  .arDoc{position:absolute;inset:20px 0 0 0;overflow-y:auto;padding:8px 9px 20px;font:8.5px/1.45 system-ui,"Segoe UI",sans-serif;color:#221c3a;scrollbar-width:none;--ac:#5b21b6;--ac2:#059669}
+  .arHoja.grande .arDoc{font-size:12.5px;padding:14px 16px 34px}
   .arDoc.serif{font-family:Georgia,"Times New Roman",serif}
   .arDoc h1,.arDoc h2,.arDoc h3,.arDoc h4{color:var(--ac);line-height:1.2;margin:.7em 0 .3em}
-  .arDoc h1{font-size:16px;border-bottom:2px solid var(--ac2);padding-bottom:3px}.arDoc h2{font-size:13.5px}.arDoc h3,.arDoc h4{font-size:12px}
-  .arDoc p,.arDoc li{margin:.25em 0}.arDoc ul,.arDoc ol{padding-left:16px;margin:.3em 0}
-  .arDoc blockquote{margin:.4em 0;padding:4px 8px;border-left:3px solid var(--ac);background:rgba(91,33,182,.07);border-radius:0 6px 6px 0}
-  .arDoc pre,.arDoc code{white-space:pre-wrap;font-size:10.5px;background:#f1effa;border-radius:6px}
-  .arDoc .arEspera{color:#8b83ad;text-align:center;margin-top:40%}
-  .arDoc .cur{display:inline-block;width:6px;height:12px;background:var(--ac2);vertical-align:-2px;animation:arCursor 1s steps(1) infinite}
+  .arDoc h1{font-size:1.45em;border-bottom:2px solid var(--ac2);padding-bottom:2px}.arDoc h2{font-size:1.22em}.arDoc h3,.arDoc h4{font-size:1.06em}
+  .arDoc p,.arDoc li{margin:.25em 0}.arDoc ul,.arDoc ol{padding-left:1.4em;margin:.3em 0}
+  .arDoc blockquote{margin:.4em 0;padding:.3em .7em;border-left:3px solid var(--ac);background:rgba(91,33,182,.07);border-radius:0 6px 6px 0}
+  .arDoc pre,.arDoc code{white-space:pre-wrap;font-size:.92em;background:#f1effa;border-radius:5px}
+  .arDoc .arEspera{color:#8b83ad;text-align:center;margin-top:28%;font-size:10px}
+  .arDoc .cur{display:inline-block;width:.55em;height:1.05em;background:var(--ac2);vertical-align:-2px;animation:arCursor 1s steps(1) infinite}
   @keyframes arCursor{50%{opacity:0}}
-  .arDoc.teje::after{content:'🕸️ Tejiendo tu diseño…';position:sticky;bottom:-34px;display:block;margin:12px -12px -34px;padding:8px;text-align:center;font:800 12px system-ui;color:#fff;background:linear-gradient(90deg,#6d28d9,#059669,#6d28d9);background-size:200% 100%;animation:arBrillo 1.2s linear infinite}
+  .arDoc.teje::after{content:'🕸️ Tejiendo tu diseño…';position:sticky;bottom:-20px;display:block;margin:10px -9px -20px;padding:5px;text-align:center;font:800 10px system-ui;color:#fff;background:linear-gradient(90deg,#6d28d9,#059669,#6d28d9);background-size:200% 100%;animation:arBrillo 1.2s linear infinite}
   @keyframes arBrillo{to{background-position:-200% 0}}
-  .arProc{grid-column:1/3;position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(6,20,12,.92),rgba(4,8,14,.92));border:1px solid rgba(57,255,136,.25);box-shadow:inset 0 0 24px rgba(57,255,136,.08)}
-  .arProcT{position:absolute;left:10px;top:6px;right:74px;font-size:11px;font-weight:800;color:#9dffc4;letter-spacing:.02em;text-shadow:0 0 8px rgba(57,255,136,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .arStop{position:absolute;right:8px;top:5px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;border-radius:9px;padding:2px 9px;font:inherit;font-size:11px;cursor:pointer;z-index:6}
-  .arBarra{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#6d28d9,#39ff88);box-shadow:0 0 10px #39ff88;transition:width .5s}
-  .arCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-  .arVuela{position:absolute;z-index:7;pointer-events:none;font-size:12px;font-weight:800;color:#031a08;background:#6dff7a;padding:3px 9px;border-radius:8px;box-shadow:0 0 18px rgba(109,255,122,.8);white-space:nowrap}
+  .arCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+  .arVuela{position:absolute;z-index:9;pointer-events:none;font-size:12px;font-weight:800;color:#031a08;background:#6dff7a;padding:3px 9px;border-radius:8px;box-shadow:0 0 18px rgba(109,255,122,.8);white-space:nowrap}
   .arRes{display:flex;flex-direction:column;gap:8px;flex:none}.arRes:empty{display:none}
-  .arResC{padding:10px 12px;border-radius:16px;background:rgba(7,4,16,.88);border:1px solid rgba(57,255,136,.3);animation:mgEntra .4s ease-out}
+  .arResC{padding:10px 12px;border-radius:16px;background:rgba(7,4,16,.88);border:1px solid rgba(109,255,122,.3);animation:mgEntra .4s ease-out}
   .arWord{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border-radius:12px;background:rgba(43,87,154,.25);border:1px solid rgba(96,165,250,.4);color:#dbeafe;text-decoration:none;font-size:13px}
   .arWord b{display:block}.arWord small{opacity:.75}
-  .arNueva{align-self:center;border:1px solid rgba(57,255,136,.45);background:rgba(10,30,18,.6);color:#d9ffe8;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
-  .mgPanel[data-p="arana"] .mgForm textarea{background:rgba(10,6,24,.9);border-color:rgba(57,255,136,.35);color:#f1edff}
-  .mgPanel[data-p="arana"] .mgBtn{background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;box-shadow:0 0 22px rgba(57,255,136,.35)}
+  .arNueva{align-self:center;border:1px solid rgba(109,255,122,.45);background:rgba(10,30,18,.6);color:#d9ffe8;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+  .mgPanel[data-p="arana"] .mgForm textarea{background:rgba(10,6,24,.9);border-color:rgba(109,255,122,.35);color:#f1edff}
+  .mgPanel[data-p="arana"] .mgBtn{background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;box-shadow:0 0 22px rgba(109,255,122,.35)}
   .mgEscoba{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:12px;height:30px;min-width:34px;padding:0 8px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
   .mgEscoba.seguro{background:#e11d48;border-color:#fb7185;font-size:12px;box-shadow:0 0 16px rgba(225,29,72,.6);animation:mgTiembla .25s 2}
   @keyframes mgTiembla{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
@@ -330,19 +343,20 @@
         <div class="arTop"><canvas id="arLogo" width="176" height="144"></canvas><h3>ARAÑA <b>IQ</b></h3><button type="button" class="arModoBtn" id="arModoBtn" aria-expanded="false" aria-controls="arModo"><span class="arModoL">🧠 Auto</span><span class="arFl">▾</span></button></div>
         <div class="arModo cerrado" id="arModo"><button type="button" data-a="auto" aria-pressed="true"><b>🧠 Auto</b><small>Ella decide</small></button><button type="button" data-a="resumir" aria-pressed="false"><b>📝 Resumir</b><small>Con tu estilo</small></button><button type="button" data-a="resolver" aria-pressed="false"><b>✅ Resolver</b><small>Hojas y tareas</small></button></div>
         <div class="arTaller" id="arTaller">
-          <div class="arCamino" id="arCamino"><div class="arRiel" id="arRiel"></div></div>
-          <div class="arDer">
-            <div class="arHoja" id="arHoja">
-              <div class="arEntrada" id="arEntrada">
-                <div class="arInvita"><i>📄</i><b>Pon aquí lo que quieres procesar</b><small>Pega tu texto aquí, o sube con 📎 tu PDF, Word, libro, foto de hoja o video</small></div>
-                <textarea id="arPega" aria-label="Texto que quieres procesar"></textarea>
-                <div class="arHerr"><label class="arIco" title="Subir archivos">📎<input type="file" id="arFile" multiple accept=".pdf,.docx,.pptx,.epub,.txt,.md,image/*,video/*,audio/*,.mkv,.opus"></label><label class="arIco" title="Tomar foto de una hoja">📷<input type="file" id="arCam" accept="image/*" capture="environment"></label><div class="arChips" id="arChips"></div></div>
-              </div>
-              <div class="arDoc" id="arDoc" hidden></div>
+          <div class="arEsc" id="arEsc">
+            <div class="arCamino" id="arCamino" hidden><div class="arRiel" id="arRiel"></div></div>
+            <div class="arEntrada" id="arEntrada">
+              <div class="arInvita"><i>📄</i><b>Pon aquí lo que quieres procesar</b><small>Pega tu texto aquí, o sube con 📎 tu PDF, Word, libro, foto de hoja o video</small></div>
+              <textarea id="arPega" aria-label="Texto que quieres procesar"></textarea>
+              <div class="arHerr"><label class="arIco" title="Subir archivos">📎<input type="file" id="arFile" multiple accept=".pdf,.docx,.pptx,.epub,.txt,.md,image/*,video/*,audio/*,.mkv,.opus"></label><label class="arIco" title="Tomar foto de una hoja">📷<input type="file" id="arCam" accept="image/*" capture="environment"></label><div class="arChips" id="arChips"></div></div>
             </div>
-            <div class="arLink"><span>🔗</span><input id="arUrl" type="url" inputmode="url" placeholder="Pega un link (YouTube, página…)"><button type="button" id="arUrlBtn" aria-label="Agregar enlace">＋</button></div>
+            <span class="arProcT" id="arProcT">🕷️ Esperando qué leer</span>
+            <button type="button" class="arStop" id="arStop" hidden>⏹ Parar</button>
+            <div class="arBarra" id="arBarra"></div>
           </div>
-          <div class="arProc" id="arProc"><span class="arProcT" id="arProcT">⚙️ Procesador · en espera</span><button type="button" class="arStop" id="arStop" hidden>⏹ Parar</button><div class="arBarra" id="arBarra"></div></div>
+          <div class="arLink"><span>🔗</span><input id="arUrl" type="url" inputmode="url" placeholder="Pega un link (YouTube, página…)"><button type="button" id="arUrlBtn" aria-label="Agregar enlace">＋</button></div>
+          <div class="arProc" id="arProc"><small>PROCESADOR</small></div>
+          <div class="arHoja" id="arHoja" title="Toca para agrandar"><div class="arDocT">📄 Tu documento <small>toca para ver</small></div><div class="arDoc" id="arDoc"><p class="arEspera">📄 Aquí se va a ir armando tu documento</p></div></div>
           <canvas class="arCv" id="arCv"></canvas>
         </div>
         <div class="arRes" id="arRes"></div>
@@ -785,7 +799,7 @@
   $('#arFile').onchange = (e) => { agregarArchivos([...e.target.files]); e.target.value = ''; };
   $('#arCam').onchange = (e) => { agregarArchivos([...e.target.files]); e.target.value = ''; };
   $('#arPega').oninput = pintarComida;
-  const hojaG = $('#arHoja');
+  const hojaG = $('#arEntrada');
   hojaG.addEventListener('dragover', (e) => { e.preventDefault(); hojaG.classList.add('sobre'); });
   hojaG.addEventListener('dragleave', () => hojaG.classList.remove('sobre'));
   hojaG.addEventListener('drop', (e) => { e.preventDefault(); hojaG.classList.remove('sobre'); if (!araCtrl) agregarArchivos([...e.dataTransfer.files]); });
@@ -821,19 +835,19 @@
   // ---- el taller: la araña camina en zigzag por el camino de páginas, dispara láseres verdes a las palabras,
   //      cada palabra cae al procesador (ruedas), sigue recto y sube a la hoja grande, que se va armando ----
   const T = (() => {
-    const tall = $('#arTaller'), cv = $('#arCv'), g = cv.getContext('2d'), camino = $('#arCamino'), riel = $('#arRiel'), hoja = $('#arHoja'), proc = $('#arProc'), panel = $('.mgPanel[data-p=arana]');
+    const tall = $('#arTaller'), cv = $('#arCv'), g = cv.getContext('2d'), camino = $('#arEsc'), riel = $('#arRiel'), hoja = $('#arHoja'), proc = $('#arProc'), panel = $('.mgPanel[data-p=arana]');
     const sp = Arana(0.8), st = { modo: 'quieta', laser: null, scan: null, paq: [], chispas: [], giro: 0, act: 0, meta: null, llegar: null, rielY: 0, rielObj: 0, rastro: [], guardadas: 0, alGuardar: null };
     let W = 0, H = 0, t0 = performance.now(), ruta = [[0, 0]], largos = [0], total = 1, ruedas = [], C = { x: 0, y: 0, w: 1, h: 1 }, tc = 0, puesta = false;
     const dpr = Math.min(2, devicePixelRatio || 1);
     const rel = (el) => { const a = el.getBoundingClientRect(), b = tall.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
     function medir() {
       W = tall.clientWidth; H = tall.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
-      C = rel(camino); const P = rel(proc), Hj = rel(hoja), cy = P.y + P.h * 0.62, x0 = C.x + C.w / 2, xFin = Hj.x + Hj.w - 16, xR = x0 + (xFin - x0) * 0.72;
-      const n = Math.max(4, Math.round((xR - x0 - 22) / 27)); ruedas = [];
-      for (let i = 0; i < n; i++) ruedas.push({ x: x0 + 22 + i * (xR - x0 - 22) / (n - 1), y: cy + (i % 2 ? -4 : 4), r: i % 3 === 1 ? 12 : 9, luz: 0, dir: i % 2 ? -1 : 1 });
-      ruta = [[x0, P.y + 2], [x0, cy], ...ruedas.map((r) => [r.x, r.y]), [xFin, cy], [xFin, Hj.y + Hj.h - 4]];
+      C = rel(camino); const P = rel(proc), Hj = rel(hoja), cy = P.y + P.h * 0.58, x0 = P.x + 16, xR = P.x + P.w - 22;
+      const n = Math.max(4, Math.round((xR - x0 - 20) / 26)); ruedas = [];
+      for (let i = 0; i < n; i++) ruedas.push({ x: x0 + 20 + i * (xR - x0 - 20) / (n - 1), y: cy + (i % 2 ? -4 : 4), r: i % 3 === 1 ? 12 : 9, luz: 0, dir: i % 2 ? -1 : 1 });
+      ruta = [[x0, C.y + C.h - 6], [x0, cy], ...ruedas.map((r) => [r.x, r.y]), [P.x + P.w - 4, cy], [Hj.x + 14, cy]];
       largos = [0]; for (let i = 1; i < ruta.length; i++) largos.push(largos[i - 1] + Math.hypot(ruta[i][0] - ruta[i - 1][0], ruta[i][1] - ruta[i - 1][1])); total = largos[largos.length - 1] || 1;
-      if (!puesta && W > 20) { puesta = true; sp.colocar(x0, C.y + 56); }
+      if (!puesta && W > 20) { puesta = true; sp.colocar(C.x + C.w - 46, C.y + 60); }
     }
     const punto = (d) => { let i = 1; while (i < largos.length - 1 && largos[i] < d) i++; const a = ruta[i - 1], b = ruta[i] || a, f = Math.min(1, Math.max(0, (d - largos[i - 1]) / ((largos[i] - largos[i - 1]) || 1))); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
     const ir = (fn, ms = 1200) => new Promise((res) => { st.meta = fn; st.llegar = { res, hasta: performance.now() + ms }; });
@@ -847,7 +861,7 @@
       // el riel de páginas se desliza suave; la araña y su rastro se mueven con él
       const antes = st.rielY; st.rielY += (st.rielObj - st.rielY) * Math.min(1, dt * 3.5); const dY = st.rielY - antes;
       if (Math.abs(dY) > 0.01) { riel.style.transform = `translateY(${st.rielY}px)`; if (st.modo === 'leer') { sp.y += dY; sp.ty += dY; for (const p of sp.patas) { p.fy += dY; p.sy += dY; p.py += dY; } } }
-      if (st.modo === 'quieta') { sp.rapida = 40; sp.tx = C.x + C.w / 2 + Math.sin(sp.t * 0.8) * 12; sp.ty = C.y + 56 + Math.sin(sp.t * 1.3) * 8; sp.mirar = Math.PI / 2; }
+      if (st.modo === 'quieta') { sp.rapida = 40; sp.tx = C.x + C.w - 46 + Math.sin(sp.t * 0.8) * 10; sp.ty = C.y + 60 + Math.sin(sp.t * 1.3) * 8; sp.mirar = Math.PI / 2; }
       else if (st.meta) { const [x, y] = st.meta(); sp.tx = x; sp.ty = y; }
       if (st.llegar && Math.hypot(sp.tx - sp.x, sp.ty - sp.y) < 3) { const r = st.llegar.res; st.llegar = null; r(); }
       sp.mover(dt);
@@ -913,13 +927,13 @@
     }
     async function leerPagina(card, job) {
       riel.querySelectorAll('.arPg.on').forEach((x) => x.classList.remove('on'));
-      card.classList.add('on'); st.rielObj = Math.min(0, camino.clientHeight * 0.42 - (card.offsetTop + card.offsetHeight / 2));
+      card.classList.add('on'); const enfocar = (y) => { st.rielObj = Math.min(0, camino.clientHeight * 0.42 - y); }; enfocar(card.offsetTop + 40);
       st.modo = 'leer'; sp.mirar = null; job.info(card.dataset.info);
       const prisa = job.rapido ? 99 : job.cola.length; sp.rapida = job.rapido ? 340 : prisa > 4 ? 260 : 150;
       const ex = 0.2 + Math.random() * 0.6;
       await ir(() => { const r = rel(card); return [r.x + r.w * ex, r.y + 10]; }, 1500);
       let ws = [...card.querySelectorAll('.arW.k')].filter((w) => w.offsetTop + w.offsetHeight < card.clientHeight - 8);
-      const cuantas = job.rapido ? 1 + (Math.random() < 0.4) : prisa > 6 ? 2 : prisa > 2 ? 3 : 5;
+      const cuantas = job.rapido ? 2 : prisa > 6 ? 3 : prisa > 2 ? 4 : 7;
       if (ws.length > cuantas) { const sal = [], paso = ws.length / cuantas; for (let i = 0; i < cuantas; i++) sal.push(ws[Math.min(ws.length - 1, Math.floor(i * paso + Math.random() * paso))]); ws = [...new Set(sal)]; }
       if (!ws.length) {   // foto o página sin texto: la escanea renglón por renglón en zigzag
         const filas = prisa > 2 ? 3 : 5; st.scan = { el: card, f: 0.05, obj: 0.05 };
@@ -933,6 +947,7 @@
       }
       for (const w of ws) {
         if (!job.vivo) break;
+        enfocar(card.offsetTop + w.offsetTop);
         const lado = Math.random() < 0.5 ? -1 : 1, ox = lado * (6 + Math.random() * 14), oy = 13 + Math.random() * 10, rc = rel(card), q0 = rel(w);
         if (Math.random() < 0.5) {   // a veces da un rodeo en zigzag, a veces va directo
           const my = ((sp.y - rc.y) + (q0.y - rc.y + oy)) / 2, mx = lado > 0 ? 0.14 : 0.86;
@@ -952,7 +967,7 @@
     }
     async function tejer(job) {   // ya no hay páginas: baja al final del camino y le dispara al procesador
       st.modo = 'tejer'; riel.querySelectorAll('.arPg.on').forEach((x) => x.classList.remove('on')); sp.rapida = 120;
-      await ir(() => [C.x + C.w / 2 + Math.sin(performance.now() / 700) * 18, C.y + C.h - 26], 1600);
+      await ir(() => [ruta[0][0] + 26 + Math.sin(performance.now() / 700) * 18, C.y + C.h - 42], 1600);
       const r0 = ruedas[0]; if (!r0 || !job.vivo) return dormir(300);
       st.laser = { r: { x: r0.x - r0.r, y: r0.y - r0.r, w: r0.r * 2, h: r0.r * 2 } }; sp.mirar = Math.atan2(r0.y - sp.y, r0.x - sp.x);
       await dormir(520); st.laser = null; sp.mirar = null; st.act = 1; await dormir(500 + Math.random() * 700);
@@ -973,7 +988,7 @@
   })();
 
   // cada evento "pagina" se vuelve una hoja del camino: la miniatura real (con sus palabras en su lugar) o el texto
-  const palabrasDe = (t) => String(t).split(/\s+/).slice(0, 52).map((w) => { const lim = w.replace(/[^\p{L}\p{N}]/gu, ''); return /^\p{L}{6,}$/u.test(lim) ? `<span class="arW k" data-w="${esc(lim)}">${esc(w)}</span>` : esc(w); }).join(' ');
+  const palabrasDe = (t) => String(t).split(/\s+/).slice(0, 170).map((w) => { const lim = w.replace(/[^\p{L}\p{N}]/gu, ''); return /^\p{L}{6,}$/u.test(lim) ? `<span class="arW k" data-w="${esc(lim)}">${esc(w)}</span>` : esc(w); }).join(' ');
   function cartaDe(o, gq) {
     const p = document.createElement('div'); p.className = 'arPg'; p.dataset.tipo = gq.tipo;
     const img = gq.minis[o.n] || (!gq.cartas && Object.values(gq.minis)[0]) || '', pal = Array.isArray(o.pal) ? o.pal : [];
@@ -995,14 +1010,14 @@
     if (pegado.length >= 15) items.push({ archivo: new File([pegado], 'texto-pegado.txt', { type: 'text/plain' }) });
     pega.value = ''; pintarComida(); abrirModos(false);
     const doc = $('#arDoc'), ent = $('#arEntrada'), res = $('#arRes'), procT = $('#arProcT'), barraEl = $('#arBarra'), stop = $('#arStop');
-    T.reiniciar(); ent.hidden = true; doc.hidden = false; doc.className = 'arDoc'; doc.removeAttribute('style'); doc.innerHTML = '<p class="arEspera">🕸️ Aquí se va a ir armando tu hoja…</p>'; res.innerHTML = ''; stop.hidden = false;
+    T.reiniciar(); ent.hidden = true; $('#arCamino').hidden = false; $('#arTaller').classList.add('trabajando'); $('#arHoja').classList.remove('grande'); doc.className = 'arDoc'; doc.removeAttribute('style'); doc.innerHTML = '<p class="arEspera">🕸️ Aquí se va a ir armando tu documento…</p>'; res.innerHTML = ''; stop.hidden = false;
     const fase = (t) => { procT.textContent = t; }, barra = (p) => { barraEl.style.width = Math.round(p * 100) + '%'; };
     let info = '';
     const job = { vivo: true, cola: [], fase: 'lee', info: (t) => { info = t; if (job.fase === 'lee') fase(`🕷️ ${info} · ${T.st.guardadas} palabras guardadas`); } };
     T.st.alGuardar = () => { if (job.fase === 'lee' && info) fase(`🕷️ ${info} · ${T.st.guardadas} palabras guardadas`); };
     araCtrl = new AbortController(); const t1 = performance.now(); sfx('riser'); vibrar([10, 30, 10]);
     stop.onclick = () => { if (araCtrl) { araCtrl.abort(); fetch('/api/parar', { method: 'POST', headers: cab(), body: JSON.stringify({ chat: CHAT(), modo: 'mighty' }) }).catch(() => {}); } };
-    setTimeout(() => $('#arTaller').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    setTimeout(() => verEn($('#arTaller')), 60);
     const grupos = {}; let crudo = '', ultima = 0, nTit = 0, nLin = 0; const nF = items.length;
     const limpiar = (t) => t.replace(/^@.*$/gm, '').replace(/^```.*$/gm, '').replace(/^([^|\n]{1,50}?)\s+\|\s+(.+)$/gm, (_, a, b) => `**${a}** — ${b.replace(/\s+\|\s+/g, ' — ')}`);
     const pintarDoc = (final) => { doc.innerHTML = md(limpiar(crudo)) + (final ? '' : '<span class="cur"></span>'); if (!final) doc.scrollTop = doc.scrollHeight; };
@@ -1038,7 +1053,7 @@
       }
       else if (f === 'teje') { job.fase = 'teje'; job.rapido = true; fase('🕸️ Tejiendo tu diseño con tu estilo…'); barra(0.93); pintarDoc(false); doc.classList.add('teje'); }
     };
-    const nueva = () => { T.reiniciar(); doc.hidden = true; ent.hidden = false; res.innerHTML = ''; fase('⚙️ Procesador · en espera'); barra(0); pega.focus(); };
+    const nueva = () => { araReposo(); pega.focus(); };
     T.leer(job);
     try {
       const archivos = [], enlaces = items.filter((x) => x.enlace).map((x) => x.enlace), subibles = items.filter((x) => x.archivo);
@@ -1069,7 +1084,7 @@
       if (fin.word) fw.insertAdjacentHTML('beforeend', `<a class="arWord" href="${esc(fin.word.url)}?bajar" download="${esc(fin.word.nombre)}"><span style="font-size:24px">📘</span><div><b>${esc(fin.word.nombre)}</b><small>Word con los mismos estilos de tu original · ${kb(fin.word.tam || 0)}</small></div></a>`);
       res.querySelector('.arNueva').onclick = nueva;
       notificarLocal('🕷️ La araña terminó', fin.nombre);
-      setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 2200);
+      setTimeout(() => verEn(res), 2200);
     } catch (err) {
       job.vivo = false; T.st.modo = 'quieta'; T.st.laser = T.st.scan = null; doc.classList.remove('teje');
       const parado = err && err.name === 'AbortError';
@@ -1079,6 +1094,12 @@
       if (!parado) { sfx('denegado'); vibrar([40, 30, 40]); }
     } finally { araCtrl = null; stop.hidden = true; items.forEach((x) => x.vista && URL.revokeObjectURL(x.vista)); }
   }
+  function araReposo() {   // vuelve a la hoja de entrada y a la ventanita vacía
+    T.reiniciar(); $('#arEntrada').hidden = false; $('#arCamino').hidden = true; $('#arTaller').classList.remove('trabajando'); $('#arHoja').classList.remove('grande');
+    const d = $('#arDoc'); d.className = 'arDoc'; d.removeAttribute('style'); d.innerHTML = '<p class="arEspera">📄 Aquí se va a ir armando tu documento</p>';
+    $('#arRes').innerHTML = ''; $('#arProcT').textContent = '🕷️ Esperando qué leer'; $('#arBarra').style.width = '0'; $('#arStop').hidden = true;
+  }
+  $('#arHoja').onclick = () => $('#arHoja').classList.toggle('grande');   // la ventanita se agranda para leer el documento
   const notificarLocal = (t, b) => { try { if (document.hidden && HK.notificar) HK.notificar(t, b); } catch { /* nada */ } };
   $('#mgFormAra').onsubmit = (e) => { e.preventDefault(); const t = $('#arTxt').value.trim(); $('#arTxt').value = ''; soltarArana(t); };
 
@@ -1304,7 +1325,7 @@
 
   // 🔎 Mis cuentas (Maigret): en qué sitios existe un usuario TUYO, para recuperar cuentas. Solo usuarios aprobados por el dueño.
   async function misCuentas() {
-    if (hiloH.querySelector('.mgCuentas')) return hiloH.querySelector('.mgCuentas').scrollIntoView({ behavior: 'smooth' });
+    if (hiloH.querySelector('.mgCuentas')) return verEn(hiloH.querySelector('.mgCuentas'));
     const d = document.createElement('div'); d.className = 'mgM ia mgCuentas';
     d.innerHTML = `<b>&gt; mis_cuentas.exe <small>(Maigret)</small></b><small>Busca en cientos de sitios dónde existe tu usuario, para encontrar cuentas que olvidaste. Solo funciona con usuarios aprobados por el dueño, y cada búsqueda queda registrada.</small><div class="us"></div><div class="agr" hidden style="display:flex;gap:6px"><input type="text" placeholder="agrega un usuario tuyo" autocapitalize="off" spellcheck="false"><button type="button" class="go">＋</button></div><label style="font-size:12.5px"><input type="checkbox" class="comp"> búsqueda completa (3000 sitios, tarda ~10 min)</label><button type="button" class="go buscar" disabled>🔎 Buscar</button><div class="est" style="font-size:13px"></div><ol></ol><button type="button" class="cerrar" style="align-self:flex-start;background:none;border:1px solid rgba(80,170,255,.4);color:#cfe6ff;border-radius:8px;padding:5px 10px">✕ Cerrar</button>`;
     hiloH.appendChild(d); hiloH.scrollTop = hiloH.scrollHeight;
@@ -1368,7 +1389,7 @@
     if (p !== 'llamada' && enLlamada) colgar();
     const eraLluvia = lluviaOn; lluviaOn = p === 'hacking' && !quieto; if (lluviaOn && !eraLluvia) requestAnimationFrame(lluvia);
     musicaSegun(p); if (p === 'arana') requestAnimationFrame(pintarTela);
-    const bt = raiz.querySelector(`.mgTab[data-p="${p}"]`); if (bt) bt.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const bt = raiz.querySelector(`.mgTab[data-p="${p}"]`); if (bt) { const bar = bt.parentElement, a = bt.getBoundingClientRect(), r = bar.getBoundingClientRect(); bar.scrollBy({ left: a.left + a.width / 2 - (r.left + r.width / 2), behavior: 'smooth' }); }
     calentar(p);
   }
   raiz.querySelector('.mgTabs').onclick = (e) => {
@@ -1391,6 +1412,8 @@
   };
 
   // ---------- abrir / cerrar ----------
+  // red de seguridad: la ventana de Mighty y sus paneles nunca deben quedar desplazados (si algo los mueve, regresan)
+  raiz.addEventListener('scroll', (e) => { const t = e.target; if ((t === raiz || (t.classList && t.classList.contains('mgPanel'))) && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; } }, true);
   // ---------- 🧹 escoba: borra todo el chat de Mighty y lo que generó (también con la llave azul) ----------
   {
     const b = $('#mgEscoba'); let armada = 0;
@@ -1408,7 +1431,7 @@
       setTimeout(() => {
         raiz.querySelectorAll('.mgHilo:not(#mgAra)').forEach((h) => { h.classList.remove('barrido'); [...h.children].forEach((x) => { if (!x.classList.contains('mgIntro')) x.remove(); }); });
         historial.length = 0; histCod.length = 0; histHack.length = 0; colaCod.length = 0;
-        T.reiniciar(); comida.splice(0); $('#arPega').value = ''; pintarComida(); $('#arDoc').hidden = true; $('#arDoc').innerHTML = ''; $('#arEntrada').hidden = false; $('#arRes').innerHTML = ''; $('#arProcT').textContent = '⚙️ Procesador · en espera'; $('#arBarra').style.width = '0';
+        T.reiniciar(); comida.splice(0); $('#arPega').value = ''; pintarComida(); araReposo();
       }, 650);
       setTimeout(() => capa.remove(), 1300);
       aviso(`🧹 Listo: borré la plática${j.archivos ? ' y ' + j.archivos + (j.archivos === 1 ? ' archivo generado' : ' archivos generados') : ''}.`, 3000);
