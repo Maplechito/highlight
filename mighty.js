@@ -265,7 +265,7 @@
   #mgAvisos.on{border-color:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.45)}
   /* 🎵 reproductor (YouTube oficial): panel grande o mini reproductor flotante */
   .mgRep{position:fixed;z-index:70;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,94vw);max-height:80vh;display:none;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:rgba(8,6,18,.96);border:1px solid rgba(34,211,238,.4);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px rgba(34,211,238,.18);color:#eef;font:14px/1.4 system-ui,'Segoe UI',sans-serif;backdrop-filter:blur(10px)}
-  .mgRep.on{display:flex}
+  .mgRep.on{display:flex}.mgRep.enPanel{transform:none;max-height:none;border-radius:16px;box-shadow:none}.mgRep.enPanel .rpLista{max-height:none;flex:1}.mgRep.enPanel [data-a=min],.mgRep.enPanel [data-a=cerrar]{display:none}
   .rpCab{display:flex;align-items:center;gap:6px}.rpCab b{flex:1;font-size:15px}.rpCab button,.rpCtl button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;height:32px;min-width:36px;font:inherit;cursor:pointer}
   .rpVid{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000 center/cover no-repeat}.rpVid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .rpVid:not(.con)::after{content:'🎵 Busca una canción abajo';position:absolute;inset:0;display:grid;place-items:center;color:#8be9fd;font-weight:800}
@@ -341,6 +341,7 @@
       <button class="mgTab" data-p="llamada" aria-pressed="false">📞 Llamada</button>
       <button class="mgTab" data-p="codigo" aria-pressed="false">💻 Código</button>
       <button class="mgTab" data-p="hacking" aria-pressed="false">🕶️ Hacking</button>
+      <button class="mgTab" data-p="musica" aria-pressed="false">🎵 Música</button>
       <button class="mgTab" data-p="arana" aria-pressed="false">🕷️ Araña</button>
       <button class="mgTab mant" data-m="Imágenes">🎨 Imágenes</button><button class="mgTab mant" data-m="Video">🎬 Video</button>
       <button class="mgTab mant" data-m="Agente">🤖 Agente</button>
@@ -356,6 +357,7 @@
         <div class="mgTipos" id="mgTipos">${[['', '✨ Libre'], ['reporte', '📊 Reporte'], ['ensayo', '🖋️ Ensayo'], ['guia', '📚 Guía de estudio'], ['examen', '📝 Examen + solucionario'], ['presentacion', '🎤 Presentación'], ['cv', '👤 CV']].map(([k, n]) => `<button data-t="${k}" aria-pressed="${k ? 'false' : 'true'}">${n}</button>`).join('')}</div></div>
       <div class="mgPie"><form class="mgForm" id="mgFormDoc"><textarea id="mgTxtDoc" rows="2" placeholder="Ej. reporte sobre la contaminación del agua en México, para 2° de prepa"></textarea><button class="mgBtn" id="mgForjar">Forjar</button></form></div>
     </section>
+    <section class="mgPanel" data-p="musica"></section>
     <section class="mgPanel" data-p="llamada">
       <div class="mgLlamada" id="mgLlam">
         <div class="mgOrbe"><canvas id="mgOrbeC"></canvas><i class="anillo"></i><i class="anillo"></i><i class="anillo"></i></div>
@@ -793,9 +795,15 @@
     });
     const hack = q('.rpHack input'); hack.checked = musicaSi;
     hack.onchange = () => { musicaSi = hack.checked; guardar('mg-musica', musicaSi ? '1' : '0'); musicaSegun(panelMusical ? raiz.querySelector('.mgTab[aria-pressed=true]').dataset.p : ''); };
-    return { abrir: () => { el.classList.add('on'); el.classList.remove('mini'); if (!cola.length) setTimeout(() => q('.rpBus input').focus(), 120); }, sonando: () => estado === 1 || estado === 3 };
+    function enPestana(si) {   // 🎵 el reproductor vive en la pestaña Música; fuera de ella queda el mini si está sonando
+      if (si) { const r = raiz.querySelector('.mgPanel[data-p="musica"]').getBoundingClientRect(); Object.assign(el.style, { top: r.top + 6 + 'px', left: r.left + 8 + 'px', width: r.width - 16 + 'px', height: r.height - 12 + 'px', bottom: 'auto' }); el.classList.add('on', 'enPanel'); el.classList.remove('mini'); if (!cola.length) setTimeout(() => q('.rpBus input').focus(), 150); return; }
+      if (!el.classList.contains('enPanel')) return; el.removeAttribute('style'); el.classList.remove('enPanel');
+      if (estado === 1 || estado === 3) el.classList.add('mini'); else el.classList.remove('on');
+    }
+    addEventListener('resize', () => { if (el.classList.contains('enPanel')) enPestana(true); });
+    return { enPestana, abrir: () => { el.classList.add('on'); el.classList.remove('mini'); if (!cola.length) setTimeout(() => q('.rpBus input').focus(), 120); }, sonando: () => estado === 1 || estado === 3 };
   })();
-  window.mgRep = Rep; $('#mgMusica').onclick = () => { sfx('modo'); Rep.abrir(); };
+  window.mgRep = Rep; $('#mgMusica').onclick = () => { sfx('modo'); pestaña('musica'); requestAnimationFrame(() => Rep.enPestana(true)); };
   // ======================= 🔔 avisos: te avisa al celular cuando Mighty termina (aunque cierres la app) =======================
   const pintarAvisos = () => { const p = 'Notification' in window ? Notification.permission : 'denied', b = $('#mgAvisos'); b.textContent = p === 'granted' ? '🔔' : '🔕'; b.classList.toggle('on', p === 'granted'); b.title = p === 'granted' ? 'Avisos activados' : 'Activar avisos'; };
   $('#mgAvisos').onclick = async () => {
@@ -1617,7 +1625,7 @@
   raiz.querySelector('.mgTabs').onclick = (e) => {
     const b = e.target.closest('.mgTab'); if (!b) return;
     if (b.dataset.m) { sfx('denegado'); vibrar([30, 40, 30]); return aviso(`🔧 ${b.dataset.m}: en mantenimiento. Mighty lo está forjando.`); }
-    sfx('modo'); pestaña(b.dataset.p);
+    sfx('modo'); pestaña(b.dataset.p); requestAnimationFrame(() => Rep.enPestana(b.dataset.p === 'musica'));
   };
   $('#mgDesatar').onclick = () => {
     if (!dueno && !azul) return aviso('Necesitas la 🔵 llave Mighty para desatarlo.');
