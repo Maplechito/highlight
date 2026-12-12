@@ -269,7 +269,6 @@
   .mgPanel[data-p="hacking"] .mgForm textarea{background:rgba(0,14,5,.92);color:#b6ffcf;border-color:rgba(0,255,120,.35);font-family:ui-monospace,Consolas,monospace}
   .mgPanel[data-p="hacking"] .mgBtn{background:linear-gradient(135deg,#00c853,#00695c);color:#001b0a}
   .mgLluvia{position:absolute;inset:0;pointer-events:none;opacity:.22}
-  #mighty.azul .mgTab[data-p]:not([data-p=hacking]){opacity:.35}
   .mgCuentas{border:1px solid rgba(80,170,255,.45);border-radius:10px;padding:12px;background:rgba(0,10,24,.92);color:#cfe6ff;display:flex;flex-direction:column;gap:8px}
   .mgCuentas .us{display:flex;flex-wrap:wrap;gap:6px}.mgCuentas .us button{border:1px solid rgba(80,170,255,.5);background:rgba(10,40,80,.8);color:#e4f1ff;border-radius:999px;padding:6px 12px;font:13px ui-monospace,Consolas,monospace}
   .mgCuentas .us button.on{background:#1f7ae0;color:#fff}.mgCuentas .us i{font-style:normal;margin-left:6px;opacity:.7}
@@ -1395,11 +1394,10 @@
   raiz.querySelector('.mgTabs').onclick = (e) => {
     const b = e.target.closest('.mgTab'); if (!b) return;
     if (b.dataset.m) { sfx('denegado'); vibrar([30, 40, 30]); return aviso(`🔧 ${b.dataset.m}: en mantenimiento. Mighty lo está forjando.`); }
-    if (azul && b.dataset.p !== 'hacking') { sfx('denegado'); vibrar([30, 40, 30]); return aviso('🔵 Tu llave azul solo abre 🕶️ Hacking.'); }
     sfx('modo'); pestaña(b.dataset.p);
   };
   $('#mgDesatar').onclick = () => {
-    if (!dueno) return aviso('Solo el dueño puede desatar a Mighty.');
+    if (!dueno && !azul) return aviso('Necesitas la 🔵 llave Mighty para desatarlo.');
     desatado = !desatado; guardar('mg-desatado', desatado ? '1' : '0');
     if (desatado) {
       sfx('mgCadena'); setTimeout(() => sfx('mgRompe'), 380); vibrar([40, 60, 120]);
@@ -1414,7 +1412,7 @@
   // ---------- abrir / cerrar ----------
   // red de seguridad: la ventana de Mighty y sus paneles nunca deben quedar desplazados (si algo los mueve, regresan)
   raiz.addEventListener('scroll', (e) => { const t = e.target; if ((t === raiz || (t.classList && t.classList.contains('mgPanel'))) && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; } }, true);
-  // ---------- 🧹 escoba: borra todo el chat de Mighty y lo que generó (también con la llave azul) ----------
+  // ---------- 🧹 escoba: borra todo el chat de Mighty y lo que generó (también con la llave Mighty) ----------
   {
     const b = $('#mgEscoba'); let armada = 0;
     b.onclick = async () => {
@@ -1445,9 +1443,9 @@
     sfx('riser'); setTimeout(() => sfx('boom'), 900); try { window.SFX && window.SFX.play('drone'); } catch { /* nada */ }
     vibrar([15, 40, 25]);
     fetch('/api/yo', { method: 'POST', headers: cab(), body: '{}' }).then((r) => r.json()).then((j) => {
-      dueno = !!j.dueno; azul = !dueno && !!j.azul; $('#mgDesatar').hidden = !dueno; raiz.classList.toggle('azul', azul);
-      if (azul) { desatado = false; pintarEgo(); pestaña('hacking'); aviso('🔵 Llave azul: tienes el modo 🕶️ Hacking.', 3600); }
-      else if (!dueno) aviso('⛓ Mighty sigue encadenado para ti: el dueño todavía no te da acceso.', 4200);
+      dueno = !!j.dueno; azul = !dueno && !!j.azul; $('#mgDesatar').hidden = !(dueno || azul); raiz.classList.toggle('azul', azul);
+      if (azul) aviso('🔵 Llave Mighty: tienes Mighty completo, y puedes desatarlo.', 3600);
+      else if (!dueno) aviso('⛓ Mighty sigue encadenado: necesitas la 🔵 llave Mighty.', 4200);
       else calentar('chat');
     }).catch(() => {});
   }
