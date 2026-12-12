@@ -730,7 +730,7 @@
       } else if (s.mirar != null) { const da = ((s.mirar - s.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; s.a += da * Math.min(1, dt * 6); }
       const moviendo = [0, 0]; for (const p of s.patas) if (p.k < 1) moviendo[p.grupo]++;
       for (const p of s.patas) {
-        if (p.k < 1) { p.k = Math.min(1, p.k + dt / 0.12); const e = p.k * p.k * (3 - 2 * p.k); p.fx = p.sx + (p.px - p.sx) * e; p.fy = p.sy + (p.py - p.sy) * e; p.alto = Math.sin(p.k * Math.PI) * 6 * E; continue; }
+        if (p.k < 1) { p.k = Math.min(1, p.k + dt / 0.12); const e = p.k * p.k * (3 - 2 * p.k); p.fx = p.sx + (p.px - p.sx) * e; p.fy = p.sy + (p.py - p.sy) * e; p.alto = Math.sin(p.k * Math.PI) * 6 * E; if (p.k >= 1 && s.alPisar) s.alPisar(p.fx, p.fy); continue; }
         p.alto = 0; const r = reposo(p);
         const lejos = Math.hypot(r[0] - p.fx, r[1] - p.fy);
         if (lejos > L * 2.4) { p.fx = p.sx = r[0]; p.fy = p.sy = r[1]; }
@@ -863,7 +863,7 @@
   //      cada palabra cae al procesador (ruedas), sigue recto y sube a la hoja grande, que se va armando ----
   const T = (() => {
     const tall = $('#arTaller'), cv = $('#arCv'), g = cv.getContext('2d'), camino = $('#arEsc'), riel = $('#arRiel'), hoja = $('#arHoja'), proc = $('#arProc'), panel = $('.mgPanel[data-p=arana]');
-    const sp = Arana(0.8), st = { modo: 'quieta', laser: null, scan: null, paq: [], chispas: [], giro: 0, act: 0, meta: null, llegar: null, rielY: 0, rielObj: 0, rastro: [], guardadas: 0, procesadas: 0, alGuardar: null };
+    const sp = Arana(1.05), st = { modo: 'quieta', laser: null, scan: null, paq: [], chispas: [], giro: 0, act: 0, meta: null, llegar: null, rielY: 0, rielObj: 0, rastro: [], guardadas: 0, procesadas: 0, alGuardar: null };
     let Pp = { x: 0, y: 0, w: 1, h: 1 }, W = 0, H = 0, t0 = performance.now(), ruta = [[0, 0]], largos = [0], total = 1, ruedas = [], C = { x: 0, y: 0, w: 1, h: 1 }, tc = 0, puesta = false;
     const dpr = Math.min(2, devicePixelRatio || 1);
     const rel = (el) => { const a = el.getBoundingClientRect(), b = tall.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
@@ -959,6 +959,15 @@
       sp.dibujar(g);
     }
     requestAnimationFrame(cuadro);
+    let ultPisada = 0;
+    sp.alPisar = (x, y) => {
+      const c = st.carta; if (st.modo !== 'leer' || !c || performance.now() - ultPisada < 420 || Math.random() > 0.45) return;
+      let mejor = null, dm = 15;
+      for (const w of c.querySelectorAll('.arW.k:not(.on)')) { if (w.offsetTop + w.offsetHeight > c.clientHeight - 8) continue; const q = rel(w), d = Math.hypot(Math.max(q.x - x, 0, x - q.x - q.w), Math.max(q.y - y, 0, y - q.y - q.h)); if (d < dm) { dm = d; mejor = w; } }
+      if (!mejor) return; ultPisada = performance.now();
+      mejor.classList.add('on'); vuela(mejor, mejor.dataset.w || mejor.textContent); vibrar(3);
+      for (let i = 0; i < 6; i++) st.chispas.push({ x, y, vx: (Math.random() - 0.5) * 80, vy: -Math.random() * 60, v: 0.4 });
+    };
     function vuela(el, texto) {   // la palabra resalta en alto y cae al procesador
       const q = rel(el), d = ruta[0], v = document.createElement('div'); v.className = 'arVuela'; v.textContent = texto;
       const x = q.x + q.w / 2, y = q.y; v.style.left = x + 'px'; v.style.top = y + 'px'; tall.appendChild(v);
@@ -972,13 +981,13 @@
     }
     async function leerPagina(card, job) {
       riel.querySelectorAll('.arPg.on').forEach((x) => x.classList.remove('on'));
-      card.classList.add('on'); const enfocar = () => {};   // la cámara ya sigue a la araña sola
+      card.classList.add('on'); st.carta = card; const enfocar = () => {};   // la cámara ya sigue a la araña sola
       st.modo = 'leer'; sp.mirar = null; job.info(card.dataset.info);
       const prisa = job.rapido ? 99 : job.cola.length; sp.rapida = job.rapido ? 230 : prisa > 4 ? 190 : 140;
       const ex = 0.2 + Math.random() * 0.6;
       await ir(() => { const r = rel(card); return [r.x + r.w * ex, r.y + 10]; }, 1500);
       let ws = [...card.querySelectorAll('.arW.k')].filter((w) => w.offsetTop + w.offsetHeight < card.clientHeight - 8);
-      const cuantas = job.rapido ? 4 : prisa > 6 ? 6 : prisa > 2 ? 8 : 11;
+      const cuantas = job.rapido ? 7 : prisa > 6 ? 10 : prisa > 2 ? 13 : 16;
       if (ws.length > cuantas) { const sal = [], paso = ws.length / cuantas; for (let i = 0; i < cuantas; i++) sal.push(ws[Math.min(ws.length - 1, Math.floor(i * paso + Math.random() * paso))]); ws = [...new Set(sal)]; }
       if (!ws.length) {   // foto o página sin texto: la escanea renglón por renglón en zigzag
         const filas = prisa > 2 ? 3 : 5; st.scan = { el: card, f: 0.05, obj: 0.05 };
@@ -993,7 +1002,7 @@
       for (const w of ws) {
         if (!job.vivo) break;
         enfocar(card.offsetTop + w.offsetTop);
-        const lado = Math.random() < 0.5 ? -1 : 1, ox = lado * (6 + Math.random() * 14), oy = 13 + Math.random() * 10, rc = rel(card), q0 = rel(w);
+        const lado = Math.random() < 0.5 ? -1 : 1, ox = lado * (6 + Math.random() * 14), oy = 17 + Math.random() * 10, rc = rel(card), q0 = rel(w);
         if (Math.random() < 0.5) {   // a veces da un rodeo en zigzag, a veces va directo
           const my = ((sp.y - rc.y) + (q0.y - rc.y + oy)) / 2, mx = lado > 0 ? 0.14 : 0.86;
           await ir(() => { const r = rel(card); return [r.x + r.w * mx, r.y + my]; }, 700);
@@ -1003,12 +1012,12 @@
         const vecinas = [...card.querySelectorAll('.arW.k')].filter((x) => x !== w && x.offsetTop + x.offsetHeight < card.clientHeight - 8);
         st.extras = vecinas.sort(() => Math.random() - 0.5).slice(0, 1 + (Math.random() < 0.5)); st.extras.forEach((x) => x.classList.add('mor'));
         st.laser = { el: w }; if (Math.random() < 0.25) sfx('hack');
-        await dormir(prisa > 4 ? 140 : 260);
+        await dormir(prisa > 4 ? 110 : 200);
         w.classList.add('on'); vuela(w, w.dataset.w || w.textContent); vibrar(4);
-        await dormir(prisa > 4 ? 170 : 400);
+        await dormir(prisa > 4 ? 130 : 300);
         st.laser = null; sp.mirar = null; (st.extras || []).forEach((x) => x.classList.remove('mor')); st.extras = [];
       }
-      card.classList.remove('on'); card.classList.add('leida');
+      card.classList.remove('on'); card.classList.add('leida'); st.carta = null;
     }
     async function tejer(job) {   // ya no hay páginas: baja al final del camino y le dispara al procesador
       st.modo = 'tejer'; riel.querySelectorAll('.arPg.on').forEach((x) => x.classList.remove('on')); sp.rapida = 120;
