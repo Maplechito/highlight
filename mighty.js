@@ -139,7 +139,7 @@
   .vpAcc .si{background:linear-gradient(135deg,#ffb020,#ff6a00);color:#1a0b00}
   .vpShow{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}.vpShow header{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#111;color:#fff;font-weight:800}.vpShow header span{flex:1}.vpShow header button{border:none;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.14);color:#fff;font:inherit}.vpShow iframe{flex:1;border:0;width:100%}
 
-  /* ---------- 🕷️ Araña IQ: escenario grande (la hoja que lee), procesador y ventanita con el documento que se arma ---------- */
+  /* ---------- 🕷️ Araña: escenario grande (la hoja que lee), procesador y ventanita con el documento que se arma ---------- */
   .mgPanel[data-p="arana"]{position:relative;background:radial-gradient(ellipse at 50% -10%,rgba(124,58,237,.24),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(57,255,136,.07),transparent 55%),rgba(5,3,12,.93)}
   .mgPanel[data-p="arana"] .mgHilo,.mgPanel[data-p="arana"] .mgPie{position:relative;z-index:1}
   #mgAra [hidden]{display:none!important}
@@ -155,8 +155,19 @@
   .arModo button{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:12px;border:1px solid rgba(167,139,250,.3);background:rgba(10,6,24,.75);color:#d8d2f5;font:inherit;cursor:pointer}
   .arModo button b{font-size:13px}.arModo button small{font-size:10.5px;opacity:.7}
   .arModo button[aria-pressed=true]{background:linear-gradient(135deg,#6d28d9,#059669);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(109,255,122,.35)}
-  .arTaller{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44%;grid-template-rows:minmax(340px,54vh) 38px 156px;gap:8px;flex:none}
-  .arTaller.trabajando{grid-template-rows:minmax(340px,54vh) 156px}
+  .arTaller{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44%;grid-template-rows:minmax(340px,54vh) 38px 156px 46px;gap:8px;flex:none}
+  .arTaller.trabajando{grid-template-rows:minmax(340px,54vh) 156px 46px}
+  .arTaller.sinFmt{grid-template-rows:minmax(340px,54vh) 38px 156px}.arTaller.sinFmt.trabajando{grid-template-rows:minmax(340px,54vh) 156px}
+  .arFmt{grid-column:1/3;display:flex;align-items:center;gap:6px;height:46px;padding:0 6px 0 10px;border-radius:12px;background:rgba(10,6,24,.88);border:1px solid rgba(167,139,250,.3);transition:border-color .3s,opacity .3s}
+  .arFmt>span{font:800 11px system-ui,sans-serif;color:#c4b5fd;white-space:nowrap}
+  @media (max-width:440px){.arFmt>span{display:none}.arFmt button{font-size:12px}}
+  .arFmt button{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid rgba(167,139,250,.35);background:rgba(20,12,40,.8);color:#e9e5ff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s,box-shadow .2s,opacity .3s}
+  .arFmt button[aria-pressed=true]{background:linear-gradient(135deg,#6d28d9,#059669);border-color:transparent;color:#fff;box-shadow:0 0 14px rgba(109,255,122,.35)}
+  .arFmt.pide{border-color:#6dff7a;animation:arPide 1s ease-in-out infinite}
+  @keyframes arPide{50%{box-shadow:0 0 0 3px rgba(109,255,122,.35),0 0 26px rgba(109,255,122,.45)}}
+  .arTaller.sinFmt .arFmt{display:none}
+  .arTaller.trabajando .arFmt{pointer-events:none}.arTaller.trabajando .arFmt button:not([aria-pressed=true]){opacity:.3}
+  .arTaller.trabajando .arFmt.pide{pointer-events:auto}.arFmt.pide button{opacity:1!important}
   .arTaller.trabajando .arLink{display:none}
   .arEsc{grid-column:1/3;position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(109,255,122,.22)}
   .arCamino{position:absolute;inset:0;overflow:hidden;background:#000}
@@ -201,9 +212,23 @@
   .arProc small{position:absolute;left:10px;top:7px;font:800 9.5px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#9dffc4;opacity:.75}
   .arHoja{position:relative;border-radius:10px;background:linear-gradient(#fdfcff,#f1effa);color:#221c3a;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(167,139,250,.3);overflow:hidden;cursor:zoom-in;transition:box-shadow .2s}
   .arHoja.come{box-shadow:0 0 0 2px #6dff7a,0 0 22px rgba(109,255,122,.45)}
-  .arHoja.grande{position:absolute;left:0;right:0;top:0;bottom:164px;z-index:8;cursor:zoom-out;animation:arPop .25s ease-out}
+  .arTaller.sinFmt .arHoja.grande{bottom:164px}
+  .arHoja.grande{position:absolute;left:0;right:0;top:0;bottom:218px;z-index:8;cursor:zoom-out;animation:arPop .25s ease-out}
   .arDocT{position:absolute;left:0;right:0;top:0;height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font:800 9.5px system-ui,sans-serif;color:#5b21b6;background:rgba(237,233,254,.92);border-bottom:1px solid #e6e2f3;z-index:1}
   .arDocT small{font-weight:600;opacity:.7}
+  .arDocT small.vivo{opacity:1;color:#059669}.arDocT small.vivo::before{content:'';display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981;animation:arCursor 1s steps(1) infinite}
+  .arDoc .tn{animation:arTinta 1.1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes arTinta{0%{opacity:0;filter:blur(5px);color:var(--ac2);text-shadow:0 0 12px rgba(109,255,122,.95)}55%{opacity:1;filter:blur(0);color:var(--ac2);text-shadow:0 0 6px rgba(109,255,122,.5)}100%{opacity:1}}
+  .arMedidor{position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:10px 12px 22px;border-radius:12px;background:rgba(0,0,0,.38);margin-bottom:8px}
+  .arMedidor b{font-size:28px;color:#fff;line-height:1}.arMedidor span{font-weight:800;color:#e9dcff}
+  .arMedidor i{position:absolute;left:12px;right:12px;bottom:9px;height:6px;border-radius:3px;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444)}
+  .arMedidor i::after{content:'';position:absolute;top:-4px;left:var(--p);width:3px;height:14px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff;transform:translateX(-50%);transition:left 1.2s cubic-bezier(.2,.8,.2,1)}
+  .arRastros{margin:0 0 8px;font-size:12.5px;color:#fde68a}
+  .arRep{margin-top:6px;font-size:13px}.arRep summary{cursor:pointer;font-weight:800;color:#c4b5fd}.arRep>div{max-height:300px;overflow:auto}
+  .arCorregir{margin-top:10px;width:100%;border:none;border-radius:12px;padding:11px;font:inherit;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(135deg,#6d28d9,#059669);cursor:pointer;box-shadow:0 0 18px rgba(109,255,122,.3)}
+  .arPres{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:11px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(109,40,217,.55),rgba(5,150,105,.45));border:1px solid rgba(109,255,122,.45);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 18px rgba(109,255,122,.2)}
+  .arPres b{display:block}.arPres small{opacity:.8}.arPres a{margin-left:auto;color:#fff;text-decoration:none;font-size:18px;padding:4px 8px}
+  .arWord.top{margin:0 0 8px;background:rgba(43,87,154,.45);box-shadow:0 0 18px rgba(96,165,250,.3)}
   .arDoc{position:absolute;inset:20px 0 0 0;overflow-y:auto;padding:8px 9px 20px;font:8.5px/1.45 system-ui,"Segoe UI",sans-serif;color:#221c3a;scrollbar-width:none;--ac:#5b21b6;--ac2:#059669}
   .arHoja.grande .arDoc{font-size:12.5px;padding:14px 16px 34px}
   .arDoc.serif{font-family:Georgia,"Times New Roman",serif}
@@ -300,7 +325,7 @@
       <button class="mgTab" data-p="llamada" aria-pressed="false">📞 Llamada</button>
       <button class="mgTab" data-p="codigo" aria-pressed="false">💻 Código</button>
       <button class="mgTab" data-p="hacking" aria-pressed="false">🕶️ Hacking</button>
-      <button class="mgTab" data-p="arana" aria-pressed="false">🕷️ Araña IQ</button>
+      <button class="mgTab" data-p="arana" aria-pressed="false">🕷️ Araña</button>
       <button class="mgTab mant" data-m="Imágenes">🎨 Imágenes</button><button class="mgTab mant" data-m="Video">🎬 Video</button>
       <button class="mgTab mant" data-m="Agente">🤖 Agente</button>
       <button class="mgTab mant" data-m="Música">🎵 Música</button><button class="mgTab mant" data-m="Visión 3D">🪐 3D</button>
@@ -339,8 +364,8 @@
     <section class="mgPanel" data-p="arana">
       <canvas class="mgTela" id="mgTela"></canvas>
       <div class="mgHilo" id="mgAra">
-        <div class="arTop"><canvas id="arLogo" width="176" height="144"></canvas><h3>ARAÑA <b>IQ</b></h3><button type="button" class="arModoBtn" id="arModoBtn" aria-expanded="false" aria-controls="arModo"><span class="arModoL">🧠 Auto</span><span class="arFl">▾</span></button></div>
-        <div class="arModo cerrado" id="arModo"><button type="button" data-a="auto" aria-pressed="true"><b>🧠 Auto</b><small>Ella decide</small></button><button type="button" data-a="resumir" aria-pressed="false"><b>📝 Resumir</b><small>Con tu estilo</small></button><button type="button" data-a="resolver" aria-pressed="false"><b>✅ Resolver</b><small>Hojas y tareas</small></button></div>
+        <div class="arTop"><canvas id="arLogo" width="176" height="144"></canvas><h3>ARA<b>Ñ</b>A</h3><button type="button" class="arModoBtn" id="arModoBtn" aria-expanded="false" aria-controls="arModo"><span class="arModoL">📝 Resumir</span><span class="arFl">▾</span></button></div>
+        <div class="arModo cerrado" id="arModo"><button type="button" data-a="resumir" aria-pressed="true"><b>📝 Resumir</b><small>Con tu estilo</small></button><button type="button" data-a="resolver" aria-pressed="false"><b>✅ Resolver</b><small>Hojas y tareas</small></button><button type="button" data-a="analizar" aria-pressed="false"><b>🤖 Analizar IA</b><small>¿Lo hizo una IA?</small></button></div>
         <div class="arTaller" id="arTaller">
           <div class="arEsc" id="arEsc">
             <div class="arCamino" id="arCamino" hidden><div class="arRiel" id="arRiel"></div></div>
@@ -355,7 +380,8 @@
           </div>
           <div class="arLink"><span>🔗</span><input id="arUrl" type="url" inputmode="url" placeholder="Pega un link (YouTube, página…)"><button type="button" id="arUrlBtn" aria-label="Agregar enlace">＋</button></div>
           <div class="arProc" id="arProc"><small>PROCESADOR</small></div>
-          <div class="arHoja" id="arHoja" title="Toca para agrandar"><div class="arDocT">📄 Tu documento <small>toca para ver</small></div><div class="arDoc" id="arDoc"><p class="arEspera">📄 Aquí se va a ir armando tu documento</p></div></div>
+          <div class="arHoja" id="arHoja" title="Toca para agrandar"><div class="arDocT">📄 Tu documento <small id="arDocN">toca para ver</small></div><div class="arDoc" id="arDoc"><p class="arEspera">📄 Aquí se va a ir armando tu documento</p></div></div>
+          <div class="arFmt" id="arFmt"><span>Formato:</span><button type="button" data-f="word" aria-pressed="false">📘 Word</button><button type="button" data-f="pdf" aria-pressed="false">📕 PDF</button><button type="button" data-f="presentacion" aria-pressed="false">🎬 Presentación</button></div>
           <canvas class="arCv" id="arCv"></canvas>
         </div>
         <div class="arRes" id="arRes"></div>
@@ -685,7 +711,7 @@
   }
   $('#mgMusica').onclick = () => { musicaSi = !musicaSi; guardar('mg-musica', musicaSi ? '1' : '0'); musicaSegun(panelMusical ? raiz.querySelector('.mgTab[aria-pressed=true]').dataset.p : ''); aviso(musicaSi ? '🎵 Música épica encendida' : '🔇 Música apagada'); };
 
-  // ======================= 🕷️ ARAÑA IQ =======================
+  // ======================= 🕷️ ARAÑA =======================
   const VERDE = '#39ff88', dormir = (ms) => new Promise((r) => setTimeout(r, ms));
   // La araña: "crawler" de neón como la del video: patas larguísimas de alambre verde con articulaciones moradas,
   // cuerpo rectangular con un nodo de donde salen los láseres; paso alternado (tetrápodo) y rodillas por cinemática inversa.
@@ -704,11 +730,13 @@
       } else if (s.mirar != null) { const da = ((s.mirar - s.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; s.a += da * Math.min(1, dt * 6); }
       const moviendo = [0, 0]; for (const p of s.patas) if (p.k < 1) moviendo[p.grupo]++;
       for (const p of s.patas) {
-        if (p.k < 1) { p.k = Math.min(1, p.k + dt / 0.09); const e = p.k * p.k * (3 - 2 * p.k); p.fx = p.sx + (p.px - p.sx) * e; p.fy = p.sy + (p.py - p.sy) * e; p.alto = Math.sin(p.k * Math.PI) * 6 * E; continue; }
+        if (p.k < 1) { p.k = Math.min(1, p.k + dt / 0.12); const e = p.k * p.k * (3 - 2 * p.k); p.fx = p.sx + (p.px - p.sx) * e; p.fy = p.sy + (p.py - p.sy) * e; p.alto = Math.sin(p.k * Math.PI) * 6 * E; continue; }
         p.alto = 0; const r = reposo(p);
         const lejos = Math.hypot(r[0] - p.fx, r[1] - p.fy);
         if (lejos > L * 2.4) { p.fx = p.sx = r[0]; p.fy = p.sy = r[1]; }
-        if (lejos > L * 0.6 && (!moviendo[p.grupo ^ 1] || lejos > L * 1.25)) {
+        const ang = Math.atan2(p.fy - s.y, p.fx - s.x) - s.a, desv = Math.abs(((ang - p.ang + Math.PI * 5) % (Math.PI * 2)) - Math.PI);
+        const vec = s.patas[p.i % 4 === 3 ? p.i - 1 : p.i + 1], junta = Math.hypot(vec.fx - p.fx, vec.fy - p.fy) < L * 0.55;   // pegada a su vecina o girada de más
+        if ((lejos > L * 0.5 || desv > 0.42 || (junta && vec.k >= 1)) && (!moviendo[p.grupo ^ 1] || lejos > L * 1.1 || desv > 0.8)) {
           const ad = Math.min(L * 0.8, s.v * 0.14); p.sx = p.fx; p.sy = p.fy; p.px = r[0] + Math.cos(s.a) * ad; p.py = r[1] + Math.sin(s.a) * ad; p.k = 0; moviendo[p.grupo]++;
         }
       }
@@ -776,7 +804,7 @@
 
   // ---- lo que le das a la araña: archivos, fotos, links o texto pegado en la hoja ----
   const comida = [];   // { archivo: File } | { enlace: url }
-  let accionAra = 'auto';
+  let accionAra = 'resumir', fmtAra = null, esperaFmt = null;
   const MEDIA = /^(mp4|mov|webm|mkv|mp3|m4a|wav|ogg|opus)$/;
   const ICO = { mp4: '🎬', mov: '🎬', webm: '🎬', mkv: '🎬', mp3: '🎧', m4a: '🎧', wav: '🎧', ogg: '🎧', opus: '🎧', pdf: '📕', docx: '📘', pptx: '📊', epub: '📚', txt: '📝', md: '📝', jpg: '📷', jpeg: '📷', png: '📷', webp: '📷', video: '🎬', web: '🌐' };
   const kb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
@@ -815,7 +843,7 @@
   const abrirModos = (si) => { modos.classList.toggle('cerrado', !si); modoBtn.setAttribute('aria-expanded', String(si)); };
   modoBtn.onclick = () => { abrirModos(modos.classList.contains('cerrado')); sfx('modo'); };
   modos.onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return; accionAra = b.dataset.a;
+    const b = e.target.closest('button'); if (!b) return; accionAra = b.dataset.a; if (!araCtrl) $('#arTaller').classList.toggle('sinFmt', accionAra === 'analizar');
     modos.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     modoBtn.querySelector('.arModoL').textContent = b.querySelector('b').textContent; abrirModos(false); sfx('modo');
   };
@@ -835,13 +863,13 @@
   //      cada palabra cae al procesador (ruedas), sigue recto y sube a la hoja grande, que se va armando ----
   const T = (() => {
     const tall = $('#arTaller'), cv = $('#arCv'), g = cv.getContext('2d'), camino = $('#arEsc'), riel = $('#arRiel'), hoja = $('#arHoja'), proc = $('#arProc'), panel = $('.mgPanel[data-p=arana]');
-    const sp = Arana(0.8), st = { modo: 'quieta', laser: null, scan: null, paq: [], chispas: [], giro: 0, act: 0, meta: null, llegar: null, rielY: 0, rielObj: 0, rastro: [], guardadas: 0, alGuardar: null };
-    let W = 0, H = 0, t0 = performance.now(), ruta = [[0, 0]], largos = [0], total = 1, ruedas = [], C = { x: 0, y: 0, w: 1, h: 1 }, tc = 0, puesta = false;
+    const sp = Arana(0.8), st = { modo: 'quieta', laser: null, scan: null, paq: [], chispas: [], giro: 0, act: 0, meta: null, llegar: null, rielY: 0, rielObj: 0, rastro: [], guardadas: 0, procesadas: 0, alGuardar: null };
+    let Pp = { x: 0, y: 0, w: 1, h: 1 }, W = 0, H = 0, t0 = performance.now(), ruta = [[0, 0]], largos = [0], total = 1, ruedas = [], C = { x: 0, y: 0, w: 1, h: 1 }, tc = 0, puesta = false;
     const dpr = Math.min(2, devicePixelRatio || 1);
     const rel = (el) => { const a = el.getBoundingClientRect(), b = tall.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
     function medir() {
       W = tall.clientWidth; H = tall.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
-      C = rel(camino); const P = rel(proc), Hj = rel(hoja), cy = P.y + P.h * 0.58, x0 = P.x + 16, xR = P.x + P.w - 22;
+      C = rel(camino); const P = rel(proc), Hj = rel(hoja), cy = P.y + P.h * 0.62; Pp = P; const x0 = P.x + 16, xR = P.x + P.w - 22;
       const n = Math.max(4, Math.round((xR - x0 - 20) / 26)); ruedas = [];
       for (let i = 0; i < n; i++) ruedas.push({ x: x0 + 20 + i * (xR - x0 - 20) / (n - 1), y: cy + (i % 2 ? -4 : 4), r: i % 3 === 1 ? 12 : 9, luz: 0, dir: i % 2 ? -1 : 1 });
       ruta = [[x0, C.y + C.h - 6], [x0, cy], ...ruedas.map((r) => [r.x, r.y]), [P.x + P.w - 4, cy], [Hj.x + 14, cy]];
@@ -858,7 +886,8 @@
       if (Math.abs(W - tall.clientWidth) > 1 || Math.abs(H - tall.clientHeight) > 1) medir();
       if (W < 20) return;
       // el riel de páginas se desliza suave; la araña y su rastro se mueven con él
-      const antes = st.rielY; st.rielY += (st.rielObj - st.rielY) * Math.min(1, dt * 3.5); const dY = st.rielY - antes;
+      if (st.modo === 'leer') { const minY = Math.min(0, C.h - riel.scrollHeight); st.rielObj = Math.max(minY, Math.min(0, st.rielY + (C.y + C.h * 0.46 - sp.y))); }
+      const antes = st.rielY; st.rielY += (st.rielObj - st.rielY) * Math.min(1, dt * 4); const dY = st.rielY - antes;
       if (Math.abs(dY) > 0.01) { riel.style.transform = `translateY(${st.rielY}px)`; if (st.modo === 'leer') { sp.y += dY; sp.ty += dY; for (const p of sp.patas) { p.fy += dY; p.sy += dY; p.py += dY; } } }
       if (st.modo === 'quieta') { sp.rapida = 40; sp.tx = C.x + C.w - 46 + Math.sin(sp.t * 0.8) * 10; sp.ty = C.y + 60 + Math.sin(sp.t * 1.3) * 8; sp.mirar = Math.PI / 2; }
       else if (st.meta) { const [x, y] = st.meta(); sp.tx = x; sp.ty = y; }
@@ -871,7 +900,24 @@
       // procesador: la línea pasa por las ruedas, sigue recto y sube a la hoja grande
       g.lineWidth = 1.6; g.strokeStyle = 'rgba(57,255,136,.3)'; g.setLineDash([6, 5]); g.lineDashOffset = -ahora / 30 * (0.25 + st.act);
       g.beginPath(); ruta.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]);
-      for (const p of st.paq) { p.d += dt * 230; [p.x, p.y] = punto(p.d); }
+      for (const p of st.paq) { p.d += dt * (p.fn ? 170 : 230); [p.x, p.y] = punto(p.d); }
+      {   // 🔧 procesador: rejilla, barrido, chip de Mighty, LEDs, contador y onda
+        const X = Pp.x, Y = Pp.y, A = Pp.w, B = Pp.h, cyR = ruedas[0] ? ruedas[0].y : Y + B * 0.6;
+        g.save(); g.beginPath(); g.rect(X, Y, A, B); g.clip();
+        g.strokeStyle = 'rgba(57,255,136,.055)'; g.lineWidth = 1; g.beginPath();
+        for (let x = X + 8; x < X + A; x += 12) { g.moveTo(x, Y); g.lineTo(x, Y + B); } for (let y = Y + 8; y < Y + B; y += 12) { g.moveTo(X, y); g.lineTo(X + A, y); } g.stroke();
+        const by = Y + ((ahora / 16) % (B + 20)) - 10, gr = g.createLinearGradient(0, by - 16, 0, by); gr.addColorStop(0, 'rgba(57,255,136,0)'); gr.addColorStop(1, `rgba(57,255,136,${0.05 + 0.15 * st.act})`); g.fillStyle = gr; g.fillRect(X, by - 16, A, 16);
+        const cx = X + A * 0.5, cyc = Y + B * 0.3, cw = 52, ch = 24; g.lineWidth = 1.2; g.strokeStyle = `rgba(109,255,122,${0.5 + 0.5 * st.act})`; g.shadowColor = VERDE; g.shadowBlur = 3 + 12 * st.act;
+        g.beginPath(); for (let i = 0; i < 7; i++) { const x = cx - cw / 2 + 5 + i * (cw - 10) / 6; g.moveTo(x, cyc - ch / 2); g.lineTo(x, cyc - ch / 2 - 4); g.moveTo(x, cyc + ch / 2); g.lineTo(x, cyc + ch / 2 + 4); }
+        g.moveTo(cx, cyc + ch / 2 + 4); g.lineTo(cx, cyR - 14); g.moveTo(cx - cw / 2, cyc); g.lineTo(X + 14, cyc); g.lineTo(X + 14, cyR - 12); g.moveTo(cx + cw / 2, cyc); g.lineTo(X + A - 14, cyc); g.lineTo(X + A - 14, cyR - 12); g.stroke();
+        g.fillStyle = '#04140a'; g.fillRect(cx - cw / 2, cyc - ch / 2, cw, ch); g.strokeRect(cx - cw / 2, cyc - ch / 2, cw, ch); g.shadowBlur = 0;
+        g.fillStyle = `rgba(217,255,232,${0.65 + 0.35 * st.act})`; g.font = '900 8.5px ui-monospace,Consolas,monospace'; g.textAlign = 'center'; g.fillText('MIGHTY', cx, cyc + 3);
+        const pulso = (ahora / 700) % 1; g.fillStyle = `rgba(109,255,122,${(1 - pulso) * (0.25 + 0.6 * st.act)})`; g.beginPath(); g.arc(cx, cyc + ch / 2 + 4 + (cyR - 18 - cyc - ch / 2) * pulso, 2.2, 0, 7); g.fill();
+        for (let i = 0; i < 12; i++) { const on = (Math.floor(ahora / 80) + i * 7) % 12 < 2 + st.act * 7; g.fillStyle = on ? VERDE : 'rgba(57,255,136,.14)'; g.fillRect(X + 10 + i * 7, Y + B - 11, 4, 4); }
+        g.textAlign = 'right'; g.fillStyle = 'rgba(157,255,196,.85)'; g.font = '800 9px ui-monospace,Consolas,monospace'; g.fillText(String(st.procesadas).padStart(4, '0') + ' PAL', X + A - 8, Y + 14);
+        g.strokeStyle = 'rgba(180,140,255,.75)'; g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i <= 36; i++) { const x = X + A - 84 + i * 2, y = Y + B - 9 + Math.sin(i * 0.8 + ahora / 110) * (0.8 + st.act * 4.5) * Math.sin(i / 36 * Math.PI); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+        g.restore();
+      }
       for (const r of ruedas) {
         for (const p of st.paq) if (Math.abs(p.x - r.x) < r.r && Math.abs(p.y - r.y) < r.r + 4) r.luz = 1;
         r.luz = Math.max(0, r.luz - dt * 2.2);
@@ -885,7 +931,7 @@
       }
       for (let i = st.paq.length - 1; i >= 0; i--) {
         const p = st.paq[i];
-        if (p.d >= total) { st.paq.splice(i, 1); hoja.classList.add('come'); clearTimeout(tc); tc = setTimeout(() => hoja.classList.remove('come'), 200); if (p.w) st.guardadas++; if (st.alGuardar) st.alGuardar(); continue; }
+        if (p.d >= total) { st.paq.splice(i, 1); hoja.classList.add('come'); clearTimeout(tc); tc = setTimeout(() => hoja.classList.remove('come'), 200); if (p.n) st.procesadas += p.n; if (p.fn) p.fn(); else { if (p.w) st.guardadas++; if (st.alGuardar) st.alGuardar(); } continue; }
         g.shadowColor = VERDE; g.shadowBlur = 12; g.fillStyle = VERDE; g.beginPath(); g.arc(p.x, p.y, 3, 0, 7); g.fill(); g.shadowBlur = 0;
         if (p.w) { g.font = '800 9px system-ui,sans-serif'; g.fillStyle = 'rgba(217,255,232,.95)'; g.textAlign = 'center'; g.fillText(p.w.slice(0, 18), p.x, p.y - 7); }
       }
@@ -926,13 +972,13 @@
     }
     async function leerPagina(card, job) {
       riel.querySelectorAll('.arPg.on').forEach((x) => x.classList.remove('on'));
-      card.classList.add('on'); const enfocar = (y) => { st.rielObj = Math.min(0, camino.clientHeight * 0.42 - y); }; enfocar(card.offsetTop + 40);
+      card.classList.add('on'); const enfocar = () => {};   // la cámara ya sigue a la araña sola
       st.modo = 'leer'; sp.mirar = null; job.info(card.dataset.info);
-      const prisa = job.rapido ? 99 : job.cola.length; sp.rapida = job.rapido ? 340 : prisa > 4 ? 260 : 150;
+      const prisa = job.rapido ? 99 : job.cola.length; sp.rapida = job.rapido ? 230 : prisa > 4 ? 190 : 140;
       const ex = 0.2 + Math.random() * 0.6;
       await ir(() => { const r = rel(card); return [r.x + r.w * ex, r.y + 10]; }, 1500);
       let ws = [...card.querySelectorAll('.arW.k')].filter((w) => w.offsetTop + w.offsetHeight < card.clientHeight - 8);
-      const cuantas = job.rapido ? 2 : prisa > 6 ? 3 : prisa > 2 ? 4 : 7;
+      const cuantas = job.rapido ? 4 : prisa > 6 ? 6 : prisa > 2 ? 8 : 11;
       if (ws.length > cuantas) { const sal = [], paso = ws.length / cuantas; for (let i = 0; i < cuantas; i++) sal.push(ws[Math.min(ws.length - 1, Math.floor(i * paso + Math.random() * paso))]); ws = [...new Set(sal)]; }
       if (!ws.length) {   // foto o página sin texto: la escanea renglón por renglón en zigzag
         const filas = prisa > 2 ? 3 : 5; st.scan = { el: card, f: 0.05, obj: 0.05 };
@@ -980,14 +1026,14 @@
       }
     }
     function reiniciar() {
-      st.rastro = []; st.paq = []; st.chispas = []; st.extras = []; st.laser = st.scan = null; st.meta = null; st.modo = 'quieta'; st.rielObj = 0; st.guardadas = 0; st.alGuardar = null;
+      st.rastro = []; st.paq = []; st.chispas = []; st.extras = []; st.laser = st.scan = null; st.meta = null; st.modo = 'quieta'; st.rielObj = 0; st.guardadas = 0; st.procesadas = 0; st.alGuardar = null;
       riel.innerHTML = '';
     }
-    return { st, leer, reiniciar, paquete: (w) => { const d = ruta[0]; st.paq.push({ w, d: 0, x: d[0], y: d[1] }); st.act = 1; } };
+    return { st, leer, reiniciar, paquete: (w, fn, n) => { const d = ruta[0]; st.paq.push({ w, d: 0, x: d[0], y: d[1], fn, n }); st.act = 1; } };
   })();
 
   // cada evento "pagina" se vuelve una hoja del camino: la miniatura real (con sus palabras en su lugar) o el texto
-  const palabrasDe = (t) => String(t).split(/\s+/).slice(0, 170).map((w) => { const lim = w.replace(/[^\p{L}\p{N}]/gu, ''); return /^\p{L}{6,}$/u.test(lim) ? `<span class="arW k" data-w="${esc(lim)}">${esc(w)}</span>` : esc(w); }).join(' ');
+  const palabrasDe = (t) => String(t).split(/\s+/).slice(0, 170).map((w) => { const lim = w.replace(/[^\p{L}\p{N}]/gu, ''); return /^\p{L}{5,}$/u.test(lim) ? `<span class="arW k" data-w="${esc(lim)}">${esc(w)}</span>` : esc(w); }).join(' ');
   function cartaDe(o, gq) {
     const p = document.createElement('div'); p.className = 'arPg'; p.dataset.tipo = gq.tipo;
     const img = gq.minis[o.n] || (!gq.cartas && Object.values(gq.minis)[0]) || '', pal = Array.isArray(o.pal) ? o.pal : [];
@@ -1001,15 +1047,48 @@
   }
 
   let araCtrl = null;
-  async function soltarArana(texto) {
+  function tintaNueva(root, n) {   // envuelve las últimas n letras para que aparezcan como tinta
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+    for (let i = ns.length - 1; i >= 0 && n > 0; i--) {
+      const t = ns[i], L = t.nodeValue.length; if (!t.nodeValue.trim()) continue;
+      const corte = Math.max(0, L - n); n -= L - corte;
+      const fr = document.createDocumentFragment();
+      for (const pz of t.nodeValue.slice(corte).split(/(\s+)/)) { if (!pz) continue; if (/^\s+$/.test(pz)) fr.appendChild(document.createTextNode(pz)); else { const sp = document.createElement('span'); sp.className = 'tn'; sp.textContent = pz; fr.appendChild(sp); } }
+      if (corte > 0) { t.nodeValue = t.nodeValue.slice(0, corte); t.after(fr); } else t.replaceWith(fr);
+    }
+    root.querySelectorAll('.tn').forEach((x, k) => { x.style.animationDelay = k * 70 + 'ms'; });
+  }
+  function verPresentacion(url) {
+    const v = document.createElement('div'); v.className = 'vpShow';
+    v.innerHTML = `<header><span>🎬 Presentación</span><a href="${url}?bajar" download style="color:#fff;text-decoration:none;padding:7px 10px">⬇</a><button type="button">✕ Cerrar</button></header><iframe sandbox="allow-scripts" allow="fullscreen" src="${url}" title="Presentación"></iframe>`;
+    v.querySelector('button').onclick = () => v.remove(); document.body.appendChild(v); v.querySelector('iframe').focus();
+  }
+  const pintarFmt = () => $('#arFmt').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === fmtAra)));
+  $('#arFmt').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b || araCtrl) return;
+    fmtAra = b.dataset.f; pintarFmt(); sfx('modo'); vibrar(10);
+    if (esperaFmt) esperaFmt(true);
+  };
+  function fmtReiniciar() { fmtAra = null; pintarFmt(); $('#arFmt').classList.remove('pide'); if (esperaFmt) esperaFmt(false); $('#arTaller').classList.toggle('sinFmt', accionAra === 'analizar'); }
+  async function soltarArana(texto, previo) {
     const pega = $('#arPega'), pegado = pega.value.trim();
-    if (!comida.length && pegado.length < 15) { sfx('denegado'); vibrar([30, 40, 30]); pega.focus(); return aviso('📄 Pon en la hoja lo que quieres procesar: archivo, foto, link o tu texto.'); }
+    if (!previo && !comida.length && pegado.length < 15) { sfx('denegado'); vibrar([30, 40, 30]); pega.focus(); return aviso('📄 Pon en la hoja lo que quieres procesar: archivo, foto, link o tu texto.'); }
     if (araCtrl) return aviso('🕷️ La araña sigue trabajando; espera a que termine.');
-    const items = comida.splice(0), accion = accionAra;
-    if (pegado.length >= 15) items.push({ archivo: new File([pegado], 'texto-pegado.txt', { type: 'text/plain' }) });
-    pega.value = ''; pintarComida(); abrirModos(false);
-    const doc = $('#arDoc'), ent = $('#arEntrada'), res = $('#arRes'), procT = $('#arProcT'), barraEl = $('#arBarra'), stop = $('#arStop');
-    T.reiniciar(); ent.hidden = true; $('#arCamino').hidden = false; $('#arTaller').classList.add('trabajando'); $('#arHoja').classList.remove('grande'); doc.className = 'arDoc'; doc.removeAttribute('style'); doc.innerHTML = '<p class="arEspera">🕸️ Aquí se va a ir armando tu documento…</p>'; res.innerHTML = ''; stop.hidden = false;
+    const accion = previo ? previo.accion : accionAra;
+    if (accion !== 'analizar' && !fmtAra) {   // primero se elige el formato
+      if (esperaFmt) return;
+      const f = $('#arFmt'); $('#arTaller').classList.remove('sinFmt'); f.classList.add('pide'); verEn(f); sfx('modo'); vibrar([10, 30, 10]);
+      aviso('📄 Primero elige el formato: Word, PDF o Presentación.', 3200);
+      const ok = await new Promise((r) => { esperaFmt = r; }); esperaFmt = null; f.classList.remove('pide');
+      if (!ok || araCtrl) return;
+    }
+    const formato = accion === 'analizar' ? '' : fmtAra;
+    const items = previo ? [] : comida.splice(0);
+    if (!previo && pegado.length >= 15) items.push({ archivo: new File([pegado], 'texto-pegado.txt', { type: 'text/plain' }) });
+    if (!previo) pega.value = ''; pintarComida(); abrirModos(false);
+    const doc = $('#arDoc'), ent = $('#arEntrada'), res = $('#arRes'), procT = $('#arProcT'), barraEl = $('#arBarra'), stop = $('#arStop'), docN = $('#arDocN');
+    T.reiniciar(); ent.hidden = true; $('#arCamino').hidden = false; $('#arTaller').classList.add('trabajando'); $('#arTaller').classList.toggle('sinFmt', !formato); $('#arHoja').classList.remove('grande'); doc.className = 'arDoc'; doc.removeAttribute('style');
+    doc.innerHTML = `<p class="arEspera">🕸️ ${accion === 'analizar' ? 'Aquí va a salir el análisis…' : 'Aquí se va a ir armando tu documento…'}</p>`; res.innerHTML = ''; stop.hidden = false; docN.className = ''; docN.textContent = 'esperando…';
     const fase = (t) => { procT.textContent = t; }, barra = (p) => { barraEl.style.width = Math.round(p * 100) + '%'; };
     let info = '';
     const job = { vivo: true, cola: [], fase: 'lee', info: (t) => { info = t; if (job.fase === 'lee') fase(`🕷️ ${info} · ${T.st.guardadas} palabras guardadas`); } };
@@ -1017,9 +1096,25 @@
     araCtrl = new AbortController(); const t1 = performance.now(); sfx('riser'); vibrar([10, 30, 10]);
     stop.onclick = () => { if (araCtrl) { araCtrl.abort(); fetch('/api/parar', { method: 'POST', headers: cab(), body: JSON.stringify({ chat: CHAT(), modo: 'mighty' }) }).catch(() => {}); } };
     setTimeout(() => verEn($('#arTaller')), 60);
-    const grupos = {}; let crudo = '', ultima = 0, nTit = 0, nLin = 0; const nF = items.length;
-    const limpiar = (t) => t.replace(/^@.*$/gm, '').replace(/^```.*$/gm, '').replace(/^([^|\n]{1,50}?)\s+\|\s+(.+)$/gm, (_, a, b) => `**${a}** — ${b.replace(/\s+\|\s+/g, ' — ')}`);
-    const pintarDoc = (final) => { doc.innerHTML = md(limpiar(crudo)) + (final ? '' : '<span class="cur"></span>'); if (!final) doc.scrollTop = doc.scrollHeight; };
+    const grupos = {}; let crudo = '', lanzado = 0, mostrado = '', enVuelo = 0, terminado = false, apuro = false; const nF = items.length || 1;
+    const limpiar = (t) => t.replace(/```(figura|portada)[\s\S]*?(```|$)/g, '').replace(/^@.*$/gm, '').replace(/^```.*$/gm, '').replace(/^([^|\n]{1,50}?)\s+\|\s+(.+)$/gm, (_, a, b) => `**${a}** — ${b.replace(/\s+\|\s+/g, ' — ')}`);
+    const cuantasPal = (t) => (t.match(/\S+/g) || []).length;
+    const pintarDoc = (final, nuevas = 0) => {
+      doc.innerHTML = md(limpiar(final ? crudo : mostrado)) + (final ? '' : '<span class="cur"></span>');
+      if (nuevas > 0 && !final) tintaNueva(doc, nuevas);
+      docN.className = final ? '' : 'vivo'; docN.textContent = final ? `✓ ${cuantasPal(crudo)} palabras · toca para ver` : `EN VIVO · ${cuantasPal(mostrado)}`;
+      if (!final) doc.scrollTo({ top: doc.scrollHeight, behavior: 'smooth' });
+    };
+    // ✍️ la tinta: el texto de Mighty viaja en paquetes por el procesador y cae, palabra por palabra, en tu documento
+    const tinta = setInterval(() => {
+      if (lanzado > crudo.length) lanzado = crudo.length;
+      const pend = crudo.slice(lanzado).match(/\S+\s*/g) || [], disp = terminado ? pend.length : pend.length - 1;
+      if (disp <= 0 || enVuelo > 14) return;
+      const k = Math.min(disp, apuro ? Math.max(4, Math.ceil(pend.length / 14)) : Math.max(2, Math.min(8, Math.ceil(pend.length / 30))));
+      const trozo = (crudo.slice(lanzado).match(/^\s*/) || [''])[0] + pend.slice(0, k).join(''); lanzado += trozo.length; enVuelo++;
+      const etq = (pend.find((w) => /\p{L}{3,}/u.test(w)) || pend[0]).replace(/[#*_>`|()[\]]/g, '').trim().slice(0, 16);
+      T.paquete(etq, () => { mostrado += trozo; enVuelo--; pintarDoc(false, limpiar(trozo).replace(/[*#>`_|]/g, '').replace(/\s+/g, '').length); }, k);
+    }, 260);
     const NOMBRE = { pdf: 'PDF', docx: 'Word', pptx: 'PowerPoint', epub: 'libro', hojas: 'hoja', video: 'video', web: 'página' };
     const evento = (o) => {
       const f = o.fase;
@@ -1039,64 +1134,86 @@
         const e = o.estilo || {}, cs = e.colores || [];
         if (cs[0]) doc.style.setProperty('--ac', cs[0]); if (cs[1]) doc.style.setProperty('--ac2', cs[1]);
         doc.classList.toggle('serif', e.fuente === 'serif'); barra(0.46); sfx('mgForja'); vibrar(20);
-        aviso(`🎨 Copié el estilo de tu ${NOMBRE[o.original] || 'archivo'}: colores, letra ${e.fuente === 'serif' ? 'con patitas' : 'limpia'} y diseño ${e.estilo || 'simple'}`, 3200);
+        if (accion !== 'analizar') aviso(`🎨 Copié el estilo de tu ${NOMBRE[o.original] || 'archivo'}: colores, letra ${e.fuente === 'serif' ? 'con patitas' : 'limpia'} y diseño ${e.estilo || 'simple'}`, 3200);
       }
       else if (f === 'escribe') {
         if (job.fase !== 'escribe') job.fase = 'escribe';
         if (o.txt != null) crudo = o.txt; else if (o.add) crudo += o.add;
         barra(0.48 + 0.42 * Math.min(0.97, (o.lineas || 0) / 110));
-        fase(`✍️ Mighty arma tu hoja · ${o.lineas || 0} líneas · ${T.st.guardadas} palabras`);
-        if (performance.now() - ultima > 160) { ultima = performance.now(); pintarDoc(false); }
-        const tits = crudo.match(/^#{1,3} .+$/gm) || []; while (nTit < tits.length) { T.paquete(tits[nTit].replace(/^#+\s*/, '').slice(0, 18)); nTit++; }
-        const ls = crudo.split('\n').length; if (ls - nLin > 5) { nLin = ls; T.paquete(''); }
+        fase(`${accion === 'analizar' ? '🤖 Mighty revisa si lo hizo una IA' : accion === 'humanizar' ? '✍️ Mighty lo reescribe como humano' : '✍️ Mighty arma tu documento'} · ${o.lineas || 0} líneas · ${T.st.procesadas} palabras procesadas`);
       }
-      else if (f === 'teje') { job.fase = 'teje'; job.rapido = true; fase('🕸️ Tejiendo tu diseño con tu estilo…'); barra(0.93); pintarDoc(false); doc.classList.add('teje'); }
+      else if (f === 'teje') { job.fase = 'teje'; job.rapido = true; fase(`🕸️ Tejiendo tu ${formato === 'word' ? 'Word' : formato === 'presentacion' ? 'presentación' : 'PDF'} con tu estilo…`); barra(0.93); doc.classList.add('teje'); }
     };
     const nueva = () => { araReposo(); pega.focus(); };
     T.leer(job);
+    let archivos = previo ? previo.archivos : [], enlaces = previo ? previo.enlaces : [];
     try {
-      const archivos = [], enlaces = items.filter((x) => x.enlace).map((x) => x.enlace), subibles = items.filter((x) => x.archivo);
-      for (let i = 0; i < subibles.length; i++) {
-        const f = subibles[i].archivo;
-        const j = await subirArchivo(f, (p) => { barra(((i + p) / subibles.length) * 0.12); fase(`🕸️ Subiendo ${f.name} · ${Math.round(p * 100)}% de ${kb(f.size)}`); });
-        archivos.push({ id: j.id, nombre: f.name });
-        if (araCtrl.signal.aborted) throw new DOMException('parado', 'AbortError');
+      if (!previo) {
+        enlaces = items.filter((x) => x.enlace).map((x) => x.enlace); const subibles = items.filter((x) => x.archivo);
+        for (let i = 0; i < subibles.length; i++) {
+          const f = subibles[i].archivo;
+          const j = await subirArchivo(f, (p) => { barra(((i + p) / subibles.length) * 0.12); fase(`🕸️ Subiendo ${f.name} · ${Math.round(p * 100)}% de ${kb(f.size)}`); });
+          archivos.push({ id: j.id, nombre: f.name });
+          if (araCtrl.signal.aborted) throw new DOMException('parado', 'AbortError');
+        }
       }
       fase('🕷️ Soltando a la araña…'); barra(0.14);
       let fin = null;
-      await pedir('arana', { texto, archivos, enlaces, accion }, (o) => {
-        if (o.t === 'archivo' || o.t === 'error' || o.t === 'fin') { fin = o; return; }
+      await pedir('arana', { texto, archivos, enlaces, accion, formato }, (o) => {
+        if (o.t === 'archivo' || o.t === 'analisis' || o.t === 'error' || o.t === 'fin') { fin = o; return; }
         if (o.t === 'arana') try { evento(o); } catch { /* un evento raro no tumba al taller */ }
       }, araCtrl.signal);
       if (!fin) throw new Error('Se cortó. Intenta otra vez.');
       if (fin.t === 'error') throw new Error(fin.txt);
       if (fin.t === 'fin') throw new DOMException('parado', 'AbortError');
-      job.rapido = true; const tF = Date.now();   // deja que la araña termine su camino por todas las hojas
-      while ((job.cola.length || job.leyendo) && Date.now() - tF < 9000 && !araCtrl.signal.aborted) await dormir(120);
-      job.vivo = false; T.st.modo = 'quieta'; T.st.laser = T.st.scan = null;
+      if (fin.bruto || fin.md) { const b2 = fin.bruto || fin.md; if (b2.startsWith(crudo.slice(0, 200))) crudo = b2; }
+      terminado = true; apuro = true; job.rapido = true; const tF = Date.now();   // la araña termina su camino y la tinta termina de caer
+      while ((job.cola.length || job.leyendo || lanzado < crudo.trimEnd().length || enVuelo > 0) && Date.now() - tF < 14000 && !araCtrl.signal.aborted) await dormir(120);
+      job.vivo = false; T.st.modo = 'quieta'; T.st.laser = T.st.scan = null; clearInterval(tinta);
       barra(1); sfx('mgForja'); vibrar([20, 40, 30]);
       doc.classList.remove('teje'); pintarDoc(true); doc.scrollTo({ top: 0, behavior: 'smooth' });
       const seg = Math.round((performance.now() - t1) / 1000), malas = (fin.fuentes || []).filter((x) => x.error);
+      const noLei = malas.length ? `\n\n> No pude leer: ${malas.map((x) => `${x.nombre} (${x.error})`).join('; ')}` : '';
+      if (fin.t === 'analisis') {   // 🤖 medidor + reporte + botón para corregirlo
+        const m = (fin.md || '').match(/Veredicto:?\**:?\s*([^\n(]*?)\s*\((\d{1,3})\s*%/i), pct = m ? Math.min(100, +m[2]) : null, ver = m ? m[1].replace(/[*_]/g, '').trim() : 'Análisis listo';
+        const rs = Object.entries(fin.rastros || {}).map(([k, v]) => `${v} ${k}`).join(' · ');
+        fase(`✅ Análisis listo en ${seg} s`);
+        res.innerHTML = `<div class="arResC"><div class="arMedidor" style="--p:0%"><b>${pct == null ? '🤖' : pct + '%'}</b><span>${esc(ver)}</span><i></i></div>${rs ? `<p class="arRastros">🔎 Marcas de agua técnicas: ${esc(rs)}</p>` : ''}<details class="arRep"><summary>Ver el reporte completo</summary><div>${md(fin.md || '')}</div></details>${md(noLei)}<button type="button" class="arCorregir">✍️ Corregir: que suene humano</button></div><button type="button" class="arNueva">🕸️ Procesar otra cosa</button>`;
+        if (pct != null) requestAnimationFrame(() => requestAnimationFrame(() => res.querySelector('.arMedidor').style.setProperty('--p', pct + '%')));
+        res.querySelector('.arCorregir').onclick = () => { fmtReiniciar(); soltarArana(texto, { accion: 'humanizar', archivos, enlaces }); };
+        res.querySelector('.arNueva').onclick = nueva;
+        notificarLocal('🕷️ La araña terminó el análisis', ver);
+        setTimeout(() => verEn(res), 1200);
+        return;
+      }
+      const cuanto = fin.accion === 'humanizar' ? 'Texto corregido (suena humano)' : fin.tipo === 'solución' ? 'Hojas resueltas' : 'Resumen tejido';
       fase(`✅ Listo en ${seg} s · ${fin.palabras || 0} palabras · ${T.st.guardadas} ideas guardadas`);
-      res.innerHTML = `<div class="arResC"><div>${md(`**🕷️ ${fin.tipo === 'solución' ? 'Hojas resueltas' : 'Resumen tejido'}** en ${seg} s · ${fin.palabras || 0} palabras.` + (fin.msg ? '\n\n' + fin.msg : '') + (malas.length ? `\n\n> No pude leer: ${malas.map((x) => `${x.nombre} (${x.error})`).join('; ')}` : ''))}</div><div class="arFinW"></div></div><button type="button" class="arNueva">🕸️ Procesar otra cosa</button>`;
+      res.innerHTML = `<div class="arResC"><div>${md(`**🕷️ ${cuanto}** en ${seg} s · ${fin.palabras || 0} palabras.` + (fin.msg ? '\n\n' + fin.msg : '') + noLei)}</div><div class="arFinW"></div></div><button type="button" class="arNueva">🕸️ Procesar otra cosa</button>`;
       const fw = res.querySelector('.arFinW'); vistaPrevia(fw, fin, cab, CHAT);
-      if (fin.word) fw.insertAdjacentHTML('beforeend', `<a class="arWord" href="${esc(fin.word.url)}?bajar" download="${esc(fin.word.nombre)}"><span style="font-size:24px">📘</span><div><b>${esc(fin.word.nombre)}</b><small>Word con los mismos estilos de tu original · ${kb(fin.word.tam || 0)}</small></div></a>`);
+      const tarjetaWord = (top) => `<a class="arWord${top ? ' top' : ''}" href="${esc(fin.word.url)}?bajar" download="${esc(fin.word.nombre)}"><span style="font-size:24px">📘</span><div><b>${top ? 'Tu Word está listo · ' : ''}${esc(fin.word.nombre)}</b><small>Word con los mismos estilos de tu original · ${kb(fin.word.tam || 0)}</small></div></a>`;
+      if (fin.formato === 'presentacion' && fin.pres) {
+        fw.insertAdjacentHTML('afterbegin', `<button type="button" class="arPres"><span style="font-size:24px">🎬</span><div><b>Ver tu presentación</b><small>${esc(fin.pres.nombre)}</small></div><a href="${esc(fin.pres.url)}?bajar" download title="Descargar">⬇</a></button>`);
+        const bp = fw.querySelector('.arPres'); bp.onclick = (e) => { if (e.target.closest('a')) return; verPresentacion(fin.pres.url); };
+      }
+      if (fin.word) fw.insertAdjacentHTML(fin.formato === 'word' ? 'afterbegin' : 'beforeend', tarjetaWord(fin.formato === 'word'));
       res.querySelector('.arNueva').onclick = nueva;
       notificarLocal('🕷️ La araña terminó', fin.nombre);
       setTimeout(() => verEn(res), 2200);
     } catch (err) {
-      job.vivo = false; T.st.modo = 'quieta'; T.st.laser = T.st.scan = null; doc.classList.remove('teje');
+      job.vivo = false; T.st.modo = 'quieta'; T.st.laser = T.st.scan = null; doc.classList.remove('teje'); clearInterval(tinta);
+      if (crudo) pintarDoc(true);
       const parado = err && err.name === 'AbortError';
       fase(parado ? '⏹ La araña se detuvo' : '🕸️ ' + (err.message || 'Algo falló.'));
       res.innerHTML = `<div class="arResC">${parado ? '⏹ La araña se detuvo.' : '🕸️ ' + esc(err.message || 'Algo falló.')}</div><button type="button" class="arNueva">🕸️ Intentar otra cosa</button>`;
       res.querySelector('.arNueva').onclick = nueva;
       if (!parado) { sfx('denegado'); vibrar([40, 30, 40]); }
-    } finally { araCtrl = null; stop.hidden = true; items.forEach((x) => x.vista && URL.revokeObjectURL(x.vista)); }
+    } finally { clearInterval(tinta); araCtrl = null; stop.hidden = true; items.forEach((x) => x.vista && URL.revokeObjectURL(x.vista)); fmtAra = null; pintarFmt(); }
   }
   function araReposo() {   // vuelve a la hoja de entrada y a la ventanita vacía
     T.reiniciar(); $('#arEntrada').hidden = false; $('#arCamino').hidden = true; $('#arTaller').classList.remove('trabajando'); $('#arHoja').classList.remove('grande');
     const d = $('#arDoc'); d.className = 'arDoc'; d.removeAttribute('style'); d.innerHTML = '<p class="arEspera">📄 Aquí se va a ir armando tu documento</p>';
     $('#arRes').innerHTML = ''; $('#arProcT').textContent = '🕷️ Esperando qué leer'; $('#arBarra').style.width = '0'; $('#arStop').hidden = true;
+    $('#arDocN').className = ''; $('#arDocN').textContent = 'toca para ver'; fmtReiniciar();
   }
   $('#arHoja').onclick = () => $('#arHoja').classList.toggle('grande');   // la ventanita se agranda para leer el documento
   const notificarLocal = (t, b) => { try { if (document.hidden && HK.notificar) HK.notificar(t, b); } catch { /* nada */ } };
