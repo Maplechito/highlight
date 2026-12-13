@@ -66,6 +66,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 <script src="peach-hist-1.js"></script>
 <script src="peach-hist-2.js"></script>
 <script src="peach-hist-3.js"></script>
+<script src="peach-mundo3d.js"></script>
 <script src="peach-historia.js"></script>
 <script>
 // Peach: monito en un jardín. El dibujo es el GIF que elige cada quien y se guarda solo en su celular.
@@ -715,6 +716,14 @@ function guardado(modo, valor) {
   return new Promise((ok, mal) => { const a = indexedDB.open('coco', 1); a.onupgradeneeded = () => a.result.createObjectStore('c'); a.onerror = () => mal(a.error);
     a.onsuccess = () => { const t = a.result.transaction('c', modo === 'leer' ? 'readonly' : 'readwrite'), c = t.objectStore('c'), r = modo === 'leer' ? c.get('gif') : c.put(valor, 'gif'); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = () => mal(t.error); }; });
 }
+// 📖 para el modo historia: el MISMO Peach del cuarto (su GIF y sus caras)
+window.peachGif = async () => {
+  if (mio) return mio;
+  try { const f = await guardado('leer'); if (f) { mio = await leerGif(f); $('elegir').hidden = true; return mio; } } catch { /* sin guardar */ }
+  try { const r = await fetch('https://media.tenor.com/MF5a-DpJBAUAAAAj/monkeypls-monkey-dancing.gif'); if (r.ok) { const b = await r.blob(); mio = await leerGif(b); guardado('guardar', b).catch(() => {}); $('elegir').hidden = true; return mio; } } catch { /* sin internet */ }
+  return null;
+};
+window.peachCara = (d, q, nombre, ox, oy, habla) => { if (!mio || !q.ojos) return; const rect = (x, y, w, h, c) => { d.fillStyle = c; d.fillRect(Math.round(x) + ox, Math.round(y) + oy, w, h); }; if (nombre === 'amor') for (const [o, l] of [[q.ojos.a, -1], [q.ojos.b, 1]]) rect((o.x0 + o.x1) / 2 + l * 2 - 2, o.y1 + 1, 4, 2, 'rgba(255,90,120,.8)'); expresion(rect, q, nombre, habla); };
 const archivo = $('archivo');
 // el monito llega solo desde Tenor y se queda guardado en el celular: sin páginas ni buscar archivos
 async function llegar(f) {
