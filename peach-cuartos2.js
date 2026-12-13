@@ -19,7 +19,7 @@
       fregadero: { x: Y.fx, y: S - 24, w: 20, h: 24 }, mesa: { x: Y.mx, y: S - 16, w: 26, h: 16 }, frutero: { x: Y.mx, y: S - 23, w: 12, h: 8 },
       ventana: { x: Y.fx, y: Y.vy, w: 24, h: 20 }, alacena: { x: Y.ex, y: Y.vy - 2, w: 24, h: 16 }, reloj: { x: Y.mx, y: Y.vy - 2, w: 12, h: 12 },
     }),
-    toca: { refri: 'coc_refri', estufa: 'coc_sopa', horno: 'coc_pastel', fregadero: 'coc_agua', mesa: 'coc_sandwich', frutero: 'coc_platano', ventana: 'coc_ventana', alacena: 'coc_galletas', reloj: 'coc_hora' },
+    toca: { refri: 'coc_tienda', estufa: 'coc_sopa', horno: 'coc_pastel', fregadero: 'coc_agua', mesa: 'coc_sandwich', frutero: 'coc_platano', ventana: 'coc_ventana', alacena: 'coc_galletas', reloj: 'coc_hora' },
     fondo(d, W, H, S, est, Y) {
       R(d, 0, 0, W, Y.zoc, '#fff3d6'); azulejo(d, 0, Y.cub - 34, W, 34, '#e9f6ff', '#cfe9fb', 5);
       for (let x = 0; x < W; x += 12) R(d, x, 0, 1, Y.cub - 34, 'rgba(230,170,90,.18)');
@@ -48,7 +48,7 @@
         R(g, rx + 1, S - 53, 22, 52, '#dff3ff'); R(g, rx + 2, S - 52, 20, 50, '#f6fbff'); for (const y of [S - 40, S - 26, S - 12]) R(g, rx + 2, y, 20, 1, '#b8c6d2');
         pon(g, ITEMS.manzana, rx + 3, S - 47); pon(g, ITEMS.sandia, rx + 11, S - 48); pon(g, ITEMS.pastel, rx + 4, S - 34); pon(g, ITEMS.botella, rx + 14, S - 35); pon(g, ITEMS.helado, rx + 5, S - 20);
         R(g, rx + 24, S - 54, 5, 54, '#cfdae3'); R(g, rx + 24, S - 54, 1, 54, K); M.luz(rx + 12, S - 30, 18, '#dff6ff', 0.4);
-      } else { R(g, rx + 19, S - 50, 2, 10, '#9aa3ad'); R(g, rx + 19, S - 32, 2, 12, '#9aa3ad'); semilla(9); for (let i = 0; i < 4; i++) R(g, rx + 3 + azI(12), S - 52 + azI(14), 3, 3, NEON[i]); letras(g, 'PEACH', rx + 3, S - 30, '#c0392b'); }
+      } else { R(g, rx + 19, S - 50, 2, 10, '#9aa3ad'); R(g, rx + 19, S - 32, 2, 12, '#9aa3ad'); semilla(9); for (let i = 0; i < 4; i++) R(g, rx + 3 + azI(12), S - 52 + azI(14), 3, 3, NEON[i]); E(g, rx + 10, S - 28, 6, 6, K); E(g, rx + 10, S - 28, 5, 5, '#ffd23f'); E(g, rx + 10, S - 28, 3, 3, '#ffe98a'); R(g, rx + 9, S - 31, 2, 6, '#b8860b'); R(g, rx + 2, S - 21, 18, 7, '#e63946'); letras(g, 'SHOP', rx + 4, S - 20, '#fff'); }
       // estufa y horno
       const ex = Y.ex - 10; R(g, ex, S - 24, 20, 24, K); R(g, ex + 1, S - 23, 18, 22, '#e6e9ee'); R(g, ex + 1, S - 23, 18, 2, '#2d2d36');
       for (const x of [ex + 5, ex + 15]) { E(g, x, S - 22, 3, 1, '#2d2d36'); if (est.olla) E(g, x, S - 22, 2, 1, sin(t * 20 + x) > 0 ? '#ff7a2e' : '#ffd23f'); }
@@ -431,7 +431,7 @@
   ];
   P.FUNCIONES.bano.unshift(['ban_tu', '🧽', 'Bañarlo tú con jabón', 'banalo|bano yo|enjabona|tallalo|tu me banas|lo bano', 'ir:tina|x:banarlo', [0, 0, 0]]);
   bano.toca.tina = 'ban_tu';
-  P.FUNCIONES.cocina.push(['coc_tienda', '🏪', 'Ir a la tiendita', 'tiendita|tienda|comprar', 'p:alzar:0.6|x:tienda', [0, 0, 0]]);
+  P.FUNCIONES.cocina.push(['coc_tienda', '🏪', 'Abrir el refri-tiendita', 'tiendita|tienda|comprar', 'ir:refri|o:refri:1|s:abrir|e:0.5|x:tienda|o:refri:0', [0, 0, 0]]);
   P.FUNCIONES.arcade.push(['arc_tienda', '🏪', 'Gastar monedas en la tiendita', 'tiendita|tienda|gastar', 'p:presumir:0.8|x:tienda', [0, 0, 0]]);
   // Peach vive solo en los cuartos nuevos (y la cancha, que sí gustó)
   P.ORDEN.splice(0, P.ORDEN.length, 'recamara', 'cocina', 'bano', 'arcade', 'musica', 'futbol');
@@ -441,7 +441,7 @@
   X.hora_coc = async (A) => { const d = new Date(); A.di(`Son las ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}. ${d.getHours() >= 13 && d.getHours() <= 15 ? '¡Hora de comer!' : d.getHours() >= 21 ? 'Ya casi es hora de dormir.' : 'Buena hora para un plátano.'}`); };
   X.chequeo = async (A) => { A.di(window.PEACH_VIDA ? window.PEACH_VIDA.estado() : 'Estoy al cien, humano.'); await A.pose('presumir', 1.5); };
   X.banarlo = async (A) => { A.di(al(['¡Tállame bien! Sobre todo atrás de las orejas.', '¡Al agua, pato! Digo, mono.'])); await A.espera(0.5); window.PEACH_VIDA?.banar(); };
-  X.tienda = async (A) => { A.di('¡Vamos a la tiendita!'); await A.espera(0.3); window.PEACH_VIDA?.tienda('comida'); };
+  X.tienda = async (A) => { A.di(al(['¡Vamos a la tiendita!', '¡El refri es mi tiendita! ¿Qué compramos?'])); await A.espera(0.3); window.PEACH_VIDA?.tienda('comida'); };
   X.juegos = async (A) => { A.di('¡Elige un juego! Yo te echo porras.'); await A.espera(0.4); window.JUEGOS?.abrir(); };
   X.ajedrez = async (A) => { A.di('¿Una partida? Te advierto que me sé como tres trucos.'); await A.espera(0.5); window.JUEGOS?.abrir('ajedrez'); };
   X.garra = async (A) => {

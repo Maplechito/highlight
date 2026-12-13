@@ -587,7 +587,7 @@
   // ======================= MENÚ Y NAVEGACIÓN =======================
   function menu() {
     limpia(); pintaMon(); $('h1', raiz).textContent = '🕹️ Sala de juegos'; cuerpo.innerHTML = '<div class="jGrid"></div>'; const grid = $('.jGrid', cuerpo);
-    const aj = document.createElement('button'); aj.className = 'jCard ajedrez'; aj.innerHTML = `<b>♟️</b><div style="text-align:left"><span>Ajedrez con Peach</span><br><small>Tablero 3D · Peach mueve las piezas · ganar da 5 🪙${recs.ajedrez ? ' · ' + recs.ajedrez + ' victorias' : ''}</small></div>`; aj.onclick = () => jugar('ajedrez'); grid.append(aj);
+    const aj = document.createElement('button'); aj.className = 'jCard ajedrez'; aj.innerHTML = `<b>♟️</b><div style="text-align:left"><span>Ajedrez con Peach</span><br><small>Tablero 3D · Peach mueve las piezas · 3 niveles · ganar da 2, 5 o 10 🪙${recs.ajedrez ? ' · ' + recs.ajedrez + ' victorias' : ''}</small></div>`; aj.onclick = () => difAjedrez(); grid.append(aj);
     for (const d of J) { const g2 = recs[`${d.id}_g`] ?? -1, b = document.createElement('button'); b.className = 'jCard'; b.innerHTML = `<span class="est">${[0, 1, 2].map((i) => (i <= g2 ? '⭐' : '☆')).join('')}</span><b>${d.emoji}</b><span>${d.nombre}</span><small>${recs[d.id] != null ? '🏆 ' + recs[d.id] : d.desc}</small>`; b.onclick = () => elegirDif(d.id); grid.append(b); }
     peach(al(['¿A qué jugamos?', '¡Elige uno! Yo te echo porras.', 'Mi favorito es Peach vuela. Por razones obvias.', 'Gana en difícil y te llevas cinco monedas.']), 'feliz', true);
   }
@@ -598,12 +598,20 @@
     DIF.forEach(([e, n], i) => { const b = document.createElement('button'); b.innerHTML = `<b>${e}</b><span>${n}<small>${d.metas[i]}</small></span><span class="m">+${MONEDAS[i]} 🪙</span>`; b.onclick = () => jugar(id, i); z.append(b); });
     peach(al(['¿Qué tan difícil? Entre más difícil, más monedas.', 'Fácil, medio o difícil. Todos se pueden ganar.']), 'curioso', true);
   }
+  // ♟️ tres niveles: fácil (~500 de elo), medio (~800) y difícil (~1200)
+  const NIVEL_AJ = [['🟢', 'Fácil', 'Unos 500 de elo: Peach se distrae seguido', 2], ['🟡', 'Medio', 'Unos 800 de elo', 5], ['🔴', 'Difícil', 'Unos 1200 de elo: piensa varias jugadas', 10]];
+  function difAjedrez() {
+    limpia(); actual = { id: 'ajedrez' }; sfx('abrir'); pintaMon(); $('h1', raiz).textContent = '♟️ Ajedrez con Peach';
+    cuerpo.innerHTML = '<div class="jDif"><h2>♟️</h2><p>¿Qué tan fuerte juego? Mientras jugamos puedes platicar conmigo.</p></div>'; const z = $('.jDif', cuerpo);
+    NIVEL_AJ.forEach(([e, n, d, m], i) => { const b = document.createElement('button'); b.innerHTML = `<b>${e}</b><span>${n}<small>${d}</small></span><span class="m">+${m} 🪙</span>`; b.onclick = () => jugar('ajedrez', i); z.append(b); });
+    peach(al(['¿En qué nivel jugamos? Fácil, medio o difícil.', 'Elige mi nivel. En difícil sí me pongo serio.']), 'curioso', true);
+  }
   function jugar(id, dif = 0) {
     limpia(); sfx('abrir'); pintaMon();
     if (id === 'ajedrez') {
-      $('h1', raiz).textContent = '♟️ Ajedrez con Peach'; cuerpo.innerHTML = '<div class="jAj" style="height:100%"></div>';
+      dif = Math.max(0, Math.min(2, dif || 0)); $('h1', raiz).textContent = `♟️ Ajedrez · ${NIVEL_AJ[dif][0]} ${NIVEL_AJ[dif][1]}`; cuerpo.innerHTML = '<div class="jAj" style="height:100%"></div>';
       actual = { id: 'ajedrez' };
-      if (window.AJEDREZ) { const fin = window.AJEDREZ.abrir($('.jAj', cuerpo), { peach: (t, e, fuerte, voz) => peach(t, EMO[e] || e || 'feliz', fuerte, voz), s: sfx, tono, gane: () => { recs.ajedrez = (recs.ajedrez || 0) + 1; guardaRec(); try { window.PEACH_VIDA?.monedas(5); } catch { /* nada */ } pintaMon(); tono('moneda'); }, menu, tecla: (fn) => { teclaFn = fn; } }); if (typeof fin === 'function') salidas.push(fin); }
+      if (window.AJEDREZ) { const fin = window.AJEDREZ.abrir($('.jAj', cuerpo), { nivel: dif, peach: (t, e, fuerte, voz) => peach(t, EMO[e] || e || 'feliz', fuerte, voz), s: sfx, tono, gane: () => { recs.ajedrez = (recs.ajedrez || 0) + 1; guardaRec(); try { window.PEACH_VIDA?.monedas(NIVEL_AJ[dif][3]); } catch { /* nada */ } pintaMon(); tono('moneda'); }, menu, tecla: (fn) => { teclaFn = fn; } }); if (typeof fin === 'function') salidas.push(fin); }
       else peach('El ajedrez todavía se está armando…', 'triste');
       return;
     }
@@ -617,8 +625,8 @@
   const teclas = (e, ab) => { if (raiz.hidden || !teclaFn) return; if (/^Arrow/.test(e.key) || e.key === ' ') e.preventDefault(); teclaFn(e.key, ab); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !raiz.hidden) return cerrar(); teclas(e, true); });
   document.addEventListener('keyup', (e) => teclas(e, false));
-  function abrir(id, dif) { if (!raiz.isConnected) document.body.append(raiz); raiz.hidden = false; cargaPeach(); try { window.SFX?.musica?.(null); } catch { /* nada */ } if (id === 'ajedrez' || dif != null) jugar(id, dif); else if (id) elegirDif(id); else menu(); }
-  function cerrar() { limpia(); raiz.hidden = true; sfx('cerrar'); try { window.callarPeach?.(); window.LUGAR?.sonidos?.(); } catch { /* nada */ } }
+  function abrir(id, dif) { if (!raiz.isConnected) document.body.append(raiz); raiz.hidden = false; cargaPeach(); try { window.SFX?.musica?.(null); } catch { /* nada */ } if (id === 'ajedrez' && dif == null) difAjedrez(); else if (id === 'ajedrez' || dif != null) jugar(id, dif); else if (id) elegirDif(id); else menu(); }
+  function cerrar() { limpia(); raiz.hidden = true; sfx('cerrar'); try { window.callarPeach?.(); window.LUGAR?.sonidos?.(); window.PEACH_ANIMO?.regreso?.(); } catch { /* nada */ } }
   $('.jAtras', raiz).onclick = () => (actual ? menu() : cerrar());
   window.addEventListener('resize', () => { const cv = $('.jEsc canvas', cuerpo); if (cv) ajusta(cv); });
 
@@ -628,5 +636,5 @@
   const monta = () => { const c2 = document.getElementById('caja'); if (!c2) return setTimeout(monta, 300); c2.append(boton); setInterval(() => { boton.hidden = window.LUGAR?.id !== 'arcade' || !!window.HISTORIA_ON; }, 400); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
 
-  window.JUEGOS = { abrir, cerrar, lista: () => J.map((d) => d.id), get abierto() { return !raiz.hidden; }, peach: (t, e) => peach(t, e), get mio() { return mio; }, cargaPeach, tono };
+  window.JUEGOS = { abrir, cerrar, lista: () => J.map((d) => d.id), get abierto() { return !raiz.hidden; }, get actual() { return raiz.hidden ? null : actual?.id || null; }, peach: (t, e) => peach(t, e), get mio() { return mio; }, cargaPeach, tono };
 })();

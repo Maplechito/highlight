@@ -75,14 +75,29 @@
     return s.t === 'w' ? v : -v;
   }
   function negamax(s, d, a, be) {
-    const ms = legales(s); if (!ms.length) return enJaque(s) ? -99999 - d : 0; if (!d) return eval_(s);
+    if (!d) return eval_(s);
+    const ms = legales(s); if (!ms.length) return enJaque(s) ? -99999 - d : 0;
     ms.sort((x, y) => (VAL[(y.cap || ' ').toLowerCase()] || 0) - (VAL[(x.cap || ' ').toLowerCase()] || 0));
     let mejor = -1e9; for (const m of ms) { const v = -negamax(mueve(s, m), d - 1, -be, -a); if (v > mejor) mejor = v; if (v > a) a = v; if (a >= be) break; }
     return mejor;
   }
-  // Peach piensa poquito (2 jugadas) y a veces se distrae: así juega como alguien de ~800 de elo
-  function piensaPeach(s) {
+  // nivel 0 (~500 de elo): ve solo su jugada y se distrae seguido · nivel 1 (~800): ve 2 jugadas · nivel 2 (~1200): ve 3 jugadas y casi no se equivoca
+  function piensaPeach(s, nivel = 1) {
     const ms = legales(s); if (!ms.length) return null;
+    if (nivel === 0) {
+      const notas = ms.map((m) => ({ m, v: -eval_(mueve(s, m)) + (Math.random() - 0.5) * 240 })).sort((a, b) => b.v - a.v), r = Math.random();
+      if (r < 0.22) return { ...al(ms), distraido: true };
+      if (r < 0.55) return al(notas.slice(0, 6)).m;
+      return notas[0].m;
+    }
+    if (nivel === 2) {
+      ms.sort((x, y) => (VAL[(y.cap || ' ').toLowerCase()] || 0) - (VAL[(x.cap || ' ').toLowerCase()] || 0));
+      let mejor = -1e9; const notas = [];
+      for (const m of ms) { const v = -negamax(mueve(s, m), 2, -1e9, -(mejor - 40)); notas.push({ m, v: v + (Math.random() - 0.5) * 24 }); if (v > mejor) mejor = v; }
+      notas.sort((a, b) => b.v - a.v);
+      if (Math.random() < 0.05) return al(notas.filter((n) => n.v > notas[0].v - 60).slice(0, 3)).m;
+      return notas[0].m;
+    }
     const notas = ms.map((m) => ({ m, v: -negamax(mueve(s, m), 1, -1e9, 1e9) + (Math.random() - 0.5) * 70 })).sort((a, b) => b.v - a.v);
     const r = Math.random();
     if (r < 0.07) return { ...al(ms), distraido: true };
@@ -115,6 +130,149 @@
     gen: ['Hay más partidas de ajedrez posibles que átomos en el universo visible.', 'El tablero siempre va con una casilla blanca en la esquina derecha.', 'En 1997 una computadora le ganó por primera vez un match al campeón del mundo.', 'Los relojes de ajedrez se usan desde hace más de 150 años.', 'El ajedrez nació en la India hace unos 1500 años y se llamaba chaturanga.'],
   };
 
+  // ======================= 💬 PLÁTICA DE AJEDREZ =======================
+  // todo son frases fijas para que suenen con la voz grabada de Peach
+  const CONSEJOS = [
+    'Antes de mover, pregúntate: ¿qué amenaza mi rival con su última jugada?',
+    'Revisa siempre jaques, capturas y amenazas. Primero las tuyas y luego las del rival.',
+    'Resuelve problemas de táctica todos los días. Con diez minutos ya mejoras muchísimo.',
+    'Juega partidas más lentas: con más tiempo aprendes a pensar mejor.',
+    'Cuando pierdas, revisa la partida. El error que encuentres ya no lo vuelves a cometer.',
+    'No saques la dama muy pronto: el rival la persigue y gana tiempo sacando sus piezas.',
+    'Aprende los finales básicos: rey y dama contra rey, y rey y torre contra rey.',
+    'Si vas ganando material, cambia piezas. Si vas perdiendo, evita los cambios.',
+    'Una pieza que no se mueve no ayuda. Intenta que todas tus piezas trabajen.',
+    'Antes de soltar la pieza, revisa que no la dejes sin defensa.',
+    'Mira partidas de grandes maestros: se aprende mucho viendo cómo piensan.',
+    'Juega contra gente un poquito mejor que tú. Así es como más se aprende.',
+  ];
+  const APERT_TIPS = [
+    'En la apertura sigue tres reglas: controla el centro, saca caballos y alfiles, y enroca pronto.',
+    'No muevas la misma pieza dos veces en la apertura si no hace falta.',
+    'Para empezar prueba la Italiana: peón a e4, caballo a f3 y alfil a c4. Es sencilla y muy buena.',
+    'Con negras contra e4, responder e5 es lo más clásico y fácil de aprender.',
+    'Contra d4 prueba d5: así también peleas por el centro.',
+    'El sistema Londres es muy popular: d4, alfil a f4 y e3. Se juega casi igual contra todo.',
+    'Los caballos van mejor hacia el centro: f3 y c3 con blancas, f6 y c6 con negras.',
+    'Al principio no muevas los peones de enfrente de tu rey: lo dejas sin protección.',
+    'La Siciliana es la defensa favorita de muchos campeones, pero tiene mucha teoría.',
+    'El Gambito de Dama es perfecto para aprender a jugar con el centro.',
+  ];
+  const APERT_INFO = [
+    [/italiana|giuoco/, 'La Italiana busca atacar la casilla f7 con el alfil. Es de las más viejas y sigue siendo buenísima.'],
+    [/espanola|ruy/, 'La Española presiona al caballo que defiende el peón de e5. Los campeones la juegan desde hace siglos.'],
+    [/siciliana/, 'La Siciliana es muy peleadora: las negras atacan por el lado de la dama. La jugaban Fischer y Kasparov.'],
+    [/francesa/, 'La Francesa es sólida: las negras aguantan y luego contraatacan el centro.'],
+    [/caro/, 'La Caro-Kann es muy segura. Magnus Carlsen la ha jugado mucho.'],
+    [/londres/, 'El Londres es fácil de aprender: casi siempre pones las piezas en las mismas casillas.'],
+    [/gambito de dama|gambito dama/, 'En el Gambito de Dama ofreces un peón para ganar el centro. Casi siempre lo recuperas.'],
+    [/gambito de rey|gambito rey/, 'El Gambito de Rey es puro ataque. Era la favorita de los jugadores románticos.'],
+    [/escandinava/, 'La Escandinava ataca el peón desde la primera jugada. Es directa y fácil de recordar.'],
+    [/inglesa/, 'La Inglesa empieza con c4 y controla el centro desde un costado. Es muy elegante.'],
+  ];
+  const PLAN = [
+    'Plan sencillo: primero saca tus piezas, luego enroca, y después busca un plan.',
+    'Busca la peor pieza que tengas y piensa cómo mejorarla.',
+    'Pon tus torres en columnas abiertas: ahí son más fuertes.',
+    'Si tu rival no ha enrocado, abre el centro y ataca a su rey.',
+    'Si los reyes enrocan en lados diferentes, avanza tus peones hacia el rey rival.',
+    'Busca casillas fuertes para tus caballos, donde ningún peón los pueda correr.',
+    'En el final, el rey se vuelve una pieza de ataque. ¡Sácalo al centro!',
+    'Un peón pasado, que ningún peón rival puede detener, vale oro en el final.',
+    'Si no sabes qué hacer, mejora tu peor pieza o presiona un punto débil.',
+    'Ataca por el lado donde tienes más piezas.',
+  ];
+  const HISTORIA = [
+    'El ajedrez nació en la India hace unos mil quinientos años. Se llamaba chaturanga.',
+    'De la India pasó a Persia, donde se llamó shatranj, y los árabes lo llevaron a Europa.',
+    'Las reglas modernas, con la dama poderosa, aparecieron en España alrededor de 1475.',
+    'El primer campeón mundial oficial fue Wilhelm Steinitz, en 1886.',
+    'Paul Morphy fue un genio del siglo diecinueve. Ganaba casi siempre con ataques brillantes.',
+    'José Raúl Capablanca, de Cuba, fue campeón del mundo en 1921. Jugaba fácil y claro.',
+    'En 1972 Bobby Fischer le ganó a Boris Spassky en Islandia. Fue un match famosísimo.',
+    'Garry Kasparov fue campeón del mundo desde 1985 y número uno casi veinte años.',
+    'En 1997 la computadora Deep Blue le ganó un match a Kasparov.',
+    'Judit Polgár es la mejor jugadora de la historia. Le ganó a varios campeones del mundo.',
+    'Magnus Carlsen fue campeón del mundo de 2013 a 2023 y tiene el elo más alto de la historia.',
+    'En 2024 Gukesh, de la India, fue el campeón del mundo más joven de la historia, con dieciocho años.',
+    'Los relojes de ajedrez se empezaron a usar en el siglo diecinueve para que las partidas no duraran horas.',
+  ];
+  const JUGADORES = [
+    [/magnus|carlsen/, '¡Magnus Carlsen! Tiene el elo más alto de la historia. Yo también lo admiro.'],
+    [/hikaru|nakamura/, '¡Hikaru! Es rapidísimo en blitz, y sus streams son muy divertidos.'],
+    [/kasparov/, '¡Kasparov! Fue número uno casi veinte años. Una leyenda.'],
+    [/fischer|bobby/, 'Bobby Fischer era un genio. Ganó el campeonato del mundo en 1972.'],
+    [/polgar|judit/, '¡Judit Polgár! La mejor jugadora de la historia. También es mi favorita.'],
+    [/capablanca/, '¡Capablanca! El cubano que hacía ver el ajedrez facilísimo.'],
+    [/morphy/, '¡Paul Morphy! Sus ataques eran pura magia.'],
+    [/gukesh/, '¡Gukesh! Campeón del mundo con solo dieciocho años.'],
+    [/ding|liren/, 'Ding Liren fue campeón del mundo en 2023. Muy tranquilo y muy fuerte.'],
+    [/anand|vishy/, 'Vishy Anand, el tigre de Madrás. Cinco veces campeón del mundo.'],
+    [/levy|gotham/, '¡GothamChess! Sus videos enseñan muchísimo.'],
+    [/\btal\b/, 'Mikhail Tal, el mago de Riga. Sacrificaba piezas como si nada.'],
+    [/alireza|firouzja/, 'Alireza Firouzja es de los jóvenes más talentosos del mundo.'],
+    [/caruana|fabiano/, 'Fabiano Caruana es de los más fuertes del mundo. Siempre llega muy preparado.'],
+    [/hou yifan|yifan/, 'Hou Yifan fue campeona del mundo. Es brillante.'],
+    [/botez/, 'Las hermanas Botez hacen que el ajedrez sea muy divertido.'],
+    [/peach|\btu\b|\bti\b/, '¿Yo? Aaaw, me sonrojé. Pero no te voy a dejar ganar, ¿eh?'],
+  ];
+  const PIEZAS = [
+    [/caballo/, '¡El caballo! Salta sobre las demás piezas. Es la más tramposa.'],
+    [/alfil/, 'El alfil corre por las diagonales. Dos alfiles juntos son muy fuertes.'],
+    [/torre/, 'La torre es muy fuerte en el final. Me gusta tu elección.'],
+    [/dama|reina/, 'La dama es la pieza más poderosa. ¡Cuídala mucho!'],
+    [/rey/, 'El rey parece débil, pero en el final es un guerrero.'],
+    [/peon/, '¡El peón! Pequeño, pero si llega al final se vuelve dama.'],
+  ];
+  const PREGUNTAS = [
+    ['favorito', '¿Quién es tu jugador de ajedrez favorito?'],
+    ['gusta', '¿Qué es lo que más te gusta del ajedrez?'],
+    ['pieza', '¿Cuál es tu pieza favorita?'],
+    ['aprendiste', '¿Quién te enseñó a jugar ajedrez?'],
+    ['apertura', '¿Qué apertura te gusta jugar?'],
+    ['online', '¿Juegas ajedrez en línea, o nada más conmigo?'],
+    ['tiempo', '¿Te gustan más las partidas rápidas o las lentas?'],
+    ['ganar', '¿Qué se siente ganarme? Di la verdad.'],
+  ];
+  const RESP = {
+    gusta: ['¡A mí también! Además me encanta pensar mis jugadas comiendo un plátano.', 'Qué bonito. A mí me gusta que cada partida es diferente.'],
+    aprendiste: ['¡Qué bonito! Enseñar ajedrez es un gran regalo.', 'Pues te enseñó muy bien. Se nota.'],
+    ganar: ['Jajaja. Pues disfrútalo, porque la próxima te gano yo.', 'Ya veremos quién gana esta…'],
+    favoritoNo: ['Te recomiendo ver partidas de Magnus Carlsen. Juega increíble.'],
+    favoritoOtro: ['¡Buena elección! Me gusta que tengas un jugador favorito.'],
+    aperturaNo: ['Te recomiendo la Italiana: es sencilla y muy buena para aprender.'],
+    aperturaOtra: ['¡Buena apertura! Lo importante es que entiendas por qué haces cada jugada.'],
+    piezaOtra: ['Todas las piezas son importantes. Hasta el peoncito.'],
+    onlineSi: ['Qué bien. Jugar en línea es muy buena práctica. ¡Pero conmigo es más divertido!'],
+    onlineNo: ['¡Entonces yo soy tu rival oficial!'],
+    rapidas: ['Las rápidas son emocionantes. Pero las lentas enseñan más.'],
+    lentas: ['Las lentas son las mejores para aprender a pensar.'],
+    otro: ['Mmm, interesante. Me gusta platicar contigo mientras jugamos.', '¡Jaja! Oye, concéntrate, que te estoy ganando… creo.', 'Ajá, ajá. Te escucho mientras pienso mi jugada.'],
+    hola: ['¡Hola! Aquí pensando mi jugada. ¿Cómo vas?', '¡Hola! Qué bueno que me platicas.'],
+    estas: ['¡Bien! Concentrado en la partida. ¿Y tú cómo vas?'],
+    gracias: ['¡De nada! Para eso son los amigos.'],
+    quiero: ['Aaaw, yo también te quiero. Pero no te voy a dejar ganar, ¿eh?'],
+    rindo: ['No te rindas. Hasta los grandes maestros se recuperan de posiciones malas.'],
+    bueno: ['Gracias. Practico mucho… entre plátano y plátano.'],
+    risa: ['¡Jajaja! Me haces reír.'],
+    aburre: ['Si quieres prueba otro nivel. O te cuento un dato de historia.'],
+    vasGanando: ['Creo que vas ganando tú. Me estás apretando.'],
+    voyGanando: ['Creo que voy ganando yo. Pero todavía puedes remontar.'],
+    parejo: ['Vamos muy parejos. Esto se pone bueno.'],
+    miFav: ['Mi favorita es Judit Polgár, la mejor jugadora de la historia. ¿Y el tuyo?'],
+    meGusta: ['Me encanta. Es como un rompecabezas que cambia en cada partida. ¿Y a ti qué te gusta?'],
+    elo: ['En fácil juego como de quinientos de elo.', 'En medio juego como de ochocientos de elo.', 'En difícil juego como de mil doscientos de elo.'],
+    ayuda: ['Si estás atorado, toca el foquito de pista y te digo una jugada.'],
+  };
+  const LLORA_AJ = ['Snif… eso me dolió. Ya no te voy a hablar un ratito.', '¡Buaaa! ¿Por qué me dices eso? Snif.'];
+  const PERDONA_AJ = ['Bueno… te perdono. Pero no me digas así.', 'Snif… está bien. Sigamos jugando.'];
+  const SEPASA_AJ = ['Ya… ya se me pasó. Sigamos jugando.'];
+  const BIENV_AJ = ['¡Una partida! Juegas con blancas. Toca una pieza y luego a dónde va. Mientras jugamos, platícame.'];
+  const FRASES_CHARLA = [...CONSEJOS, ...APERT_TIPS, ...APERT_INFO.map((x) => x[1]), ...PLAN, ...HISTORIA, ...JUGADORES.map((x) => x[1]), ...PIEZAS.map((x) => x[1]), ...PREGUNTAS.map((x) => x[1]), ...Object.values(RESP).flat(), ...LLORA_AJ, ...PERDONA_AJ, ...SEPASA_AJ, ...BIENV_AJ];
+  // saca frases sin repetir hasta que se acaben
+  const bolsa = (l) => { let q = []; return () => { if (!q.length) q = l.slice().sort(() => Math.random() - 0.5); return q.pop(); }; };
+  const llanoAj = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+
   // ======================= DIBUJO 3D =======================
   // perfiles torneados [altura, radio] en unidades de casilla
   const BASE = [[0, 0.36], [0.07, 0.36], [0.1, 0.3], [0.15, 0.26], [0.18, 0.2]];
@@ -130,13 +288,17 @@
 
   function abrir(cont, api) {
     cont.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;gap:6px"><div class="ajEsc" style="flex:1;min-height:260px;position:relative"><canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:12px"></canvas></div>
-<div class="jCtl" style="margin:0"><button data-a="nueva">🔄 Nueva</button><button data-a="deshacer">↩️ Deshacer</button><button data-a="gira">🔁 Girar</button><button data-a="pista">💡 Pista</button><button data-a="menu">📋 Juegos</button></div></div>`;
+<div class="jCtl" style="margin:0"><button data-a="nueva">🔄 Nueva</button><button data-a="deshacer">↩️ Deshacer</button><button data-a="gira">🔁 Girar</button><button data-a="pista">💡 Pista</button><button data-a="menu">📋 Juegos</button></div>
+<div class="ajCharla" style="display:flex;gap:5px;overflow-x:auto;padding:0 2px"><button data-c="consejo">🎓 Consejo</button><button data-c="apertura">📖 Aperturas</button><button data-c="plan">🧠 Plan</button><button data-c="historia">🏛️ Historia</button><button data-c="pregunta">💬 Pregúntame</button></div>
+<form class="ajHabla" style="display:flex;gap:5px;margin:0"><input placeholder="Platica con Peach…" enterkeyhint="send" style="flex:1;min-width:0;font:600 14px system-ui;padding:8px 10px;border:3px solid #3b2314;border-radius:12px"><button>➤</button><button type="button" class="ajMic">🎤</button></form></div>
+<style>.ajCharla button{flex:none;font:800 12px system-ui;padding:6px 9px;border:2px solid #3b2314;border-radius:10px;background:#fff6dc;color:#3b2314}.ajHabla button{font:800 15px system-ui;padding:0 12px;border:3px solid #3b2314;border-radius:12px;background:#ffe9a8}.ajHabla .ajMic.on{background:#ff6b7f;color:#fff}</style>`;
     const cv = cont.querySelector('canvas'), g = cv.getContext('2d');
     let s = inicial(), hist = [], jugadas = [], sel = -1, ops = [], ultima = null, fin = null, ocupado = false, pista = null;
     let ang = 0, angMeta = 0, W = 0, H = 0, dpr = 1, vivo = true, t0 = performance.now(), comidasP = [], comidasYo = [], ap = null;
     let mio = null, emo = 'feliz', hablaHasta = 0, mano = { d: null, i: null }, llevando = null;   // manos de Peach: {x,y,z} en el mundo o null (descansan)
     (async () => { try { mio = await window.peachGif?.(); } catch { /* sin gif */ } })();
-    const dice = (t, e = 'feliz', voz) => { api.peach(t, e, true, voz); emo = { bien: 'feliz', mal: 'triste', piensa: 'curioso', gana: 'emocionado', susto: 'asustado' }[e] || e; hablaHasta = performance.now() + Math.min(3500, 300 + t.length * 45); };
+    const NIVEL = api.nivel ?? 1; let enfado = 0, tema = null, ultimoHablo = performance.now(), turnoCharla = 0;
+    const dice = (t, e = 'feliz', voz, fuerte) => { if (!fuerte && enfado > performance.now()) return; ultimoHablo = performance.now(); api.peach(t, e, true, voz); emo = { bien: 'feliz', mal: 'triste', piensa: 'curioso', gana: 'emocionado', susto: 'asustado' }[e] || e; hablaHasta = performance.now() + Math.min(3500, 300 + t.length * 45); };
 
     // ---------- cámara ----------
     let C, Fw, Rr, Up, F, cx, cy;
@@ -281,7 +443,7 @@
     }
     async function turnoPeach() {
       ocupado = true; emo = 'curioso'; await espera(500 + Math.random() * 700);
-      const antes = eval_(s), m = piensaPeach(s); if (!m || !vivo) { ocupado = false; return; }
+      const antes = eval_(s), m = piensaPeach(s, NIVEL); if (!m || !vivo) { ocupado = false; return; }
       await peachMueve(m); if (!vivo) return;
       s = mueve(s, m); jugadas.push(uci(m)); ultima = m; ocupado = false;
       if (!revisaFin()) comenta(m, 'yo', antes);
@@ -308,7 +470,7 @@
       else { sel = -1; ops = []; }
     }
     window.AJEDREZ._prueba = { toca, pantalla: (i) => { const [x, z] = xz(i), q = pr(x, 0, z), r = cv.getBoundingClientRect(); return { x: r.left + q.x / dpr, y: r.top + q.y / dpr }; }, get estado() { return { turno: s.t, fin, ocupado, jugadas: jugadas.slice() }; } };
-    cont.querySelectorAll('button').forEach((b) => { b.onclick = () => {
+    cont.querySelectorAll('button[data-a]').forEach((b) => { b.onclick = () => {
       const a = b.dataset.a;
       if (a === 'menu') return api.menu();
       if (a === 'gira') { angMeta = angMeta > 0.5 ? -0.9 : angMeta < -0.5 ? 0 : 0.9; return; }
@@ -318,10 +480,68 @@
       if (a === 'pista') { if (fin || s.t !== 'w') return; const ms = legales(s); pista = ms.map((m) => ({ m, v: -negamax(mueve(s, m), 1, -1e9, 1e9) })).sort((x, y) => y.v - x.v)[0]?.m; if (pista) dice(`Yo movería ${NOM[pista.pc.toLowerCase()]} de ${casilla(pista.fr)} a ${casilla(pista.to)}. Pero no le digas a nadie que te ayudé.`, 'piensa', 'Te doy una pista: mira la pieza que brilla.'); }
     }; });
     api.tecla((k, ab) => { if (ab && k === 'ArrowLeft') angMeta = Math.max(-1.2, angMeta - 0.3); if (ab && k === 'ArrowRight') angMeta = Math.min(1.2, angMeta + 0.3); });
-    dice('¡Una partida! Tú juegas con blancas. Toca una pieza y luego a dónde va. Arrastra para girar el tablero.', 'feliz');
+    // ---------- 💬 platicar con Peach mientras juegan ----------
+    const B = { consejo: bolsa(CONSEJOS), apertura: bolsa(APERT_TIPS), plan: bolsa(PLAN), historia: bolsa(HISTORIA), pregunta: bolsa(PREGUNTAS), dato: bolsa(DATOS.gen), otro: bolsa(RESP.otro) };
+    const pregunta = () => { const [k, t] = B.pregunta(); tema = k; dice(t, 'piensa'); };
+    const ANIMO = () => window.PEACH_ANIMO;
+    function charla(frase) {
+      const t = llanoAj(frase); if (!t || !vivo) return; const ahora = performance.now(), A = ANIMO();
+      const preg = /\?/.test(frase) || /^(que|como|cuando|donde|quien|cual|por que|cuanto|sabes|me dices|dime)\b/.test(t);
+      if (enfado > ahora) {
+        if (A?.esPerdon?.(t) || preg) { enfado = 0; dice(al(PERDONA_AJ), 'bien', null, true); if (!preg) return; }
+        else { api.tono?.('bop'); return; }
+      }
+      if (A?.esInsulto?.(t)) { enfado = ahora + 20000; tema = null; dice(al(LLORA_AJ), 'mal', null, true); api.s?.('ooh'); return; }
+      if (/te quiero|te amo|eres (el mejor|lindo|bonito|tierno|mi mejor amigo)/.test(t)) { A?.carino?.(); return dice(RESP.quiero[0], 'bien'); }
+      // ¿estaba contestando una pregunta de Peach?
+      if (tema) {
+        const k = tema; tema = null; const no = /\b(no se|ninguno|ninguna|nadie|no tengo|no juego|nada)\b/.test(t);
+        if (k === 'favorito') { const j = JUGADORES.find(([re]) => re.test(t)); return dice(j ? j[1] : no ? RESP.favoritoNo[0] : RESP.favoritoOtro[0], 'gana'); }
+        if (k === 'pieza') { const j = PIEZAS.find(([re]) => re.test(t)); return dice(j ? j[1] : RESP.piezaOtra[0], 'bien'); }
+        if (k === 'apertura') { const j = APERT_INFO.find(([re]) => re.test(t)); return dice(j ? j[1] : no ? RESP.aperturaNo[0] : RESP.aperturaOtra[0], 'bien'); }
+        if (k === 'online') return dice(/\b(no|nunca|nada mas contigo|solo contigo)\b/.test(t) ? RESP.onlineNo[0] : RESP.onlineSi[0], 'bien');
+        if (k === 'tiempo') return dice(/lent|clasic/.test(t) ? RESP.lentas[0] : /rapid|blitz|bala|bullet/.test(t) ? RESP.rapidas[0] : al(RESP.otro), 'bien');
+        if (RESP[k]) return dice(al(RESP[k]), 'bien');
+      }
+      if (/(tu|cual es tu) (jugador|jugadora)?\s?favorit|a quien admiras/.test(t)) { tema = 'favorito'; return dice(RESP.miFav[0], 'bien'); }
+      if (/(te gusta|que te gusta)( el)? ajedrez/.test(t)) { tema = 'gusta'; return dice(RESP.meGusta[0], 'bien'); }
+      if (/(que|cual) (muevo|hago|juego)|ayuda|no se que hacer|atorad/.test(t)) return dice(RESP.ayuda[0], 'piensa');
+      const ap = APERT_INFO.find(([re]) => re.test(t)); if (ap) return dice(ap[1], 'piensa');
+      if (/apertura|como (empiezo|abro|inicio)|empezar la partida/.test(t)) return dice(B.apertura(), 'piensa');
+      if (/consejo|mejorar|tip|ensena|aprend|practic|como (gano|juego mejor|le gano)|ser mejor/.test(t)) return dice(B.consejo(), 'piensa');
+      if (/plan|estrategia|medio juego|final/.test(t)) return dice(B.plan(), 'piensa');
+      if (/histori|invento|origen|antigu|campeon|quien (creo|invento)|cuando (nacio|se invento)/.test(t)) return dice(B.historia(), 'piensa');
+      if (/dato|curiosidad|sabias/.test(t)) return dice(B.dato(), 'piensa');
+      if (/\belo\b|nivel|que tan (bueno|fuerte)/.test(t)) return dice(RESP.elo[NIVEL], 'piensa');
+      if (/(quien|como) va(s|mos)? ganando|(estas|voy|vas) (perdiendo|ganando)/.test(t)) { const e = s.t === 'w' ? eval_(s) : -eval_(s); return dice(e > 150 ? RESP.vasGanando[0] : e < -150 ? RESP.voyGanando[0] : RESP.parejo[0], 'piensa'); }
+      if (/\b(hola|que onda|buenas|hey|quiubo)\b/.test(t)) return dice(al(RESP.hola), 'bien');
+      if (/como estas|que tal/.test(t)) { tema = 'estado'; return dice(RESP.estas[0], 'bien'); }
+      if (/gracias/.test(t)) return dice(RESP.gracias[0], 'bien');
+      if (/me rindo|ya perdi|no puedo/.test(t)) return dice(RESP.rindo[0], 'bien');
+      if (/(eres|juegas) (muy )?(bueno|fuerte|bien)|que bien juegas/.test(t)) return dice(RESP.bueno[0], 'gana');
+      if (/jaja|jeje|lol|xd/.test(t)) return dice(RESP.risa[0], 'gana');
+      if (/aburr/.test(t)) return dice(RESP.aburre[0], 'piensa');
+      if (Math.random() < 0.5) return pregunta();
+      dice(B.otro(), 'bien');
+    }
+    cont.querySelectorAll('button[data-c]').forEach((b) => { b.onclick = () => { if (enfado > performance.now()) { api.tono?.('bop'); return; } const c = b.dataset.c; if (c === 'pregunta') return pregunta(); dice(B[c](), 'piensa'); }; });
+    const forma = cont.querySelector('.ajHabla'), caja = forma.querySelector('input'), mic = forma.querySelector('.ajMic');
+    forma.onsubmit = (e) => { e.preventDefault(); const v = caja.value.trim(); caja.value = ''; if (v) charla(v); };
+    mic.onclick = () => { document.getElementById('mic')?.click(); setTimeout(pintaMic, 200); };
+    const pintaMic = () => mic.classList.toggle('on', !!document.getElementById('mic')?.classList.contains('on'));
+    window.AJEDREZ.oir = charla;
+    // si no platican, Peach saca tema solo (una pregunta, un consejo, un dato de historia…)
+    const ciclo = ['pregunta', 'consejo', 'historia', 'plan', 'pregunta', 'apertura'];
+    const reloj = setInterval(() => {
+      if (!vivo) return clearInterval(reloj); pintaMic(); const ahora = performance.now();
+      if (enfado && enfado < ahora) { enfado = 0; dice(al(SEPASA_AJ), 'bien', null, true); return; }
+      if (enfado || fin || ocupado || jugadas.length < 2 || ahora - ultimoHablo < 32000) return;
+      const c = ciclo[turnoCharla++ % ciclo.length]; if (c === 'pregunta') pregunta(); else dice(B[c](), 'piensa');
+    }, 3000);
+    dice(BIENV_AJ[0], 'feliz');
     pinta();
-    return () => { vivo = false; };
+    return () => { vivo = false; clearInterval(reloj); if (window.AJEDREZ.oir === charla) window.AJEDREZ.oir = null; };
   }
   const FRASES = [...APERTURAS.map((a) => `¡Esto es ${a[1]}! Dato: ${a[2]}`), ...Object.values(DATOS).flat(), ...Object.values(NOM).flatMap((n) => [`¡Nooo, mi ${n}!`, `Te comiste mi ${n}… no lo vi.`, `Adiós, ${n}. Te voy a extrañar.`, `¡Me como tu ${n}! Ñam.`, `Tu ${n} se ve más rico en mi lado de la mesa.`, `¡Gracias por el ${n}!`, `Ese ${n} no se puede mover ahorita.`, `Muevo mi ${n}.`, `Tu ${n}… interesante.`]), ...['¡Enrocaste!', 'Me enroco.'].map((x) => `${x} El enroque es la única jugada donde se mueven dos piezas a la vez.`)];
-  window.AJEDREZ = { FRASES, abrir, _motor: { inicial, legales, mueve, enJaque, piensaPeach, casilla } };
+  window.AJEDREZ = { FRASES: [...FRASES, ...FRASES_CHARLA], abrir, _motor: { inicial, legales, mueve, enJaque, piensaPeach, casilla } };
 })();

@@ -65,6 +65,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 <script src="peach-cuartos2.js"></script>
 <script src="peach-lugares.js"></script>
 <script src="peach-vida.js"></script>
+<script src="peach-animo.js"></script>
 <script src="peach-juegos.js"></script>
 <script src="peach-ajedrez.js"></script>
 <script src="peach-hist-1.js"></script>
@@ -232,6 +233,7 @@ function expresion(rect, q, nombre, habla) {
   if (nombre === 'decidido') { cejas(2, 1); ojos.forEach(([o]) => rect(o.x0, o.y0, o.x1 - o.x0, u, PIEL)); boca('recta'); }
   if (nombre === 'avergonzado') { ojos.forEach(([o]) => { rect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0, PIEL); px(o.x0, o.y0 + u, 2, 1, '#000'); }); boca('chueca'); }
   if (nombre === 'emocionado') { ojos.forEach(([o]) => { px(o.x0 - u, o.y0 - u, 4, 4, '#fff'); px(o.x0, o.y0, 2, 2, '#000'); px(o.x0, o.y0, 1, 1, '#fff'); px(o.x0 + u, o.y0 + u, 1, 1, '#fff'); }); boca('sonrisa'); }
+  if (nombre === 'tierno') { ojos.forEach(([o]) => { px(o.x0 - u / 2, o.y0 - u / 2, 3, 3, '#000'); px(o.x0, o.y0, 1, 1, '#fff'); px(o.x0 + u, o.y0 + u, 1, 1, '#fff'); px(o.x0 - u / 2, o.y1 + u, 3, 1, 'rgba(255,90,120,.85)'); }); boca('sonrisa'); }
   if (nombre === 'dormido') { tapaOjos(); ojos.forEach(([o]) => px(o.x0 - u / 2, o.y0 + u, 3, 1, '#000')); boca('recta'); }
 }
 function cara(d, q) {
@@ -239,7 +241,7 @@ function cara(d, q) {
   const { a, b, sep } = q.ojos, { borde, piel } = mio.p, contento = mono.risa > 0 || mono.beso > 0;
   const rect = (x, y, w, h, c) => { d.fillStyle = c; d.fillRect(Math.round(x) + MARGEN, Math.round(y) + MARGEN, w, h); };
   const po = pose();
-  const gesto = po.cara || (mono.cargado ? 'enojado' : mono.duerme > 0 || contento ? '' : hablando() || reloj < mono.emoHasta ? mono.emo : '');
+  const gesto = po.cara || (mono.cargado ? 'enojado' : mono.duerme > 0 || contento ? '' : hablando() || reloj < mono.emoHasta ? mono.emo : (window.PEACH_ANIMO?.cara?.() || ''));
   if (po.rubor || mono.rubor > 0 || mono.beso > 0 || gesto === 'amor') for (const [o, l] of [[a, -1], [b, 1]]) rect((o.x0 + o.x1) / 2 + l * 2 - 2, o.y1 + 1, 4, 2, 'rgba(255,90,120,.8)');
   if (gesto) expresion(rect, q, gesto, hablando());
   if (mono.duerme > 0 || contento || (!gesto && (po.o || reloj % 3.6 < 0.13))) for (const o of po.o === 2 && !contento ? [a] : [a, b]) {
@@ -316,8 +318,9 @@ function dibujaPeach() {
   g.translate(0, -medio); g.rotate(giro * Math.PI / 180); g.translate(0, medio);
   const x = Math.round(-q.cabeza * k * ZOOM) / ZOOM, y = Math.round(-u.y1 * k * ZOOM) / ZOOM;
   dibujado = { x, y, k, q, m: g.getTransform() };
+  try { window.PEACH_VIDA?.ropa?.(g, x, y, k, u, q, true); } catch {}   // la capa va detrás
   g.drawImage(capaCuerpo, x - MARGEN * k, y - MARGEN * k, capaCuerpo.width * k, capaCuerpo.height * k);
-  try { window.PEACH_VIDA?.sucio?.(g, x, y, k, u, q, reloj); } catch {}   // manchas y moscas si está sucio
+  try { window.PEACH_VIDA?.sucio?.(g, x, y, k, u, q, reloj); window.PEACH_VIDA?.ropa?.(g, x, y, k, u, q, false); } catch {}   // manchas y moscas si está sucio
   g.restore();
   mono.hx = cx; mono.hy = pies - (u.y1 - q.y0) * k * sy + 14;
 }
@@ -371,7 +374,7 @@ function pedirNombre() {
   setTimeout(() => $('nombre').querySelector('input').focus(), 300);
 }
 async function di(texto, audio64) {
-  if (!texto || window.HISTORIA_ON) return; const original = String(texto); texto = conNombre(texto);
+  if (!texto || window.HISTORIA_ON || otraPantalla()) return; const original = String(texto); texto = conNombre(texto);
   dichos.push({ texto: llano(texto), t: reloj }); dichos = dichos.slice(-4);
   animo(texto); mono.emoHasta = reloj + Math.max(3, texto.length * 0.08 + 1);
   apunta(texto); callar(); const turno = turnoVoz;
@@ -563,7 +566,12 @@ async function curiosidad(frase) {
     return limpio ? recorta(limpio, 45) : '';
   } catch { return ''; }
 }
+// mientras hay otra pantalla encima (juegos, refri-tiendita, baño), el Peach del cuarto no oye ni habla; en el ajedrez se platica con el del tablero
+function otraPantalla() { const v = (id) => { const e = document.getElementById(id); return !!e && e.isConnected && !e.hidden; }; return !!window.JUEGOS?.abierto || v('tienda') || v('banoTu'); }
+window.otraPantalla = otraPantalla;
 async function oir(frase) {
+  if (otraPantalla()) { if (window.JUEGOS?.actual === 'ajedrez') window.AJEDREZ?.oir?.(frase); return; }
+  if (window.PEACH_ANIMO?.oir?.(frase)) return;
   if (!NOMBRE) { const m = String(frase).match(/(?:me llamo|mi nombre es|soy|dime)\s+([\p{L}]{2,30})/iu) || (String(frase).trim().split(/\s+/).length <= 2 ? [0, String(frase).trim().split(/\s+/)[0]] : null); if (m && ponerNombre(m[1])) return; pedirNombre(); return; }
   const t = llano(frase); if (!t) return;
   apunta(frase.trim(), true); ultimoTrato = reloj; mono.duerme = 0;

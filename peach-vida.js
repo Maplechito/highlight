@@ -6,7 +6,7 @@
   const K = 'peach-vida', $ = (id) => document.getElementById(id), lim = (x) => Math.max(0, Math.min(100, x)), al = (l) => l[Math.floor(Math.random() * l.length)];
   const lee = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch { return null; } };
   const v = Object.assign({ hambre: 80, energia: 85, salud: 95, limpieza: 90, monedas: 5, inv: {}, jabon: null, t: Date.now() }, lee() || {});
-  v.inv = v.inv || {};
+  v.inv = v.inv || {}; v.ropa = v.ropa || {}; v.puesto = v.puesto || {};
   const guarda = () => { try { localStorage.setItem(K, JSON.stringify(v)); } catch { /* sin espacio */ } };
   const sfx = (n, op) => { try { window.SFX?.play(n, op); } catch { /* sin sonido */ } };
   const habla = (t) => { try { window.di?.(t); } catch { /* nada */ } };
@@ -14,24 +14,32 @@
   // ---------- lo que hay en la tiendita ----------
   // tipo: comida (se la come), pocion (se la toma), jabon (se usa al bañarlo). ef = [hambre, energía, salud, limpieza]
   const TIENDA = [
-    { id: 'platano', tipo: 'comida', e: '🍌', n: 'Plátano', d: 'Su comida favorita del universo', p: 1, it: 'platano', ef: [20, 2, 1, 0], dice: '¡Ñam! El plátano es la mejor comida del universo.' },
-    { id: 'manzana', tipo: 'comida', e: '🍎', n: 'Manzana', d: 'Crujiente y sana', p: 1, it: 'manzana', ef: [14, 1, 5, 0], dice: 'Crunch. Una manzana al día y el doctor ni se entera.' },
-    { id: 'durazno', tipo: 'comida', e: '🍑', n: 'Durazno', d: 'Dulcecito y jugoso', p: 1, it: 'durazno', ef: [13, 2, 3, 0], dice: '¡Qué dulce! Me escurre por la barbilla.' },
-    { id: 'galleta', tipo: 'comida', e: '🍪', n: 'Galletas', d: 'Para el antojo', p: 1, it: 'galleta', ef: [10, 4, -1, 0], dice: 'Solo una. Bueno, dos. Bueno, tres.' },
-    { id: 'sandwich', tipo: 'comida', e: '🥪', n: 'Sándwich', d: 'Llena mucho la panza', p: 2, it: 'sandwich', ef: [30, 3, 2, 0], dice: 'Pan, plátano y más plátano. Receta secreta.' },
-    { id: 'sandia', tipo: 'comida', e: '🍉', n: 'Sandía', d: 'Fresca para el calor', p: 2, it: 'sandia', ef: [18, 3, 3, -3], dice: '¡Qué jugosa! Me escurre por toda la cara.' },
-    { id: 'coco', tipo: 'comida', e: '🥥', n: 'Coco', d: 'Agua de coco y pulpa', p: 2, it: 'coco', ef: [16, 6, 4, 0], dice: '¡Agua de coco! Me siento en la playa.' },
-    { id: 'palomitas', tipo: 'comida', e: '🍿', n: 'Palomitas', d: 'Para ver una peli', p: 2, it: 'palomitas', ef: [12, 2, 0, -2], dice: '¡Pop, pop, pop! Las palomitas son maíz que se asustó.' },
-    { id: 'helado', tipo: 'comida', e: '🍦', n: 'Helado', d: 'Se le congela el cerebro', p: 2, it: 'helado', ef: [12, 4, -1, -2], dice: '¡Brr! Se me congeló el cerebro.' },
-    { id: 'pastel', tipo: 'comida', e: '🎂', n: 'Pastel', d: 'Para celebrar', p: 3, it: 'pastel', ef: [28, 8, 0, -3], dice: '¡Pastel! ¿Es mi cumpleaños? No importa, ¡a comer!' },
-    { id: 'racimo', tipo: 'comida', e: '🍌', n: 'Racimo de plátanos', d: 'Llena la panza al tope', p: 4, it: 'platano', ef: [60, 6, 4, 0], dice: '¡Un racimo entero! Este es el mejor día de mi vida.' },
-    { id: 'pocion', tipo: 'pocion', e: '❤️', n: 'Poción de salud', d: '+40 de salud', p: 3, it: 'frasco', ef: [0, 0, 40, 0], dice: '¡Guácala! Pero ya me siento mucho mejor.' },
-    { id: 'superpocion', tipo: 'pocion', e: '💖', n: 'Súper poción', d: 'Salud al cien y +20 energía', p: 6, it: 'frasco', ef: [0, 20, 100, 0], dice: '¡Wow! Me siento como un súper mono.' },
-    { id: 'energia', tipo: 'pocion', e: '⚡', n: 'Bebida de energía', d: '+35 de energía', p: 3, it: 'botella', ef: [2, 35, 0, 0], dice: '¡Ya desperté! ¡Tengo energía para mil juegos!' },
-    { id: 'te', tipo: 'pocion', e: '🍵', n: 'Té de manzanilla', d: '+15 energía y +10 salud', p: 2, it: 'taza', ef: [2, 15, 10, 0], dice: 'Mmm, calientito. Como el que hace Oldo.' },
-    { id: 'jabon_platano', tipo: 'jabon', e: '🧼', n: 'Jabón de plátano', d: 'Limpio el doble de tiempo (1 día)', p: 3, x: 2, col: ['#fff3a8', '#ffe14d', '#fffbe0'], dice: 'Huelo a plátano. O sea, huelo perfecto.' },
-    { id: 'jabon_flores', tipo: 'jabon', e: '🌸', n: 'Jabón de flores', d: 'Limpio el doble y +15 de salud', p: 4, x: 2, salud: 15, col: ['#ffd0e6', '#ff9fc9', '#fff0f7'], dice: 'Huelo a jardín. Las abejas me van a perseguir.' },
-    { id: 'jabon_arcoiris', tipo: 'jabon', e: '🫧', n: 'Jabón arcoíris', d: 'Burbujas de colores; limpio el triple (1 día)', p: 5, x: 3, col: ['#ff9fc9', '#9fe3ff', '#c8ff9f', '#fff3a8', '#d7b8ff'], dice: '¡Burbujas de colores! Soy un mono arcoíris.' },
+    { id: 'platano', tipo: 'comida', e: '🍌', n: 'Plátano', d: 'Su comida favorita del universo', p: 3, it: 'platano', ef: [20, 2, 1, 0], dice: '¡Ñam! El plátano es la mejor comida del universo.' },
+    { id: 'manzana', tipo: 'comida', e: '🍎', n: 'Manzana', d: 'Crujiente y sana', p: 3, it: 'manzana', ef: [14, 1, 5, 0], dice: 'Crunch. Una manzana al día y el doctor ni se entera.' },
+    { id: 'durazno', tipo: 'comida', e: '🍑', n: 'Durazno', d: 'Dulcecito y jugoso', p: 3, it: 'durazno', ef: [13, 2, 3, 0], dice: '¡Qué dulce! Me escurre por la barbilla.' },
+    { id: 'galleta', tipo: 'comida', e: '🍪', n: 'Galletas', d: 'Para el antojo', p: 4, it: 'galleta', ef: [10, 4, -1, 0], dice: 'Solo una. Bueno, dos. Bueno, tres.' },
+    { id: 'sandwich', tipo: 'comida', e: '🥪', n: 'Sándwich', d: 'Llena mucho la panza', p: 6, it: 'sandwich', ef: [30, 3, 2, 0], dice: 'Pan, plátano y más plátano. Receta secreta.' },
+    { id: 'sandia', tipo: 'comida', e: '🍉', n: 'Sandía', d: 'Fresca para el calor', p: 6, it: 'sandia', ef: [18, 3, 3, -3], dice: '¡Qué jugosa! Me escurre por toda la cara.' },
+    { id: 'coco', tipo: 'comida', e: '🥥', n: 'Coco', d: 'Agua de coco y pulpa', p: 6, it: 'coco', ef: [16, 6, 4, 0], dice: '¡Agua de coco! Me siento en la playa.' },
+    { id: 'palomitas', tipo: 'comida', e: '🍿', n: 'Palomitas', d: 'Para ver una peli', p: 5, it: 'palomitas', ef: [12, 2, 0, -2], dice: '¡Pop, pop, pop! Las palomitas son maíz que se asustó.' },
+    { id: 'helado', tipo: 'comida', e: '🍦', n: 'Helado', d: 'Se le congela el cerebro', p: 7, it: 'helado', ef: [12, 4, -1, -2], dice: '¡Brr! Se me congeló el cerebro.' },
+    { id: 'pastel', tipo: 'comida', e: '🎂', n: 'Pastel', d: 'Para celebrar', p: 12, it: 'pastel', ef: [28, 8, 0, -3], dice: '¡Pastel! ¿Es mi cumpleaños? No importa, ¡a comer!' },
+    { id: 'racimo', tipo: 'comida', e: '🍌', n: 'Racimo de plátanos', d: 'Llena la panza al tope', p: 10, it: 'platano', ef: [60, 6, 4, 0], dice: '¡Un racimo entero! Este es el mejor día de mi vida.' },
+    { id: 'pocion', tipo: 'pocion', e: '❤️', n: 'Poción de salud', d: '+40 de salud', p: 15, it: 'frasco', ef: [0, 0, 40, 0], dice: '¡Guácala! Pero ya me siento mucho mejor.' },
+    { id: 'superpocion', tipo: 'pocion', e: '💖', n: 'Súper poción', d: 'Salud al cien y +20 energía', p: 35, it: 'frasco', ef: [0, 20, 100, 0], dice: '¡Wow! Me siento como un súper mono.' },
+    { id: 'energia', tipo: 'pocion', e: '⚡', n: 'Bebida de energía', d: '+35 de energía', p: 12, it: 'botella', ef: [2, 35, 0, 0], dice: '¡Ya desperté! ¡Tengo energía para mil juegos!' },
+    { id: 'te', tipo: 'pocion', e: '🍵', n: 'Té de manzanilla', d: '+15 energía y +10 salud', p: 8, it: 'taza', ef: [2, 15, 10, 0], dice: 'Mmm, calientito. Como el que hace Oldo.' },
+    { id: 'jabon_platano', tipo: 'jabon', e: '🧼', n: 'Jabón de plátano', d: 'Limpio el doble de tiempo (1 día)', p: 12, x: 2, col: ['#fff3a8', '#ffe14d', '#fffbe0'], dice: 'Huelo a plátano. O sea, huelo perfecto.' },
+    { id: 'jabon_flores', tipo: 'jabon', e: '🌸', n: 'Jabón de flores', d: 'Limpio el doble y +15 de salud', p: 18, x: 2, salud: 15, col: ['#ffd0e6', '#ff9fc9', '#fff0f7'], dice: 'Huelo a jardín. Las abejas me van a perseguir.' },
+    { id: 'jabon_arcoiris', tipo: 'jabon', e: '🫧', n: 'Jabón arcoíris', d: 'Burbujas de colores; limpio el triple (1 día)', p: 30, x: 3, col: ['#ff9fc9', '#9fe3ff', '#c8ff9f', '#fff3a8', '#d7b8ff'], dice: '¡Burbujas de colores! Soy un mono arcoíris.' },
+    // 👕 ropa: se compra una vez y se queda; cuesta caro para que valga la pena jugar mucho
+    { id: 'gorra', tipo: 'ropa', lugar: 'cabeza', e: '🧢', n: 'Gorra roja', d: 'Para verse deportista', p: 40, dice: '¡Me veo muy deportista!' },
+    { id: 'mono', tipo: 'ropa', lugar: 'cabeza', e: '🎀', n: 'Moño rosa', d: 'Coqueto y bonito', p: 35, dice: '¡Qué bonito moño! Me siento muy elegante.' },
+    { id: 'lentes', tipo: 'ropa', lugar: 'cara', e: '🕶️', n: 'Lentes de sol', d: 'El mono más cool del mundo', p: 60, dice: 'Ahora soy el mono más cool del mundo.' },
+    { id: 'audifonos', tipo: 'ropa', lugar: 'cabeza', e: '🎧', n: 'Audífonos', d: 'Para escuchar música todo el día', p: 80, dice: '¡Música todo el día! Esto suena increíble.' },
+    { id: 'vaquero', tipo: 'ropa', lugar: 'cabeza', e: '🤠', n: 'Sombrero vaquero', d: 'Yiijaa', p: 100, dice: '¡Yiijaa! Soy el vaquero más peludo del oeste.' },
+    { id: 'capa', tipo: 'ropa', lugar: 'espalda', e: '🦸', n: 'Capa de héroe', d: 'Ondea cuando camina', p: 150, dice: '¡Súper Peach al rescate!' },
+    { id: 'corona', tipo: 'ropa', lugar: 'cabeza', e: '👑', n: 'Corona de oro', d: 'Solo para los que juegan muchísimo', p: 250, dice: '¡Una corona! Ahora soy el rey de los plátanos.' },
   ];
   const DEF = Object.fromEntries(TIENDA.map((x) => [x.id, x]));
   const JABON0 = { id: 'normal', e: '🧴', n: 'Jabón normal', x: 1, col: ['#ffffff', '#e8f6ff', '#d6efff'] };
@@ -108,7 +116,8 @@
 
   // ---------- estilos ----------
   const css = document.createElement('style');
-  css.textContent = `#vida{position:absolute;left:10px;top:calc(110px + env(safe-area-inset-top));z-index:1;display:grid;gap:3px;background:rgba(255,255,255,.92);border:3px solid #3b2314;border-radius:12px;padding:5px 6px;box-shadow:0 3px 0 #3b2314;cursor:pointer;width:64px}
+  css.textContent = `#vida{position:absolute;left:10px;top:calc(110px + env(safe-area-inset-top));z-index:1;display:grid;gap:3px;background:rgba(255,255,255,.92);border:3px solid #3b2314;border-radius:12px;padding:5px 6px;box-shadow:0 3px 0 #3b2314;cursor:pointer;width:86px}
+#vida u{text-decoration:none;font:800 9px system-ui;min-width:24px;text-align:right}
 #vida div{display:flex;align-items:center;gap:3px;font:800 10px system-ui;color:#3b2314}
 #vida i{flex:1;height:7px;border-radius:4px;background:#e9dcc8;overflow:hidden;display:block;position:relative}
 #vida i b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .6s}
@@ -154,13 +163,13 @@
 
   // ---------- barritas en pantalla ----------
   const caja = document.createElement('div'); caja.id = 'vida'; caja.title = 'Cómo está Peach';
-  caja.innerHTML = '<div>🍌<i><b id="vH"></b></i></div><div>⚡<i><b id="vE"></b></i></div><div>❤️<i><b id="vS"></b></i></div><div>🧼<i><b id="vL"></b></i></div><div class="mon" id="vMon">🪙 0</div>';
+  caja.innerHTML = '<div>🍌<i><b id="vH"></b></i><u id="vHp"></u></div><div>⚡<i><b id="vE"></b></i><u id="vEp"></u></div><div>❤️<i><b id="vS"></b></i><u id="vSp"></u></div><div>🧼<i><b id="vL"></b></i><u id="vLp"></u></div><div class="mon" id="vMon">🪙 0</div>';
   const hoja = document.createElement('div'); hoja.id = 'vidaHoja'; hoja.hidden = true;
   const col = (x) => (x < 22 ? '#e8473b' : x < 50 ? '#f5a524' : '#3fbf5a');
   const BARRAS = [['vH', 'hambre', '🍌', 'Panza'], ['vE', 'energia', '⚡', 'Energía'], ['vS', 'salud', '❤️', 'Salud'], ['vL', 'limpieza', '🧼', 'Limpieza']];
   function pinta(antes) {
     if (!$('vH')) return;
-    for (const [id, k] of BARRAS) { const b = $(id); b.style.width = v[k] + '%'; b.style.background = k === 'limpieza' && v[k] >= 50 ? '#4fb6ff' : col(v[k]); }
+    for (const [id, k] of BARRAS) { const b = $(id); b.style.width = v[k] + '%'; $(id + 'p').textContent = Math.round(v[k]) + '%'; b.style.background = k === 'limpieza' && v[k] >= 50 ? '#4fb6ff' : col(v[k]); }
     $('vMon').textContent = `🪙 ${v.monedas}`;
     caja.classList.toggle('mal', v.hambre < 22 || v.energia < 18 || v.salud < 30 || v.limpieza < 20);
     if (antes) for (const [, k, e] of BARRAS) { const d = Math.round(v[k] - antes[k]); if (Math.abs(d) >= 2) flota(`${d > 0 ? '+' : ''}${d} ${e}`, d > 0 ? '#1f8a3a' : '#c0392b'); }
@@ -183,9 +192,9 @@
 
   // ======================= 🏪 TIENDITA Y 🎒 MOCHILA =======================
   const tienda = document.createElement('div'); tienda.id = 'tienda'; tienda.hidden = true;
-  tienda.innerHTML = `<div class="tBar"><button class="tX">← Salir</button><h1>🏪 La tiendita de Peach</h1><span class="tMon">🪙 0</span></div><div class="toldo"></div>
+  tienda.innerHTML = `<div class="tBar"><button class="tX">← Salir</button><h1>🧊 El refri-tiendita</h1><span class="tMon">🪙 0</span></div><div class="toldo"></div>
 <div class="tPeach"><b>🐵</b><div class="tDice">¡Bienvenido! Todo fresquecito.</div></div>
-<div class="tTabs"><button data-t="comida">🍌 Comida</button><button data-t="pocion">🧪 Pociones</button><button data-t="jabon">🧼 Jabones</button><button data-t="mochila">🎒 Mochila</button></div><div class="tLista"></div>`;
+<div class="tTabs"><button data-t="comida">🍌 Comida</button><button data-t="pocion">🧪 Pociones</button><button data-t="jabon">🧼 Jabones</button><button data-t="ropa">👕 Ropa</button><button data-t="mochila">🎒 Mochila</button></div><div class="tLista"></div>`;
   let tab = 'comida';
   const tDice = (t) => { tienda.querySelector('.tDice').textContent = t; try { window.vozPeach?.(t); } catch { /* nada */ } };
   function abrirTienda(t) { if (!tienda.isConnected) document.body.append(tienda); tab = t || 'comida'; tienda.hidden = false; sfx('abrir'); tDice(tab === 'mochila' ? '¿Qué sacamos de la mochila?' : al(['¡Bienvenido! Todo fresquecito.', '¿Qué se te antoja? Yo invito… bueno, tú invitas.', 'Los plátanos están en oferta. Siempre.'])); pintaTienda(); }
@@ -197,6 +206,13 @@
       const hay = TIENDA.filter((x) => v.inv[x.id] > 0);
       if (!hay.length) { L.innerHTML = '<div class="vacio">🎒 La mochila está vacía.<br>Compra algo en la tiendita.</div>'; return; }
       for (const x of hay) L.append(tarjeta(x, `×${v.inv[x.id]}`, x.tipo === 'jabon' ? '🛁 Bañarlo' : x.tipo === 'pocion' ? '🧪 Tomar' : '😋 Comer', () => usar(x.id)));
+      return;
+    }
+    if (tab === 'ropa') {
+      for (const x of TIENDA.filter((y) => y.tipo === 'ropa')) {
+        const tiene = v.ropa[x.id], puesto = v.puesto[x.lugar] === x.id;
+        L.append(tiene ? tarjeta(x, puesto ? '✅ Puesto' : '👕 Es tuyo', puesto ? 'Quitárselo' : 'Ponérselo', () => ponerRopa(x.id)) : tarjeta(x, `🪙 ${x.p}`, 'Comprar', () => comprar(x.id), v.monedas < x.p));
+      }
       return;
     }
     for (const x of TIENDA.filter((y) => y.tipo === tab)) {
@@ -214,8 +230,14 @@
   function comprar(id) {
     const x = DEF[id]; if (!x) return;
     if (v.monedas < x.p) { sfx('denegado'); tDice('No te alcanza… ¡gana monedas en la sala de juegos!'); return; }
+    if (x.tipo === 'ropa') { if (v.ropa[id]) return; v.monedas -= x.p; v.ropa[id] = 1; v.puesto[x.lugar] = id; guarda(); sfx('fanfarria'); pinta(); tDice(x.dice); return; }
     v.monedas -= x.p; v.inv[id] = (v.inv[id] || 0) + 1; guarda(); sfx('ding'); pinta();
-    tDice(al([`¡${x.n}! Lo guardé en la mochila 🎒`, '¡Gracias por su compra!', `¡Buena elección! ${x.e}`]));
+    tDice(al(['¡Lo guardé en la mochila!', '¡Gracias por su compra!', '¡Buena elección!']));
+  }
+  function ponerRopa(id) {
+    const x = DEF[id]; if (!x || !v.ropa[id]) return;
+    if (v.puesto[x.lugar] === id) { delete v.puesto[x.lugar]; sfx('pop'); tDice('Listo, me lo quité.'); } else { v.puesto[x.lugar] = id; sfx('magia'); tDice(x.dice); }
+    guarda(); pinta();
   }
   function usar(id) {
     const x = DEF[id]; if (!x || !(v.inv[id] > 0)) return;
@@ -227,7 +249,7 @@
     const ef = [...x.ef];
     try { window.LUGAR.correr([`usar_${id}`, x.e, x.n, '', g, ef]); } catch { efecto(`usar_${id}`, '', ef); habla(x.dice); }
   }
-  tienda.querySelector('.tX').onclick = () => { tienda.hidden = true; sfx('cerrar'); };
+  tienda.querySelector('.tX').onclick = () => { tienda.hidden = true; sfx('cerrar'); try { window.callarPeach?.(); window.PEACH_ANIMO?.regreso?.(); } catch { /* nada */ } };
   tienda.querySelectorAll('.tTabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; sfx('tic'); pintaTienda(); }; });
 
   // ======================= 🛁 BAÑARLO TÚ =======================
@@ -366,6 +388,23 @@
     if (v.limpieza < 25) { const t = performance.now() / 1000; g.fillStyle = '#1b1b1b'; for (let i = 0; i < 3; i++) { const a = t * (4 + i) + i * 2.1; g.fillRect(Math.round(x + (u.x0 + w / 2) * k + Math.cos(a) * w * k * 0.6), Math.round(y + (u.y0 + h * 0.15) * k + Math.sin(a * 1.6) * h * k * 0.18), 1, 1); } }
   }
 
+  // 👕 la ropa puesta, dibujada en cuadritos sobre la cabeza/cara/espalda de Peach
+  function ropa(g, x, y, k, u, q, atras) {
+    if (!q || !v.puesto) return; const P = v.puesto;
+    const r = (fx, fy, w, h, c) => { g.fillStyle = c; g.fillRect(x + fx * k, y + fy * k, w * k, h * k); };
+    const cx = q.cabeza ?? (u.x0 + u.x1) / 2, hw = q.ancha || (u.x1 - u.x0) * 0.9, ty = q.y0 ?? u.y0, t = performance.now() / 1000;
+    if (atras) {
+      if (P.espalda === 'capa') { const ola = Math.sin(t * 5) * 1.2, alto = (u.y1 - ty) * 0.62; r(cx - hw * 0.42, ty + hw * 0.45, hw * 0.84, alto, '#8f1d2c'); r(cx - hw * 0.46 + ola, ty + hw * 0.5, hw * 0.92, alto, '#e63946'); r(cx - hw * 0.46 + ola, ty + hw * 0.5 + alto - 2, hw * 0.92, 2, '#ffd23f'); }
+      return;
+    }
+    const c = P.cabeza;
+    if (c === 'gorra') { r(cx - hw * 0.4, ty - 6, hw * 0.8, 7, '#7a1020'); r(cx - hw * 0.38, ty - 5, hw * 0.76, 6, '#e63946'); r(cx - hw * 0.28, ty - 8, hw * 0.56, 3, '#e63946'); r(cx - 1, ty - 9, 2, 1.5, '#fff'); r(cx - hw * 0.05, ty, hw * 0.6, 2.5, '#b3202f'); r(cx - hw * 0.05, ty + 2, hw * 0.6, 0.8, '#7a1020'); }
+    if (c === 'mono') { const bx = cx + hw * 0.12, by = ty - 3; r(bx, by, 6, 6, '#c2185b'); r(bx + 0.8, by + 0.8, 4.4, 4.4, '#ff5fa2'); r(bx + 8, by, 6, 6, '#c2185b'); r(bx + 8.8, by + 0.8, 4.4, 4.4, '#ff5fa2'); r(bx + 5.5, by + 1.5, 3, 3, '#ad1457'); r(bx + 1.5, by + 1.5, 1.5, 1.5, '#ffc1dc'); }
+    if (c === 'vaquero') { r(cx - hw * 0.66, ty - 1, hw * 1.32, 3, '#5a3415'); r(cx - hw * 0.64, ty - 1, hw * 1.28, 2, '#8b5a2b'); r(cx - hw * 0.32, ty - 10, hw * 0.64, 10, '#5a3415'); r(cx - hw * 0.3, ty - 9, hw * 0.6, 9, '#a0692f'); r(cx - hw * 0.3, ty - 3, hw * 0.6, 1.6, '#3b2314'); r(cx - 1, ty - 10, 2, 2, '#5a3415'); r(cx - hw * 0.25, ty - 8, 2, 4, '#c08a4f'); }
+    if (c === 'corona') { const w = hw * 0.62, x0 = cx - w / 2; r(x0, ty - 5, w, 5, '#b8860b'); r(x0 + 0.6, ty - 4.4, w - 1.2, 4, '#ffd23f'); for (const f of [0, 0.5, 1]) { const px = x0 + f * (w - 3); r(px, ty - 9, 3, 4, '#b8860b'); r(px + 0.6, ty - 8.4, 1.8, 3.4, '#ffd23f'); r(px + 0.7, ty - 10.5, 1.6, 1.6, f === 0.5 ? '#e63946' : '#4fb6ff'); } r(cx - 1, ty - 3.4, 2, 2, '#e63946'); if (Math.sin(t * 3) > 0.7) r(x0 + 2, ty - 4, 1, 1, '#fff'); }
+    if (c === 'audifonos') { r(cx - hw * 0.5, ty - 3, hw, 2.5, '#2d2d36'); r(cx - hw * 0.46, ty - 2.6, hw * 0.92, 1, '#5a5a6a'); for (const l of [-1, 1]) { const ex = cx + l * hw * 0.5 - (l < 0 ? 3 : 2); r(ex, ty - 1, 5, 4, '#2d2d36'); r(ex - 0.5, ty + hw * 0.28, 6, 10, '#2d2d36'); r(ex, ty + hw * 0.28 + 1, 5, 8, '#ff4f6d'); r(ex + 1, ty + hw * 0.28 + 2, 1.5, 3, '#ff9fb0'); } }
+    if (P.cara === 'lentes' && q.ojos) { const { a, b } = q.ojos; for (const o of [a, b]) { r(o.x0 - 2.5, o.y0 - 1.5, o.x1 - o.x0 + 5, o.y1 - o.y0 + 3, '#111'); r(o.x0 - 1.5, o.y0 - 0.5, 1.5, 1.5, '#8ad4ff'); } r(a.x1 + 2.5, a.y0 - 0.5, Math.max(1, b.x0 - a.x1 - 5), 1.2, '#111'); }
+  }
   function montar() {
     const c = $('caja'); if (!c) return setTimeout(montar, 300);
     c.append(caja, hoja); pinta();
@@ -389,5 +428,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { pasa((Date.now() - v.t) / 60000); v.t = Date.now(); guarda(); pinta(); } });
 
   const FRASES = [...Object.values(QUEJA).flat(), ...TIENDA.map((x) => x.dice), '¡Limpiecito y oliendo a plátano!', '¡Gracias! Quedé brillante.', '¡Qué rico baño! Ya no huelo a lodo.', '¡Vamos a la tiendita!'];
-  window.PEACH_VIDA = { hizo: efecto, estado, get v() { return { ...v, inv: { ...v.inv } }; }, poner: (k, x) => { v[k] = k === 'monedas' ? Math.max(0, x) : lim(x); guarda(); pinta(); }, EF, monedas, tienda: abrirTienda, banar: irABanar, sucio, TIENDA, FRASES, _bano: () => B };
+  window.PEACH_VIDA = { hizo: efecto, estado, get v() { return { ...v, inv: { ...v.inv } }; }, poner: (k, x) => { v[k] = k === 'monedas' ? Math.max(0, x) : lim(x); guarda(); pinta(); }, EF, monedas, tienda: abrirTienda, banar: irABanar, sucio, ropa, ponerRopa, TIENDA, FRASES, _bano: () => B };
 })();
