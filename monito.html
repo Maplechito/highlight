@@ -11,6 +11,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixela
 #elegir[hidden]{display:none}
 #elegir div{background:#fff;border:3px solid #3b2314;border-radius:18px;padding:18px;max-width:320px;text-align:center;color:#3b2314}
 #elegir a,#elegir button{display:block;width:100%;box-sizing:border-box;margin-top:10px;text-decoration:none;font-size:15px;padding:11px}
+#nombre{position:absolute;inset:0;z-index:9;display:none;align-items:flex-end;justify-content:center;padding:0 16px calc(150px + env(safe-area-inset-bottom));background:linear-gradient(transparent 40%,rgba(30,14,4,.55))}#nombre.on{display:flex}
+#nombre form{display:flex;gap:8px;width:min(380px,100%);background:rgba(40,22,10,.92);padding:10px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#nombre input{flex:1;min-width:0;height:44px;border-radius:12px;border:2px solid #f6c177;background:#fff8ee;color:#3b2410;padding:0 12px;font:inherit;font-size:17px}#nombre button{border:none;border-radius:12px;padding:0 16px;background:#f59e0b;color:#3b2410;font:inherit;font-weight:800;font-size:16px}
 #aviso{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90%;background:rgba(40,22,10,.75);color:#fff;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;text-align:center;pointer-events:none}
 #aviso:empty{display:none}
 #mic{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:66px;border-radius:50%;font-size:28px;padding:0;background:#fff;z-index:1}
@@ -47,7 +50,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 @keyframes sube{from{transform:translateY(100%)}}
 @media (min-width:760px){#chat{transform:none}#lengua{display:none}#caja{margin-right:min(320px,82%)}#lugar,#lugares{right:10px}}
 </style></head><body>
-<div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div><a id="volver" href="./">‹ Highlight</a><button id="mic" type="button" title="Micrófono" aria-pressed="false">🎤</button>
+<div id="caja"><canvas id="c"></canvas><div id="globo" aria-live="polite"></div><div id="aviso"></div><div id="nombre"><form><input maxlength="30" autocomplete="given-name" placeholder="Escribe tu nombre" aria-label="Tu nombre"><button>¡Listo!</button></form></div><a id="volver" href="./">‹ Highlight</a><button id="mic" type="button" title="Micrófono" aria-pressed="false">🎤</button>
   <button id="lugar" type="button" title="Cambiar de lugar"></button><div id="lugares" hidden></div><button id="magia" class="redondo" type="button" title="Cosas para hacer">✨</button><button id="dado" class="redondo" type="button" title="Algo al azar">🎲</button><div id="hoja" hidden><h2><span id="hojaT"></span><button id="cerrarHoja" type="button" title="Cerrar">✕</button></h2><div id="chips"></div></div>
   <div id="elegir" hidden><div><b>🍑 Peach</b><p id="pasos">Toca el botón y llega solito.</p><button id="traer">Traer a Peach 🐵</button><button id="escoger" hidden>Elegir el GIF a mano</button></div></div>
   <input type="file" id="archivo" accept="image/gif,image/webp,image/png" hidden></div>
@@ -327,8 +330,23 @@ function eco(t) {
   const palabras = llano(t).split(/\s+/).filter(p => p.length > 2); if (!palabras.length) return false;
   return dichos.some(d => reloj - d.t < 9 && palabras.filter(p => d.texto.includes(p)).length / palabras.length >= 0.6);
 }
+// 🙋 Peach te llama por tu nombre (nunca "humano"); al empezar te lo pregunta y, si no contestas, insiste
+let NOMBRE = (() => { try { return localStorage.getItem('peach-nombre') || ''; } catch (e) { return ''; } })(), insiste = 0;
+const conNombre = t => String(t).replace(/\bhuman(it)?[oa]s?\b/gi, m => { const n = NOMBRE || 'amigo'; return /^H/.test(m) ? n.charAt(0).toUpperCase() + n.slice(1) : n; });
+function ponerNombre(n) {
+  n = String(n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30); if (n.length < 2) return false;
+  NOMBRE = n.charAt(0).toUpperCase() + n.slice(1); try { localStorage.setItem('peach-nombre', NOMBRE); } catch (e) {}
+  clearInterval(insiste); $('nombre').classList.remove('on'); compu({ nombre: NOMBRE }).catch(() => {});
+  limpiar(); mono.saludo = 3; di(`¡Mucho gusto, ${NOMBRE}! Ya no se me olvida 🐵💛`); return true;
+}
+function pedirNombre() {
+  if (NOMBRE || $('nombre').classList.contains('on') || !$('elegir').hidden) return;   // primero que llegue Peach
+  $('nombre').classList.add('on'); limpiar(); mono.saludo = 3; di('¡Hola! Antes de jugar… ¿cómo te llamas? 🐵');
+  clearInterval(insiste); insiste = setInterval(() => { if (NOMBRE) return clearInterval(insiste); limpiar(); mono.saludo = 2; di(al(['Oye, todavía no me dices tu nombre 🙈', '¿Cómo te llamas? Escríbelo abajito 👇', 'Sin tu nombre no sé cómo decirte… ¿cómo te llamas?'])); }, 15000);
+  setTimeout(() => $('nombre').querySelector('input').focus(), 300);
+}
 async function di(texto, audio64) {
-  if (!texto) return;
+  if (!texto) return; texto = conNombre(texto);
   dichos.push({ texto: llano(texto), t: reloj }); dichos = dichos.slice(-4);
   animo(texto); mono.emoHasta = reloj + Math.max(3, texto.length * 0.08 + 1);
   apunta(texto); callar(); const turno = turnoVoz;
@@ -521,6 +539,7 @@ async function curiosidad(frase) {
   } catch { return ''; }
 }
 async function oir(frase) {
+  if (!NOMBRE) { const m = String(frase).match(/(?:me llamo|mi nombre es|soy|dime)\s+([\p{L}]{2,30})/iu) || (String(frase).trim().split(/\s+/).length <= 2 ? [0, String(frase).trim().split(/\s+/)[0]] : null); if (m && ponerNombre(m[1])) return; pedirNombre(); return; }
   const t = llano(frase); if (!t) return;
   apunta(frase.trim(), true); ultimoTrato = reloj; mono.duerme = 0;
   const fija = FIJAS.find(([, re]) => re.test(t))?.[0] || (muchoTexto(t) ? 'canso' : '');
@@ -695,7 +714,7 @@ const archivo = $('archivo');
 // el monito llega solo desde Tenor y se queda guardado en el celular: sin páginas ni buscar archivos
 async function llegar(f) {
   mio = await leerGif(f); $('elegir').hidden = true; guardado('guardar', f).catch(() => {}); pintaOido();
-  saludado = true; limpiar(); mono.saludo = 3; di(al(DICHOS.guia));
+  saludado = true; limpiar(); mono.saludo = 3; if (!NOMBRE) pedirNombre(); else di(al(DICHOS.guia));
 }
 $('traer').onclick = async () => {
   audio(); $('traer').disabled = true; $('pasos').textContent = 'Ya viene…';
@@ -769,4 +788,6 @@ async function pedirPush() {
   } catch { /* sin avisos */ }
 }
 if (llave()) { if ('Notification' in window && Notification.permission === 'granted') pedirPush(); compu({ recordatorios: true }, 20000).then((r) => agregarRecs(r.lista)).catch(() => {}); }
+$('nombre').querySelector('form').onsubmit = e => { e.preventDefault(); if (!ponerNombre($('nombre').querySelector('input').value)) di('Escríbelo bien, porfa 🙏'); };
+if (!NOMBRE) setTimeout(function espera() { if (NOMBRE) return; if (!$('elegir').hidden) return setTimeout(espera, 2000); pedirNombre(); }, 2500);
 </script></body></html>
