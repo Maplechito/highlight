@@ -331,7 +331,7 @@
       <button class="mgTab" data-p="arana" aria-pressed="false">🕷️ Araña</button>
       <button class="mgTab mant" data-m="Imágenes">🎨 Imágenes</button><button class="mgTab mant" data-m="Video">🎬 Video</button>
       <button class="mgTab mant" data-m="Agente">🤖 Agente</button>
-      <button class="mgTab mant" data-m="Música">🎵 Música</button><button class="mgTab mant" data-m="Visión 3D">🪐 3D</button>
+      <button class="mgTab mant" data-m="Visión 3D">🪐 3D</button>
     </div>
     <section class="mgPanel on" data-p="chat">
       <div class="mgHilo" id="mgHilo"><div class="mgIntro">🔥 <b>Mighty</b> piensa a fondo antes de contestar y escribe con calma: tarda un poco más, pero sale completo y bien pensado.</div></div>

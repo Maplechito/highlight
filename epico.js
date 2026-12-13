@@ -16,17 +16,29 @@
   // ---------- estilos ----------
   const CSS_EPICO = `
   body{transition:--a1 1.1s ease,--a2 1.35s ease,--a3 1.6s ease}
-  /* ---- intro: el nombre aparece letra por letra y un marcatextos lo subraya ---- */
-  #ep-intro{position:fixed;inset:0;z-index:99;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(120% 90% at 50% 46%,#141d4a 0%,#060b22 52%,#02040c 100%)}
-  #ep-intro::before{content:'';position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 6%,rgba(255,213,77,.09) 9%,transparent 12% 28%,rgba(130,140,255,.1) 31%,transparent 34% 53%,rgba(255,213,77,.08) 56%,transparent 59% 78%,rgba(94,226,212,.09) 81%,transparent 84%);animation:ep-gira 7s linear infinite}
-  #ep-intro::after{content:'';position:absolute;width:74vmin;height:74vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,213,77,.17),transparent 62%);animation:ep-respira 2.4s ease-in-out infinite}
-  .ep-logo{position:relative;z-index:2;font:900 clamp(46px,13vw,86px)/1.08 ui-sans-serif,"Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.035em;color:#fff;white-space:nowrap;padding:0 .14em}
-  .ep-logo .ep-l{display:inline-block;opacity:0;transform:translateY(.42em) scale(.82) rotate(-7deg);filter:blur(12px);text-shadow:0 3px 18px rgba(0,0,0,.55);animation:ep-letra .6s cubic-bezier(.2,.9,.25,1.3) forwards,ep-destello .5s ease-in-out forwards;animation-delay:calc(var(--i) * 42ms + 90ms),calc(var(--i) * 40ms + 1020ms)}
-  .ep-logo .ep-marca{position:absolute;z-index:-1;left:.04em;right:.04em;bottom:.12em;height:.4em;border-radius:.1em .24em .14em .12em;background:linear-gradient(90deg,#ffe36e,#ffd54d 60%,#ffbd38);box-shadow:0 0 36px rgba(255,213,77,.6);transform-origin:left center;transform:scaleX(0) skewX(-10deg) rotate(-1.4deg);animation:ep-marca .48s cubic-bezier(.75,0,.25,1) .62s forwards}
-  @keyframes ep-destello{0%,100%{text-shadow:0 3px 18px rgba(0,0,0,.55)}45%{color:#fffbe6;text-shadow:0 0 14px rgba(255,255,255,.95),0 0 32px rgba(255,213,77,.85)}}
-  .ep-intro-sub{position:absolute;z-index:2;left:0;right:0;bottom:calc(16vh + env(safe-area-inset-bottom));text-align:center;color:#aebde4;font:700 12px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;opacity:0;animation:ep-aparece .6s ease .85s forwards}
-  #ep-intro.ep-fuera{animation:ep-intro-sale .55s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
-  #ep-intro.ep-fuera .ep-logo{transition:transform .55s cubic-bezier(.6,0,.4,1),opacity .45s;transform:scale(1.7);opacity:0}
+  /* ---- intro: viaje a la luz → tres luces (Fast, Pragmus, Mighty) chocan → destello → el nombre gira en 3D y un marcatextos de luz lo subraya ---- */
+  #ep-intro{position:fixed;inset:0;z-index:99;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(120% 90% at 50% 50%,#0b1236 0%,#040719 55%,#010208 100%);perspective:900px}
+  #ep-intro canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s,transform .6s}
+  .ep-flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff 0,rgba(255,244,214,.85) 10%,rgba(255,213,77,.25) 30%,transparent 60%);opacity:0;animation:ep-flash .8s ease-out .9s forwards}
+  @keyframes ep-flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+  .ep-onda{position:absolute;left:50%;top:50%;z-index:2;width:22vmin;height:22vmin;margin:-11vmin 0 0 -11vmin;border-radius:50%;border:2px solid rgba(255,232,160,.95);box-shadow:0 0 34px rgba(255,213,77,.75),inset 0 0 26px rgba(255,213,77,.5);opacity:0;animation:ep-onda 1.1s cubic-bezier(.15,.7,.3,1) .93s forwards}
+  .ep-onda.ep-b{border-color:rgba(94,226,212,.85);box-shadow:0 0 30px rgba(94,226,212,.6);animation-delay:1.06s}
+  .ep-onda.ep-c{border-color:rgba(255,120,40,.8);box-shadow:0 0 30px rgba(255,106,26,.55);animation-delay:1.19s}
+  @keyframes ep-onda{0%{opacity:1;transform:scale(.15)}100%{opacity:0;transform:scale(6)}}
+  .ep-caja{position:relative;z-index:4;transform-style:preserve-3d}
+  .ep-logo{position:relative;font:900 clamp(46px,13vw,90px)/1.08 ui-sans-serif,"Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.035em;color:#fff;white-space:nowrap;padding:0 .14em;transform-style:preserve-3d}
+  .ep-logo .ep-l{display:inline-block;opacity:0;transform:rotateX(-100deg) translateY(.35em) scale(.9);transform-origin:50% 80%;filter:blur(10px);text-shadow:0 0 10px rgba(255,255,255,.25),0 4px 18px rgba(0,0,0,.7);animation:ep-letra2 .75s cubic-bezier(.2,.9,.25,1.25) forwards,ep-destello .55s ease-in-out forwards;animation-delay:calc(var(--i) * 50ms + 980ms),calc(var(--i) * 45ms + 2050ms)}
+  @keyframes ep-letra2{55%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+  @keyframes ep-destello{0%,100%{text-shadow:0 0 10px rgba(255,255,255,.25),0 4px 18px rgba(0,0,0,.7)}45%{color:#fffbe6;text-shadow:0 0 14px #fff,0 0 34px rgba(255,213,77,.95),0 0 60px rgba(255,170,60,.6)}}
+  .ep-logo .ep-marca{position:absolute;z-index:-1;left:.04em;right:.04em;bottom:.12em;height:.42em;border-radius:.1em .24em .14em .12em;background:linear-gradient(90deg,#ffe36e,#ffd54d 45%,#ffb12e 80%,#ff8a3d);box-shadow:0 0 40px rgba(255,213,77,.7),0 0 90px rgba(255,150,60,.35);transform-origin:left center;transform:scaleX(0) skewX(-10deg) rotate(-1.4deg);animation:ep-marca .6s cubic-bezier(.75,0,.25,1) 1.5s forwards}
+  .ep-logo .ep-punta{position:absolute;bottom:.1em;left:0;width:.5em;height:.5em;margin-left:-.25em;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff3b0 35%,rgba(255,213,77,0) 70%);box-shadow:0 0 34px 12px rgba(255,213,77,.75);opacity:0;animation:ep-punta .6s cubic-bezier(.75,0,.25,1) 1.5s forwards}
+  @keyframes ep-punta{0%{left:2%;opacity:1}88%{opacity:1}100%{left:98%;opacity:0}}
+  .ep-intro-sub{position:absolute;z-index:4;left:0;right:0;bottom:calc(15vh + env(safe-area-inset-bottom));text-align:center;font:800 12.5px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase}
+  .ep-intro-sub span{display:inline-block;margin:0 .45em;opacity:0;transform:translateY(10px);filter:blur(6px);animation:ep-sub .55s ease forwards;animation-delay:calc(var(--i) * 160ms + 1850ms)}
+  @keyframes ep-sub{to{opacity:1;transform:none;filter:none}}
+  #ep-intro.ep-fuera{animation:ep-intro-sale .65s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
+  #ep-intro.ep-fuera .ep-caja{transition:transform .65s cubic-bezier(.6,0,.4,1),opacity .5s,filter .5s;transform:scale(2.1) translateZ(80px);opacity:0;filter:blur(8px)}
+  #ep-intro.ep-fuera canvas{opacity:0;transform:scale(1.4)}
   @keyframes ep-letra{to{opacity:1;transform:none;filter:none}}
   @keyframes ep-marca{to{transform:scaleX(1) skewX(-10deg) rotate(-1.4deg)}}
   @keyframes ep-aparece{to{opacity:1}}
@@ -301,14 +313,48 @@
     const sub = (op && op.sub) || '';
     let visto = false; try { visto = sessionStorage.getItem('ep-intro') === '1'; sessionStorage.setItem('ep-intro', '1'); } catch { /* sin almacenamiento */ }
     if (quieto || visto || /[?&]intro=0\b/.test(location.search) || !document.body) { entrada(); return Promise.resolve(); }
+    const COL = { fast: '255,213,77', pragmus: '94,226,212', mighty: '255,120,40', peach: '255,150,190' };
+    const subHtml = sub ? sub.split(/\s*·\s*/).map((w, i) => `<span style="--i:${i};color:rgb(${COL[w.toLowerCase()] || '174,189,228'});text-shadow:0 0 14px rgba(${COL[w.toLowerCase()] || '174,189,228'},.7)">${esc(w)}</span>`).join('<span style="--i:1;color:#7c89b8">·</span>') : '';
     const d = document.createElement('div'); d.id = 'ep-intro'; d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = `<div class="ep-logo"><span class="ep-marca"></span>${[...'Highlight'].map((c, i) => `<span class="ep-l" style="--i:${i}">${c}</span>`).join('')}</div>${sub ? `<div class="ep-intro-sub">${esc(sub)}</div>` : ''}`;
+    d.innerHTML = `<canvas></canvas><div class="ep-flash"></div><div class="ep-onda"></div><div class="ep-onda ep-b"></div><div class="ep-onda ep-c"></div>`
+      + `<div class="ep-caja"><div class="ep-logo"><span class="ep-marca"></span><span class="ep-punta"></span>${[...'Highlight'].map((c, i) => `<span class="ep-l" style="--i:${i}">${c}</span>`).join('')}</div></div>`
+      + (subHtml ? `<div class="ep-intro-sub">${subHtml}</div>` : '');
     document.body.appendChild(d);
+    // 🌠 lienzo: estrellas a toda velocidad que frenan, y tres luces que giran en espiral hasta chocar en el centro
+    const cv = d.querySelector('canvas'), cx = cv.getContext('2d'), dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    let W = 0, H = 0; const medir = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }; medir();
+    const est = Array.from({ length: 260 }, () => ({ x: al(-1, 1), y: al(-1, 1), z: al(0.05, 1), pz: 0 }));
+    const luces = [COL.fast, COL.pragmus, COL.mighty].map((c, k) => ({ c, a: k * 2.094 }));
+    const t0 = performance.now(); let vivoI = true;
+    const paso = (ahora) => {
+      if (!vivoI) return; const t = ahora - t0, mx = W / 2, my = H / 2, esc2 = Math.max(W, H) * 0.55;
+      cx.fillStyle = 'rgba(2,4,14,0.34)'; cx.fillRect(0, 0, W, H);
+      const vel = t < 700 ? 0.035 : t < 1300 ? 0.035 - (t - 700) / 600 * 0.031 : 0.004;   // rapidísimo y luego calma
+      cx.globalCompositeOperation = 'lighter';
+      for (const e of est) {
+        e.pz = e.z; e.z -= vel; if (e.z <= 0.02) { e.x = al(-1, 1); e.y = al(-1, 1); e.z = 1; e.pz = 1; }
+        const x = mx + e.x / e.z * esc2 * 0.35, y = my + e.y / e.z * esc2 * 0.35, px = mx + e.x / e.pz * esc2 * 0.35, py = my + e.y / e.pz * esc2 * 0.35;
+        const b = Math.min(1, (1 - e.z) * 1.4); cx.strokeStyle = `rgba(${e.z < 0.3 ? '255,240,200' : '200,215,255'},${b})`; cx.lineWidth = (1 - e.z) * 2.6 * dpr;
+        cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke();
+      }
+      if (t < 1000) {   // las tres luces (Fast, Pragmus, Mighty) en espiral hacia el centro
+        const k = Math.min(1, t / 920), r = (1 - k * k * (3 - 2 * k)) * Math.min(W, H) * 0.42, giro = k * 7;
+        for (const l of luces) {
+          const x = mx + Math.cos(l.a + giro) * r, y = my + Math.sin(l.a + giro) * r, rr = (22 + k * 30) * dpr;
+          const g = cx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, `rgba(${l.c},0.95)`); g.addColorStop(1, `rgba(${l.c},0)`);
+          cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, rr, 0, 7); cx.fill();
+        }
+      }
+      cx.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso); addEventListener('resize', medir);
     return new Promise((ok) => {
       let ido = false;
-      const fin = () => { if (ido) return; ido = true; d.classList.add('ep-fuera'); entrada(); setTimeout(() => { d.remove(); ok(); }, 560); };
-      setTimeout(() => { if (ido) return; const r = d.querySelector('.ep-logo').getBoundingClientRect(); chispas(r.left + r.width / 2, r.top + r.height * 0.78, { n: 52, color: PALETA, fuerza: 1.3, gravedad: 0.05, vida: 1.2 }); }, 1080);
-      setTimeout(fin, 1600);
+      const fin = () => { if (ido) return; ido = true; d.classList.add('ep-fuera'); entrada(); setTimeout(() => { vivoI = false; removeEventListener('resize', medir); d.remove(); ok(); }, 660); };
+      setTimeout(() => { if (!ido) chispas(innerWidth / 2, innerHeight / 2, { n: 70, color: PALETA, fuerza: 1.6, gravedad: 0.03, vida: 1.3 }); }, 930);
+      setTimeout(() => { if (ido) return; const r = d.querySelector('.ep-logo').getBoundingClientRect(); chispas(r.right - r.width * 0.04, r.top + r.height * 0.8, { n: 34, color: ['255,213,77', '255,170,60', '255,255,255'], fuerza: 1.1, gravedad: 0.06, vida: 1 }); }, 2080);
+      setTimeout(fin, 3150);
       d.addEventListener('pointerdown', fin);
     });
   }
