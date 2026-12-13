@@ -105,6 +105,12 @@
     ultimaQueja = Date.now(); habla(al(QUEJA[k]));
     pinta(null, k);
   }
+  // lo que dice en voz (grabado): lo más importante de cómo está
+  function estadoVoz() {
+    if (v.salud < 30) return 'Me siento malito.'; if (v.hambre < 22) return 'Tengo mucha hambre.'; if (v.energia < 18) return 'Estoy agotado.'; if (v.limpieza < 25) return 'Necesito un baño.';
+    if (v.hambre < 50) return 'Ya me está dando hambre.'; if (v.energia < 45) return 'Tengo un poco de sueño.'; if (v.salud < 60) return 'No me siento al cien.';
+    return 'Estoy al cien, humano.';
+  }
   function estado() {
     const n = (x) => Math.round(x), cosas = [];
     if (v.hambre < 22) cosas.push('tengo mucha hambre'); else if (v.hambre < 50) cosas.push('ya me está dando hambre'); else if (v.hambre > 85) cosas.push('estoy llenito');
@@ -413,7 +419,7 @@
       L._vida = true;
       const dir = L.directo, pre = L.prefijo;
       L.directo = (t) => {
-        if (/(tienes|tiene|traes) hambre|como (estas|te sientes)|te sientes bien|tu (salud|energia|panza|limpieza)|(estas|andas) (cansado|enfermo|malito|sucio)|tienes sueno|como esta tu/.test(t)) { try { window.apunta?.(t, true); } catch { /* nada */ } habla(estado()); return true; }
+        if (/(tienes|tiene|traes) hambre|como (estas|te sientes)|te sientes bien|tu (salud|energia|panza|limpieza)|(estas|andas) (cansado|enfermo|malito|sucio)|tienes sueno|como esta tu/.test(t)) { try { window.apunta?.(t, true); } catch { /* nada */ } try { window.di?.(estado(), undefined, estadoVoz()); } catch { /* nada */ } return true; }
         if (/\b(tienda|tiendita|comprar|compra)\b/.test(t)) { try { window.apunta?.(t, true); } catch { /* nada */ } abrirTienda('comida'); habla('¡Vamos a la tiendita!'); return true; }
         if (/\b(mochila|inventario)\b/.test(t)) { try { window.apunta?.(t, true); } catch { /* nada */ } abrirTienda('mochila'); return true; }
         if (/(te|lo) (bano|banare|voy a banar)|bano yo|enjabon|tallar/.test(t)) { try { window.apunta?.(t, true); } catch { /* nada */ } irABanar(); return true; }
@@ -428,5 +434,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { pasa((Date.now() - v.t) / 60000); v.t = Date.now(); guarda(); pinta(); } });
 
   const FRASES = [...Object.values(QUEJA).flat(), ...TIENDA.map((x) => x.dice), '¡Limpiecito y oliendo a plátano!', '¡Gracias! Quedé brillante.', '¡Qué rico baño! Ya no huelo a lodo.', '¡Vamos a la tiendita!'];
-  window.PEACH_VIDA = { hizo: efecto, estado, get v() { return { ...v, inv: { ...v.inv } }; }, poner: (k, x) => { v[k] = k === 'monedas' ? Math.max(0, x) : lim(x); guarda(); pinta(); }, EF, monedas, tienda: abrirTienda, banar: irABanar, sucio, ropa, ponerRopa, TIENDA, FRASES, _bano: () => B };
+  window.PEACH_VIDA = { hizo: efecto, estado, get v() { return { ...v, inv: { ...v.inv } }; }, poner: (k, x) => { v[k] = k === 'monedas' ? Math.max(0, x) : lim(x); guarda(); pinta(); }, EF, monedas, tienda: abrirTienda, banar: irABanar, sucio, ropa, ponerRopa, estadoVoz, TIENDA, FRASES: [...FRASES, 'Me siento malito.', 'Tengo mucha hambre.', 'Estoy agotado.', 'Necesito un baño.', 'Ya me está dando hambre.', 'Tengo un poco de sueño.', 'No me siento al cien.', 'Estoy al cien, humano.'], _bano: () => B };
 })();

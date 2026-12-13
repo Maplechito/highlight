@@ -448,7 +448,7 @@
     async hora(A) {
       const d = new Date(), h = d.getHours(), m = d.getMinutes(), h12 = h % 12 || 12, parte = h < 12 ? 'de la mañana' : h < 19 ? 'de la tarde' : 'de la noche';
       const txt = `${h12 === 1 ? 'Es la una' : `Son las ${h12}`}${m === 0 ? ' en punto' : m === 30 ? ' y media' : ` y ${m}`} ${parte}, humano.`;
-      A.an('reloj', 'mira', 0.6); A.poseYa('apuntar', 2); A.di(txt); await A.espera(2);
+      A.an('reloj', 'mira', 0.6); A.poseYa('apuntar', 2); A.di(txt, window.PEACH_HORA?.()); await A.espera(2);
     },
     async saltar_cama(A) {
       await A.irA('cama'); if (!A.vivo()) return; A.o('cama', 0); A.di(al(DICE.cama_brinca));

@@ -438,8 +438,8 @@
 
   // ---------- especiales ----------
   const X = P.ESPECIALES;
-  X.hora_coc = async (A) => { const d = new Date(); A.di(`Son las ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}. ${d.getHours() >= 13 && d.getHours() <= 15 ? '¡Hora de comer!' : d.getHours() >= 21 ? 'Ya casi es hora de dormir.' : 'Buena hora para un plátano.'}`); };
-  X.chequeo = async (A) => { A.di(window.PEACH_VIDA ? window.PEACH_VIDA.estado() : 'Estoy al cien, humano.'); await A.pose('presumir', 1.5); };
+  X.hora_coc = async (A) => { const d = new Date(); A.di(`Son las ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}. ${d.getHours() >= 13 && d.getHours() <= 15 ? '¡Hora de comer!' : d.getHours() >= 21 ? 'Ya casi es hora de dormir.' : 'Buena hora para un plátano.'}`, window.PEACH_HORA?.()); };
+  X.chequeo = async (A) => { A.di(window.PEACH_VIDA ? window.PEACH_VIDA.estado() : 'Estoy al cien, humano.', window.PEACH_VIDA?.estadoVoz?.()); await A.pose('presumir', 1.5); };
   X.banarlo = async (A) => { A.di(al(['¡Tállame bien! Sobre todo atrás de las orejas.', '¡Al agua, pato! Digo, mono.'])); await A.espera(0.5); window.PEACH_VIDA?.banar(); };
   X.tienda = async (A) => { A.di(al(['¡Vamos a la tiendita!', '¡El refri es mi tiendita! ¿Qué compramos?'])); await A.espera(0.3); window.PEACH_VIDA?.tienda('comida'); };
   X.juegos = async (A) => { A.di('¡Elige un juego! Yo te echo porras.'); await A.espera(0.4); window.JUEGOS?.abrir(); };

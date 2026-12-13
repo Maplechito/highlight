@@ -167,7 +167,7 @@
       espera: (seg) => espera(seg, mi), hasta: (cond, max) => hasta(cond, max, mi),
       ir: (v) => ir(v, mi), irA: (n) => ir(n, mi),
       pose: (p, dur) => posa(p, dur, mi), poseYa: (p, dur) => { posa(p, dur, mi); },
-      di: (t) => { if (vivo()) di(t); }, s: (n, op) => { if (vivo()) s(n, op); },
+      di: (t, voz) => { if (vivo()) di(t, undefined, voz); }, s: (n, op) => { if (vivo()) s(n, op); },
       fx: (t, n, d, op) => { if (vivo()) fx(t, n, d, op); }, o: (k, v) => { if (vivo()) cambiaEst(k, String(v)); },
       an: (o, n, dur) => { if (vivo()) anims[o] = { n, t0: M.t, dur: dur || 1 }; }, cam: (e, dur, op) => { if (vivo()) M.efecto(e, dur, op); },
       item: (i) => { if (vivo()) ponItem(i); }, cosa: (n) => cosas[n] || { x: W / 2, y: SUELO - 20, w: 10, h: 10 },

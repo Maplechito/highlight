@@ -1,5 +1,5 @@
 // Guarda la app en el celular para que abra sin internet. El modelo de IA lo guarda aparte la libreria.
-const V = 'hl-v7';
+const V = 'hl-v8';
 const BASE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'lib/wllama.js', 'lib/wllama.wasm', 'lib/jspdf.js', 'docs.js', 'voz.js', 'llamar.js', 'plantillas.json', 'word.js', 'sonidos.js', 'epico.js', 'estilo.css', 'monito.html', 'peach-frases.js', 'peach-ordenes.js', 'peach-mundo.js', 'peach-cuartos.js', 'peach-funciones.js', 'peach-lugares.js', 'peach-mundo3d.js', 'peach-historia.js', 'peach-hist-1.js', 'peach-hist-2.js', 'peach-hist-3.js', 'peach-hist-extra.js', 'peach-cuartos2.js', 'peach-vida.js', 'peach-animo.js', 'peach-juegos.js', 'peach-ajedrez.js', 'voz/lista.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(async c => { for (const f of BASE) if (!await c.match(f)) await c.add(f); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('hl-') && k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(V);
     const guardado = await c.match(e.request, { ignoreSearch: true });
     // lo pesado, ya guardado, nunca se vuelve a bajar (no gasta datos)
-    if (guardado && /\/(lib\/|icono-)/.test(u.pathname)) return aislar(guardado);
+    if (guardado && /\/(lib\/|icono-|voz\/.*\.mp3$)/.test(u.pathname)) return aislar(guardado);
     const red = fetch(u.href, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(u.origin + u.pathname, r.clone()); return r; });
     // la app se pide primero a internet (para que sus partes cambien juntas); sin red sale del celular
     if (!guardado) return aislar(await red);

@@ -351,8 +351,18 @@ function conElCelular(texto, alAcabar) {
 // para los juegos y el ajedrez: que Peach también hable ahí (sin globo en el cuarto)
 // hasta cuándo sigue sonando la voz de Peach (para que el ajedrez lo deje terminar sus frases)
 var vozFin = 0; window.peachVozHasta = () => vozFin;
-window.vozPeach = (texto) => { if (!texto) return; texto = String(texto); callar(); audio(); vozFin = performance.now() + 900 + texto.length * 70; const f = LISTA[texto]; if (!f) return conElCelular(conNombre(texto)); const turno = turnoVoz;
-  fetch('voz/' + f).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(son => { if (turno !== turnoVoz || ac.state !== 'running') throw 0; const fu = ac.createBufferSource(); fu.buffer = son; fu.connect(LUGAR.voz(ac)); fuente = fu; fu.onended = () => { if (fuente === fu) { fuente = null; vozFin = performance.now(); } }; vozFin = performance.now() + son.duration * 1000 + 150; fu.start(); }).catch(() => { if (turno === turnoVoz) conElCelular(conNombre(texto)); }); };
+window.vozPeach = async (texto, voz) => {
+  if (!texto) return; texto = String(texto); callar(); const turno = turnoVoz;
+  vozFin = performance.now() + 12000;   // mientras carga el audio, cuenta como que está hablando (así nadie lo interrumpe)
+  try {
+    if (!(await audioListo())) throw 0;
+    const son = await sonido(texto, conNombre(texto), null, voz);
+    if (turno !== turnoVoz) return;
+    const fu = ac.createBufferSource(); fu.buffer = son; fu.connect(LUGAR.voz(ac)); fuente = fu;
+    fu.onended = () => { if (fuente === fu) { fuente = null; vozFin = performance.now(); } };
+    vozFin = performance.now() + son.duration * 1000 + 150; fu.start();
+  } catch { if (turno === turnoVoz) { vozFin = performance.now() + 600 + texto.length * 55; conElCelular(conNombre(texto)); } }
+};
 window.callarPeach = () => callar();
 let dichos = [], sordo = 0;
 // ¿lo que oyó el micrófono es su propia voz? (eso la ponía en bucle)
@@ -367,7 +377,7 @@ function ponerNombre(n) {
   n = String(n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30); if (n.length < 2) return false;
   NOMBRE = n.charAt(0).toUpperCase() + n.slice(1); try { localStorage.setItem('peach-nombre', NOMBRE); } catch (e) {}
   clearInterval(insiste); $('nombre').classList.remove('on'); compu({ nombre: NOMBRE }).catch(() => {});
-  limpiar(); mono.saludo = 3; di(`¡Mucho gusto, ${NOMBRE}! Ya no se me olvida 🐵💛`); return true;
+  limpiar(); mono.saludo = 3; di('¡Mucho gusto, humano! Ya no se me olvida 🐵💛'); return true;
 }
 function pedirNombre() {
   if (NOMBRE || $('nombre').classList.contains('on') || !$('elegir').hidden || window.HISTORIA_ON) return;   // primero que llegue Peach
@@ -375,25 +385,44 @@ function pedirNombre() {
   clearInterval(insiste); insiste = setInterval(() => { if (NOMBRE) return clearInterval(insiste); limpiar(); mono.saludo = 2; di(al(['Oye, todavía no me dices tu nombre 🙈', '¿Cómo te llamas? Escríbelo abajito 👇', 'Sin tu nombre no sé cómo decirte… ¿cómo te llamas?'])); }, 15000);
   setTimeout(() => $('nombre').querySelector('input').focus(), 300);
 }
-async function di(texto, audio64) {
+// 🔊 voz de Peach: siempre la grabada (o la que manda la compu con la misma voz). Los audios se guardan ya listos para no volver a bajarlos.
+const sonidosVoz = new Map();
+function cargaVoz(archivo) {
+  if (sonidosVoz.has(archivo)) return sonidosVoz.get(archivo);
+  const p = fetch('voz/' + archivo).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b));
+  sonidosVoz.set(archivo, p); p.catch(() => sonidosVoz.delete(archivo));
+  if (sonidosVoz.size > 150) sonidosVoz.delete(sonidosVoz.keys().next().value);
+  return p;
+}
+// el celular no deja sonar nada hasta que lo tocas: espera a que el audio prenda en vez de rendirse
+async function audioListo() {
+  audio(); if (!ac) return false; if (ac.state === 'running') return true;
+  try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1500))]); } catch { /* nada */ }
+  return ac.state === 'running';
+}
+// lo que no se pudo decir porque el audio seguía apagado: se dice al primer toque
+let pendiente = null;
+async function sonido(original, texto, audio64, voz) {
+  if (audio64) return ac.decodeAudioData(Uint8Array.from(atob(audio64), c => c.charCodeAt(0)).buffer);
+  const f = LISTA[voz] || LISTA[original] || LISTA[texto];   // la grabación dice «humano» aunque el globo diga tu nombre
+  if (f) return cargaVoz(f);
+  const r = await compu({ voz: texto }, 9000);   // frase nueva: la compu la dice con la misma voz
+  if (!r?.audio) throw 0; return ac.decodeAudioData(Uint8Array.from(atob(r.audio), c => c.charCodeAt(0)).buffer);
+}
+async function di(texto, audio64, voz) {
   if (!texto || window.HISTORIA_ON || otraPantalla()) return; const original = String(texto); texto = conNombre(texto);
   dichos.push({ texto: llano(texto), t: reloj }); dichos = dichos.slice(-4);
   animo(texto); mono.emoHasta = reloj + Math.max(3, texto.length * 0.08 + 1);
-  apunta(texto); callar(); const turno = turnoVoz;
+  apunta(texto); callar(); const turno = turnoVoz; pendiente = null;
   finHabla = reloj + Math.max(1.4, texto.length * 0.08);
   try {
-    audio();
-    let datos;
-    if (audio64) datos = Uint8Array.from(atob(audio64), c => c.charCodeAt(0)).buffer;
-    else if (LISTA[original] || LISTA[texto]) datos = await (await fetch('voz/' + (LISTA[original] || LISTA[texto]))).arrayBuffer();   // la grabación dice «humano» aunque el globo diga tu nombre
-    else throw 0;
-    const sonido = await ac.decodeAudioData(datos);
+    if (!(await audioListo())) { if (turno === turnoVoz) { pendiente = { texto: original, audio64, voz, t: performance.now() }; finHabla = 0; const av = document.getElementById('aviso'); if (av) av.textContent = '👆 Toca la pantalla para que Peach hable'; } return; }
+    const son = await sonido(original, texto, audio64, voz);
     if (turno !== turnoVoz) return;
-    if (ac.state !== 'running') throw 0;
     oreja = ac.createAnalyser(); oreja.fftSize = 256;
-    fuente = ac.createBufferSource(); fuente.buffer = sonido; fuente.connect(oreja); oreja.connect(LUGAR.voz(ac));
+    fuente = ac.createBufferSource(); fuente.buffer = son; fuente.connect(oreja); oreja.connect(LUGAR.voz(ac));
     fuente.onended = () => { if (turno === turnoVoz) { fuente = null; finHabla = 0; } };
-    finHabla = reloj + sonido.duration + 0.3; fuente.start();
+    finHabla = reloj + son.duration + 0.3; fuente.start();
   } catch { if (turno === turnoVoz) conElCelular(texto); }
 }
 // si llegó desde Highlight, "volver" regresa al chat donde estaba
@@ -646,6 +675,8 @@ addEventListener('pointerdown', e => {
   ultimoTrato = reloj;
   if (!saludado && e.target !== $('mic')) { saludado = true; hacer('saluda'); ubicar(); }
   saludado = true;
+  // lo que quiso decir antes de que lo tocaras, lo dice ahora
+  if (pendiente) { const p = pendiente; pendiente = null; pintaOido(); if (performance.now() - p.t < 30000) setTimeout(() => { if (!hablando() && !pendiente) di(p.texto, p.audio64, p.voz); }, 250); }
 }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mono.baile = 0; parar(); dejarDeOir(); callar(); } else if (quiereOir) escuchar(); });
 
@@ -851,6 +882,6 @@ $('historia').onclick = () => { audio(); window.HIST && window.HIST.abrir(); };
 window.addEventListener('historia-cerrada', () => {
   try { const n = localStorage.getItem('peach-nombre'); if (n && !NOMBRE) { NOMBRE = n; compu({ nombre: NOMBRE }).catch(() => {}); } } catch { /* nada */ }
   try { LUGAR.sonidos && LUGAR.sonidos(); } catch { /* nada */ }
-  if (NOMBRE && mio) { limpiar(); mono.saludo = 3; di(`¡${NOMBRE}! Ya regresaste 🐵💛`); }
+  if (NOMBRE && mio) { limpiar(); mono.saludo = 3; di('¡Humano! Ya regresaste 🐵💛'); }
 });
 </script></body></html>

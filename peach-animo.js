@@ -18,7 +18,12 @@
   const PERDONA = ['Bueno… te perdono. Pero no me digas así, ¿sí?', 'Snif… está bien. Ya se me pasó. Abrazo.'];
   const SEPASA = ['Snif… ya se me pasó. Pero no me vuelvas a decir así.', 'Bueno… ya estoy mejor.'];
   const VOLVISTE = ['¡Volviste! Te extrañé.', '¡Hola otra vez!', '¡Ya regresaste! ¿Qué hacemos ahora?'];
-  const FRASES = [...LLORA, ...ESCONDE, ...PERDONA, ...SEPASA, ...VOLVISTE];
+  // 🕐 la hora en voz grabada (redondeada): el globo enseña la hora exacta
+  const fraseHora = (h, forma) => { const h12 = h % 12 || 12, parte = h < 12 ? 'de la mañana' : h < 19 ? 'de la tarde' : 'de la noche', una = h12 === 1;
+    return forma === 0 ? `${una ? 'Es la una' : 'Son las ' + h12} ${parte}, humano.` : forma === 1 ? `${una ? 'Es la una y media' : 'Son las ' + h12 + ' y media'} ${parte}, humano.` : `${una ? 'Ya casi es la una' : 'Ya casi son las ' + h12} ${parte}, humano.`; };
+  window.PEACH_HORA = () => { const d = new Date(); let h = d.getHours(); const m = d.getMinutes(), forma = m < 15 ? 0 : m < 45 ? 1 : 2; if (forma === 2) h = (h + 1) % 24; return fraseHora(h, forma); };
+  const HORAS = []; for (let h = 0; h < 24; h++) for (let f = 0; f < 3; f++) HORAS.push(fraseHora(h, f));
+  const FRASES = [...LLORA, ...ESCONDE, ...PERDONA, ...SEPASA, ...VOLVISTE, ...HORAS, '¡Mucho gusto, humano! Ya no se me olvida 🐵💛', '¡Humano! Ya regresaste 🐵💛'];
 
   let enfado = 0, modo = '', ternura = 0, cache = null, cacheT = 0;
   const ahora = () => performance.now();
