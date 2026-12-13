@@ -35,6 +35,7 @@
   #mighty.desatado .mgCadenas svg{animation:mgCae 1.4s cubic-bezier(.5,0,.9,.5) forwards}
   @keyframes mgCae{to{transform:translateY(120vh) rotate(38deg);opacity:0}}
   .mgCapa{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;min-height:0}
+  .mgImg{margin:10px 0 4px}.mgImg img{display:block;width:100%;max-width:440px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.mgImg figcaption{font-size:12.5px;margin-top:4px}.mgImg a{color:#ffd2a6}.mgAud{width:100%;max-width:440px;margin:8px 0}.mgErr{color:#fca5a5;font-size:13px}
   .mgTop{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 6px}
   .mgTop>*{flex:none}.mgTop .mgEstado{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:420px){.mgTop{gap:6px;padding-left:10px;padding-right:10px}.mgTitulo{font-size:19px!important;letter-spacing:.08em!important}.mgTop .mgEstado{font-size:10px;padding:3px 7px}}
@@ -519,8 +520,9 @@
     sfx('llega'); listoChat(); abajo();
   }
   function acciones(txt, botones = []) {
-    const extra = (botones || []).map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre || 'Abrir')}</a>`).join('');
-    return `<div class="mgAcc" data-txt="${esc(txt.slice(0, 6000))}"><button data-a="copiar">📋 Copiar</button><button data-a="voz">🔊 Escuchar</button><button data-a="pdf">📄 Hazlo PDF</button><button data-a="fondo">🔥 Más a fondo</button>${extra}</div>`;
+    const media = (botones || []).filter((a) => a && a.tipo).map((a) => a.tipo === 'imagen' && /^\/descargas\/[a-f0-9]{32}\/[\w.-]+$/.test(a.url) ? `<figure class="mgImg"><a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="${esc(a.nombre || 'imagen')}" loading="lazy"></a><figcaption><a href="${esc(a.url)}?bajar=1" download>⬇️ Descargar</a></figcaption></figure>` : a.tipo === 'audio' && /^\/descargas\//.test(a.url) ? `<audio class="mgAud" controls preload="none" src="${esc(a.url)}"></audio>` : a.tipo === 'error' ? `<p class="mgErr">${esc(a.nombre)}</p>` : '').join('');
+    const extra = (botones || []).filter((a) => a && !a.tipo).map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre || 'Abrir')}</a>`).join('');
+    return media + `<div class="mgAcc" data-txt="${esc(txt.slice(0, 6000))}"><button data-a="copiar">📋 Copiar</button><button data-a="voz">🔊 Escuchar</button><button data-a="pdf">📄 Hazlo PDF</button><button data-a="fondo">🔥 Más a fondo</button>${extra}</div>`;
   }
   let audioMsg = null;
   hilo.addEventListener('click', async (ev) => {
