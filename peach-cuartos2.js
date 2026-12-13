@@ -228,10 +228,131 @@
     tic() {}, alEntrar() {},
   };
 
-  Object.assign(C, { cocina, bano, arcade, musica });
+  // ======================= 🛏️ RECÁMARA (nueva) =======================
+  const recamara = {
+    id: 'recamara', nombre: 'Recámara', emoji: '🛏️', tema: 'cuarto', amb: 'cuarto', pelota: 'peluche', interior: true, sombra: 'rgba(60,40,90,.3)', paso: 'paso',
+    estado0: { luz: 1, cortinas: 1, tendida: 1, estrellas: 0 },
+    lay(W, H, S) { const al = min(S - 6, 150); return { al, zoc: S - 24, cx: round(W * 0.73), bw: 46, ax: 15, lx: round(W * 0.47), vx: round(W * 0.3), vy: round(S - al * 0.66), ry: round(S - al * 0.47) }; },
+    cosas: (Y, S, W) => ({
+      cama: { x: Y.cx, y: S - 18, w: 46, h: 18 }, lampara: { x: Y.lx, y: S - 28, w: 12, h: 28 }, ventana: { x: Y.vx, y: Y.vy, w: 30, h: 26 },
+      armario: { x: Y.ax, y: S - 54, w: 28, h: 54 }, repisa: { x: Y.cx, y: Y.ry, w: 30, h: 10 }, alfombra: { x: round(W * 0.45), y: S + 2, w: 40, h: 6 },
+      reloj: { x: Y.lx, y: Y.vy - 4, w: 10, h: 10 },
+    }),
+    toca: { cama: 'rec_dormir', lampara: 'rec_luz', ventana: 'rec_ventana', armario: 'rec_armario', repisa: 'rec_leer', alfombra: 'rec_estrellas', reloj: 'coc_hora' },
+    fondo(d, W, H, S, est, Y) {
+      R(d, 0, 0, W, Y.zoc, '#ece6ff');
+      for (let y = 4; y < Y.zoc - 30; y += 10) for (let x = ((y / 10) % 2) * 5 + 2; x < W; x += 10) { R(d, x, y, 1, 3, '#d9cff7'); R(d, x - 1, y + 1, 3, 1, '#d9cff7'); } // papel tapiz de estrellitas
+      R(d, 0, Y.zoc - 30, W, 30, '#c9b8f2'); for (let x = 3; x < W; x += 9) R(d, x, Y.zoc - 27, 1, 25, '#b7a3ea'); R(d, 0, Y.zoc - 31, W, 2, '#8f74d6'); R(d, 0, Y.zoc - 2, W, 2, '#6b4f9e');
+      // piso de duela
+      for (let y = Y.zoc, f = 0; y < H; y += 4, f++) { R(d, 0, y, W, 4, f % 2 ? '#b97a4a' : '#c98a55'); for (let x = (f * 13) % 26; x < W; x += 26) R(d, x, y, 1, 4, '#8a5a35'); }
+      // tapete redondo
+      E(d, W * 0.45, S + 3, 20, 4.5, '#ff9fc9'); E(d, W * 0.45, S + 3, 16, 3.4, '#ffd0e6'); E(d, W * 0.45, S + 3, 10, 2, '#ff9fc9');
+      // guirnalda de foquitos
+      for (let x = 0; x < W; x += 2) R(d, x, 6 + round(sin(x / 9) * 2.5), 1, 1, '#3b2314');
+      // póster del plátano y cuadrito
+      const px = round(W * 0.56); R(d, px - 1, Y.vy - 13, 16, 20, K); R(d, px, Y.vy - 12, 14, 18, '#fff3a8'); pon(d, ITEMS.platano, px + 3, Y.vy - 8); R(d, px + 1, Y.vy + 3, 12, 2, '#ff8a3d');
+      R(d, 4, Y.vy - 22, 12, 10, K); R(d, 5, Y.vy - 21, 10, 8, '#9fdcff'); R(d, 5, Y.vy - 16, 10, 3, '#8fd17a'); E(d, 12, Y.vy - 19, 1.5, 1.5, '#ffe066');
+      // repisa con libros, trofeo y planta
+      const rx = Y.cx - 15; R(d, rx, Y.ry + 7, 30, 2, '#8a5a35'); R(d, rx + 2, Y.ry + 9, 2, 3, '#8a5a35'); R(d, rx + 26, Y.ry + 9, 2, 3, '#8a5a35');
+      [['#e8473b', 8], ['#3b6cff', 7], ['#3fbf5a', 9], ['#ffd23f', 6]].forEach(([c0, h], i) => R(d, rx + 2 + i * 3, Y.ry + 7 - h, 3, h, c0));
+      pon(d, ITEMS.trofeo, rx + 15, Y.ry - 2); R(d, rx + 24, Y.ry + 3, 4, 4, '#d9622b'); for (let i = 0; i < 4; i++) L(d, rx + 26, Y.ry + 3, rx + 23 + i * 2, Y.ry - 2 - (i % 2) * 2, '#3fa857');
+    },
+    cielo() {},
+    vivo(g, W, H, S, est, c, Y) {
+      const t = c.t, noche = M.fuerza('noche');
+      // foquitos de la guirnalda
+      for (let i = 0, x = 4; x < W; x += 9, i++) { const y = 8 + round(sin(x / 9) * 2.5), on = sin(t * 2 + i) > -0.3; R(g, x, y, 2, 2, on ? NEON[i % 6] : '#6b5a80'); if (on && est.luz === 0) M.luz(x + 1, y + 1, 4, NEON[i % 6], 0.35); }
+      // ventana con el cielo de verdad (día o noche) y cortinas
+      const vx = Y.vx - 15, vy = Y.vy - 13; R(g, vx - 2, vy - 2, 34, 30, K);
+      const cielo = noche > 0.5 ? '#1d2a5a' : '#8fd3ff'; R(g, vx, vy, 30, 26, cielo);
+      if (noche > 0.5) { semilla(4); for (let i = 0; i < 8; i++) R(g, vx + azI(28), vy + azI(18), 1, 1, sin(t * 3 + i) > 0 ? '#ffffff' : '#9fb3ff'); E(g, vx + 22, vy + 6, 3, 3, '#fff7c2'); E(g, vx + 23, vy + 5, 2.5, 2.5, cielo); }
+      else { E(g, vx + 23, vy + 6, 3.5, 3.5, '#ffe066'); E(g, vx + 8 + (t * 2) % 20, vy + 8, 4, 2, '#ffffff'); }
+      R(g, vx, vy + 19, 30, 7, noche > 0.5 ? '#26402a' : '#8fd17a'); R(g, vx + 14, vy, 2, 26, K); R(g, vx, vy + 12, 30, 2, K); R(g, vx - 3, vy + 26, 36, 3, '#8a5a35');
+      const ab = est.cortinas ? 1 : 0, cw = ab ? 6 : 16; R(g, vx - 4, vy - 5, 38, 2, '#5a6472');
+      for (const lado of [0, 1]) { const x0 = lado ? vx + 34 - cw : vx - 4; R(g, x0, vy - 3, cw, 31, '#a77bff'); for (let x = x0 + 1; x < x0 + cw; x += 3) R(g, x, vy - 3, 1, 31, '#8f62e6'); }
+      // armario (se abre)
+      const ax = Y.ax - 14, ar = an(c, 'armario'), abre = ar ? sin(min(1, ar.u) * PI) : 0;
+      R(g, ax, S - 54, 28, 54, K); R(g, ax + 1, S - 53, 26, 52, '#a8723f'); R(g, ax + 1, S - 53, 26, 4, '#8a5a35');
+      if (abre > 0.2) { R(g, ax + 2, S - 48, 24, 46, '#5e3b1c'); L(g, ax + 3, S - 44, ax + 25, S - 44, '#9aa3ad'); [['#e8473b', 4], ['#3b6cff', 10], ['#ffd23f', 16], ['#3fbf5a', 21]].forEach(([c0, x]) => { R(g, ax + x, S - 44, 4, 14, c0); R(g, ax + x - 1, S - 44, 6, 3, c0); }); R(g, ax + 4, S - 24, 20, 3, '#ff9fc9'); }
+      else { R(g, ax + 2, S - 48, 11, 44, '#c98a4a'); R(g, ax + 15, S - 48, 11, 44, '#c98a4a'); R(g, ax + 11, S - 28, 1, 4, '#ffd23f'); R(g, ax + 16, S - 28, 1, 4, '#ffd23f'); R(g, ax + 4, S - 45, 7, 10, '#b57a45'); R(g, ax + 17, S - 45, 7, 10, '#b57a45'); }
+      R(g, ax + 2, S - 2, 3, 2, '#5e3b1c'); R(g, ax + 23, S - 2, 3, 2, '#5e3b1c');
+      // buró con lámpara
+      const lx = Y.lx; R(g, lx - 7, S - 12, 14, 12, '#8a5a35'); R(g, lx - 6, S - 11, 12, 5, '#a8723f'); R(g, lx - 1, S - 9, 2, 1, '#ffd23f');
+      R(g, lx - 1, S - 22, 2, 10, '#5a6472'); R(g, lx - 5, S - 28, 10, 6, est.luz ? '#fff3a8' : '#d9c98a'); R(g, lx - 6, S - 23, 12, 1, '#c9a227');
+      if (est.luz) M.luz(lx, S - 24, 26, '#ffe9a0', 0.5);
+      reloj(g, Y.lx, Y.vy - 4, t);
+      // cama
+      const bx = Y.cx - 23; R(g, bx - 4, S - 30, 6, 30, '#7a4a28'); R(g, bx - 3, S - 29, 4, 28, '#a8723f'); E(g, bx - 1, S - 31, 3, 2, '#7a4a28'); // cabecera (a la izquierda: Peach se acuesta con la cabeza hacia allá)
+      R(g, bx, S - 4, 3, 4, '#7a4a28'); R(g, bx + 38, S - 4, 3, 4, '#7a4a28');
+      R(g, bx, S - 14, 42, 10, '#7a4a28'); R(g, bx + 1, S - 16, 40, 4, '#ffffff'); // colchón
+      R(g, bx + 2, S - 20, 10, 5, '#ffffff'); R(g, bx + 2, S - 20, 10, 1, '#e6e9ee'); // almohada
+      if (!c.mono.enCama) {
+        if (est.tendida) { R(g, bx + 12, S - 15, 29, 9, '#5b86e6'); R(g, bx + 12, S - 15, 29, 2, '#88abf3'); for (let x = bx + 15; x < bx + 39; x += 6) R(g, x, S - 11, 2, 2, '#ffe14d'); }
+        else { R(g, bx + 14, S - 16, 18, 8, '#5b86e6'); R(g, bx + 26, S - 13, 14, 6, '#4a73d1'); R(g, bx + 16, S - 16, 6, 2, '#88abf3'); }
+        pon(g, ITEMS.osito, bx + 30, S - 25);
+      }
+      // estrellitas en el techo (proyector)
+      if (est.estrellas) { semilla(21); for (let i = 0; i < 26; i++) { const x = azI(W), y = azI(round(Y.zoc * 0.7)); if (sin(t * 2 + i) > -0.4) { R(g, x, y, 1, 1, '#fff7c2'); if (i % 4 === 0) { R(g, x - 1, y, 3, 1, '#fff7c2'); R(g, x, y - 1, 1, 3, '#fff7c2'); } } } }
+    },
+    frente(g, W, H, S, est, c, Y) {
+      if (!c.mono.enCama) return;
+      const bx = Y.cx - 23; R(g, bx + 13, S - 19, 28, 12, '#5b86e6'); R(g, bx + 13, S - 19, 28, 2, '#88abf3'); for (let x = bx + 16; x < bx + 39; x += 6) R(g, x, S - 14, 2, 2, '#ffe14d'); R(g, bx + 13, S - 8, 28, 2, '#4a73d1');
+    },
+    luz(W, H, S, est) { const n = M.fuerza('noche'); return est.luz ? [0.28 * n, '#1a2050'] : [0.55, '#0a1030']; },
+    tic() {}, alEntrar() {},
+  };
+
+  // ---------- más decoración para los cuartos nuevos ----------
+  const extra = (cuarto, fn) => { const f0 = cuarto.fondo; cuarto.fondo = (d, W, H, S, est, Y) => { f0(d, W, H, S, est, Y); fn(d, W, H, S, est, Y); }; };
+  const extraVivo = (cuarto, fn) => { const f0 = cuarto.vivo; cuarto.vivo = (g, W, H, S, est, c, Y) => { fn(g, W, H, S, est, c, Y); f0(g, W, H, S, est, c, Y); }; };
+  extra(cocina, (d, W, H, S, est, Y) => {
+    R(d, 0, 0, W, 3, '#c98a4a'); R(d, 0, 3, W, 1, '#e0b07a'); // moldura del techo
+    for (let x = 6; x < W; x += 16) { R(d, x, 4, 6, 2, '#ff7f8f'); R(d, x + 6, 4, 6, 2, '#ffffff'); } // banderitas
+    // racimo de plátanos colgado y repisa de platos
+    const rx = round(W * 0.86); L(d, rx, 4, rx, 12, '#8a5a35'); for (let i = 0; i < 4; i++) pon(d, ITEMS.platano, rx - 6 + i * 2, 12 + (i % 2) * 2);
+    const px = round(W * 0.15); R(d, px - 10, Y.vy - 8, 22, 2, '#8a5a35'); for (let i = 0; i < 3; i++) { E(d, px - 5 + i * 7, Y.vy - 13, 3.5, 3.5, '#ffffff'); E(d, px - 5 + i * 7, Y.vy - 13, 2, 2, ['#3b6cff', '#e8473b', '#3fbf5a'][i]); }
+    // plantita arriba del refri y zoclo
+    R(d, Y.rx - 4, S - 59, 7, 5, '#d9622b'); for (let i = 0; i < 4; i++) L(d, Y.rx - 1, S - 59, Y.rx - 5 + i * 3, S - 65 - (i % 2) * 2, '#3fa857');
+    R(d, 0, Y.zoc - 2, W, 2, '#a8723f');
+  });
+  extraVivo(cocina, (g, W, H, S, est, c, Y) => { // lámparas colgantes que se mecen
+    for (const x of [round(W * 0.42), round(W * 0.66)]) { const dx = round(sin(c.t * 1.3 + x) * 1); L(g, x, 0, x + dx, 14, '#3b2314'); R(g, x + dx - 5, 14, 10, 5, '#ff8a3d'); R(g, x + dx - 6, 18, 12, 1, '#c45f1f'); R(g, x + dx - 2, 19, 4, 2, '#fff3a8'); M.luz(x + dx, 22, 14, '#ffe9a0', 0.3); }
+  });
+  extra(bano, (d, W, H, S, est, Y) => {
+    // cenefa de azulejos y repisa con botes
+    for (let x = 0; x < W; x += 4) R(d, x, round(Y.ey + 26), 4, 2, (x / 4) % 2 ? '#4fb6ff' : '#ffffff');
+    const sx = round(W * 0.6) - 12; R(d, sx, round(Y.ey - 20), 24, 2, '#ffffff'); [['#ff9fc9', 6], ['#7cff6b', 5], ['#ffd23f', 7], ['#9fe3ff', 5]].forEach(([c0, h], i) => { R(d, sx + 2 + i * 6, round(Y.ey - 20) - h, 4, h, c0); R(d, sx + 3 + i * 6, round(Y.ey - 21) - h, 2, 1, '#ffffff'); });
+    // cortina de la regadera
+    const tx = Y.tx - 22; R(d, tx, 6, 44, 1, '#9aa3ad'); for (let x = tx; x < tx + 10; x += 2) R(d, x, 7, 2, round(Y.ey + 24), x % 4 ? '#ffd0e6' : '#ff9fc9');
+    // planta colgante
+    const hx = round(W * 0.9); L(d, hx, 0, hx, 10, '#8a5a35'); E(d, hx, 12, 4, 2.5, '#d9622b'); for (let i = 0; i < 5; i++) L(d, hx - 3 + i * 1.5, 12, hx - 6 + i * 3, 20 + (i % 2) * 3, '#3fa857');
+  });
+  extraVivo(bano, (g, W, H, S, est, c, Y) => { if (window.PEACH_VIDA?.v?.limpieza < 25 && random() < 0.05) M.fx('polvo', 1, c.peach.x, c.peach.cabeza); });
+  extra(arcade, (d, W, H, S, est, Y) => {
+    // pósters pixel en la pared y tira de neón arriba
+    const p = (x, y, c0, dibu) => { R(d, x - 1, y - 1, 16, 20, '#ff4fd8'); R(d, x, y, 14, 18, '#0b0818'); dibu(x, y, c0); };
+    p(round(W * 0.66), Y.ly + 2, '#3ef0ff', (x, y) => { R(d, x + 3, y + 4, 8, 6, '#7cff6b'); R(d, x + 2, y + 10, 10, 2, '#7cff6b'); R(d, x + 5, y + 6, 1, 1, '#000'); R(d, x + 8, y + 6, 1, 1, '#000'); letras(d, 'GG', x + 2, y + 13, '#ffe14d'); });
+    p(round(W * 0.14), Y.ly - 4, '#ffe14d', (x, y) => { E(d, x + 7, y + 8, 4, 4, '#ffe14d'); R(d, x + 7, y + 6, 4, 3, '#0b0818'); for (let i = 0; i < 3; i++) R(d, x + 3 + i * 4, y + 14, 2, 2, '#ffffff'); });
+    R(d, 0, 2, W, 1, '#3ef0ff'); R(d, 0, 3, W, 1, 'rgba(62,240,255,.35)');
+    // alfombra de colores
+    for (let x = 0; x < W; x += 6) R(d, x, S + 1, 6, 3, NEON[(x / 6) % 6]);
+  });
+  extra(musica, (d, W, H, S, est, Y) => {
+    // letrero ON AIR, repisa de discos y una planta
+    const ox = round(W * 0.5) - 13; R(d, ox, Y.ey + 4, 26, 9, '#3a0d16'); letras(d, 'ONAIR', ox + 3, Y.ey + 6, '#ff4f6a');
+    const rx = round(W * 0.16); R(d, rx - 10, Y.ey - 2, 22, 2, '#7a5230'); for (let i = 0; i < 6; i++) R(d, rx - 9 + i * 3, Y.ey - 12, 2, 10, NEON[i]);
+    R(d, W - 26, S - 10, 6, 10, '#d9622b'); for (let i = 0; i < 5; i++) L(d, W - 23, S - 10, W - 28 + i * 2.5, S - 20 - (i % 2) * 4, '#3fa857');
+  });
+  extraVivo(musica, (g, W, H, S, est, c, Y) => { // reflectores del techo
+    for (const [x, k] of [[W * 0.22, 0], [W * 0.78, 1]]) { R(g, round(x) - 3, 0, 6, 4, '#2d2d36'); if (est.disco || est.luces) { g.globalAlpha = 0.12; for (let i = 0; i < 16; i++) { const a = (k ? -1 : 1) * (0.35 + sin(c.t * 0.8 + k) * 0.25); R(g, round(x + i * a * 4) - i, 4 + i * 4, i * 2 + 2, 4, NEON[(k * 3 + 1) % 6]); } g.globalAlpha = 1; } }
+  });
+
+  Object.assign(C, { recamara, cocina, bano, arcade, musica });
 
   // ======================= qué dice y qué hace en cada cuarto =======================
   Object.assign(P.LUGARES, {
+    recamara: { nombre: 'tu recámara', corto: 'Recámara', emoji: '🛏️', re: '(tu|su|mi) (cuarto|recamara|habitacion)(?! de juguetes)|recamara|habitacion|a tu cama|a la cama',
+      hola: ['¡Mi recámara! Aquí sueño con plátanos.', 'Mi cuarto favorito para descansar.'], ocio: ['rec_leer', 'rec_ventana', 'rec_peluche'] },
     cocina: { nombre: 'la cocina', corto: 'Cocina', emoji: '🍳', re: 'cocina|a comer|tengo hambre|algo de comer|desayun|almorz|cenar|merendar',
       hola: ['¡La cocina! Mi lugar favorito cuando tengo hambre.', 'Huele rico aquí… ¿qué cocinamos?'], ocio: ['coc_oler', 'coc_refri', 'coc_platano', 'coc_hora'] },
     bano: { nombre: 'el baño', corto: 'Baño', emoji: '🛁', re: '\\bbano\\b|al bano|banarte|banate',
@@ -296,12 +417,31 @@
     ['mus_disco', '🪩', 'Fiesta disco', 'disco|fiesta', 'ir:0.5|o:disco:1|m:baile|h:baila|e:6|o:disco:0|m:-', [-2, -6, 2]],
     ['mus_dj', '🎧', 'Ser DJ', '\\bdj\\b|mezcla|audifonos', 'ir:bocina|i:audifonos|o:disco:1|m:baile|p:tocar_teclas:3|d:¡DJ Peach en la casa!|e:3|o:disco:0|m:-|i:-', [0, -2, 0]],
   ];
-  P.ORDEN.push('cocina', 'bano', 'arcade', 'musica');
+  P.FUNCIONES.recamara = [
+    ['rec_dormir', '😴', 'Dormir en su cama', 'duerm|a dormir|a la cama|acuestate|metete a la cama|siesta|buenas noches|tengo sueno|vete a dormir', 'x:cama', [-2, 45, 4]],
+    ['rec_luz', '💡', 'Prender o apagar la lámpara', 'lampara|apaga (la )?luz|prende (la )?luz', 'ir:lampara|p:apuntar:0.6|o:luz:!|s:luz|d:¡Clic!', [0, 0, 0]],
+    ['rec_ventana', '🪟', 'Mirar por la ventana', 'ventana|que hay afuera|como esta el clima|asomate', 'x:ventana', [0, 0, 0]],
+    ['rec_cortinas', '🌘', 'Abrir o cerrar las cortinas', 'cortina', 'ir:ventana|p:alzar:1|o:cortinas:!|s:whoosh|d:¡Zas!', [0, 0, 0]],
+    ['rec_leer', '📖', 'Leer un cuento', '\\blee\\b|leer|libro|cuento', 'ir:repisa|p:alzar:0.7|i:libro|ir:alfombra|d:Había una vez un monito que vivía en un celular. ¡Y ese soy yo!/Shhh, estoy en la mejor parte.|p:leer:4|i:-', [0, 4, 1]],
+    ['rec_peluche', '🧸', 'Abrazar a su osito', 'osito|peluche|abraza', 'ir:cama|i:osito|p:abrazar:2.5|fx:corazones:6:cabeza|d:Este es el Señor Botones. Es mi mejor amigo de peluche.|i:-', [0, 2, 2]],
+    ['rec_tender', '🛏️', 'Tender la cama', 'tiende|tender|haz (la|tu) cama|arregla (la|tu) cama', 'ir:cama|p:barrer:2|o:tendida:1|fx:chispas:8:cama|s:acierto|d:¡Cama tendida! Quedó como de hotel.', [0, -2, 0]],
+    ['rec_armario', '🚪', 'Abrir el armario', 'armario|ropero|closet|ropa', 'ir:armario|an:armario:abre:2|s:abrir|p:pensar:1.5|d:Mucha ropa… y ningún plátano. Qué desperdicio.', [0, 0, 0]],
+    ['rec_estrellas', '⭐', 'Prender las estrellitas', 'estrellitas|proyector|estrellas del techo', 'ir:lampara|o:estrellas:!|o:luz:0|s:magia|d:¡Mira el techo! Parece el cielo de la llanura.', [0, 2, 1]],
+    ['rec_meditar', '🧘', 'Relajarse', 'relaja|medita|respira', 'ir:alfombra|p:meditar:4|fx:estrellas:5:cabeza|d:Inhala plátano… exhala cáscara.', [0, 8, 3]],
+  ];
+  P.FUNCIONES.bano.unshift(['ban_tu', '🧽', 'Bañarlo tú con jabón', 'banalo|bano yo|enjabona|tallalo|tu me banas|lo bano', 'ir:tina|x:banarlo', [0, 0, 0]]);
+  bano.toca.tina = 'ban_tu';
+  P.FUNCIONES.cocina.push(['coc_tienda', '🏪', 'Ir a la tiendita', 'tiendita|tienda|comprar', 'p:alzar:0.6|x:tienda', [0, 0, 0]]);
+  P.FUNCIONES.arcade.push(['arc_tienda', '🏪', 'Gastar monedas en la tiendita', 'tiendita|tienda|gastar', 'p:presumir:0.8|x:tienda', [0, 0, 0]]);
+  // Peach vive solo en los cuartos nuevos (y la cancha, que sí gustó)
+  P.ORDEN.splice(0, P.ORDEN.length, 'recamara', 'cocina', 'bano', 'arcade', 'musica', 'futbol');
 
   // ---------- especiales ----------
   const X = P.ESPECIALES;
   X.hora_coc = async (A) => { const d = new Date(); A.di(`Son las ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}. ${d.getHours() >= 13 && d.getHours() <= 15 ? '¡Hora de comer!' : d.getHours() >= 21 ? 'Ya casi es hora de dormir.' : 'Buena hora para un plátano.'}`); };
   X.chequeo = async (A) => { A.di(window.PEACH_VIDA ? window.PEACH_VIDA.estado() : 'Estoy al cien, humano.'); await A.pose('presumir', 1.5); };
+  X.banarlo = async (A) => { A.di(al(['¡Tállame bien! Sobre todo atrás de las orejas.', '¡Al agua, pato! Digo, mono.'])); await A.espera(0.5); window.PEACH_VIDA?.banar(); };
+  X.tienda = async (A) => { A.di('¡Vamos a la tiendita!'); await A.espera(0.3); window.PEACH_VIDA?.tienda('comida'); };
   X.juegos = async (A) => { A.di('¡Elige un juego! Yo te echo porras.'); await A.espera(0.4); window.JUEGOS?.abrir(); };
   X.ajedrez = async (A) => { A.di('¿Una partida? Te advierto que me sé como tres trucos.'); await A.espera(0.5); window.JUEGOS?.abrir('ajedrez'); };
   X.garra = async (A) => {

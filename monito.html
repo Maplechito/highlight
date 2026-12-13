@@ -298,7 +298,7 @@ const pose = () => anim?.d.pose(anim.t, Math.min(1, anim.t / anim.d.dur)) || {};
 function dibujaPeach() {
   if (!mio) return;
   const q = prepararPose(), { u } = mio, habla = hablando();
-  const k = Math.round(60 / Math.max(u.x1 - u.x0, u.y1 - u.y0) * ZOOM) / ZOOM;
+  const k = Math.round(36 / Math.max(u.x1 - u.x0, u.y1 - u.y0) * ZOOM) / ZOOM;   // Peach más chiquito: cabe mejor en los cuartos
   // derecho siempre; solo gira o se estira cuando la orden lo pide
   const po = pose();
   let alto = 0;
@@ -311,12 +311,13 @@ function dibujaPeach() {
   alto += (po.y || 0) + (mono.alto || 0);
   const cx = mono.x + (po.x || 0), pies = SUELO + 3 - alto, medio = (u.y1 - u.y0) * k / 2;
   const sx = po.sx ?? 1, sy = po.sy ?? 1, giro = mono.cargado ? Math.sin(reloj * 8) * 9 : po.r || 0;
-  if (!LUGAR.sinSombra()) elipse(cx, SUELO + 2, Math.max(8, 20 - alto / 3), 3, LUGAR.sombra());
+  if (!LUGAR.sinSombra()) elipse(cx, SUELO + 2, Math.max(6, 15 - alto / 3), 2.5, LUGAR.sombra());
   g.save(); g.translate(Math.round(cx * ZOOM) / ZOOM, Math.round(pies * ZOOM) / ZOOM); g.scale(sx, sy);
   g.translate(0, -medio); g.rotate(giro * Math.PI / 180); g.translate(0, medio);
   const x = Math.round(-q.cabeza * k * ZOOM) / ZOOM, y = Math.round(-u.y1 * k * ZOOM) / ZOOM;
   dibujado = { x, y, k, q, m: g.getTransform() };
   g.drawImage(capaCuerpo, x - MARGEN * k, y - MARGEN * k, capaCuerpo.width * k, capaCuerpo.height * k);
+  try { window.PEACH_VIDA?.sucio?.(g, x, y, k, u, q, reloj); } catch {}   // manchas y moscas si está sucio
   g.restore();
   mono.hx = cx; mono.hy = pies - (u.y1 - q.y0) * k * sy + 14;
 }
@@ -335,14 +336,19 @@ function nivelBoca() {
   return f > 0.14 ? 3 : f > 0.07 ? 2 : f > 0.025 ? 1 : 0;
 }
 function callar() { turnoVoz++; try { fuente?.stop(); } catch {} fuente = null; finHabla = 0; window.speechSynthesis?.cancel(); }
-function conElCelular(texto) {
-  if (!window.speechSynthesis) { finHabla = 0; return; }
-  const u = new SpeechSynthesisUtterance(texto.replace(/peach/gi, 'Pich').replace(/\p{Extended_Pictographic}/gu, ''));
-  const v = LUGAR.vozCel(); if (v) u.voice = v;
-  u.lang = v?.lang || 'es-MX'; u.pitch = 1.5; u.rate = 1.06;
-  const t = turnoVoz; u.onend = () => { if (t === turnoVoz) finHabla = 0; };
-  speechSynthesis.speak(u);
+// voz del celular, a prueba de las mañas de Chrome: se traga la frase si va justo después de callar, se queda en pausa
+// y corta las frases largas. Por eso: espera un momentito, reanuda, y habla en pedacitos.
+const limpiaVoz = t => String(t).replace(/peach/gi, 'Pich').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u20e3]/gu, '').replace(/[*_#~`|·•→←]/g, ' ').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+// Una sola voz: la grabada de Peach (la misma de «¡Auch!»). Si una frase no está grabada, mueve la boca sin sonido
+// en vez de usar la voz robótica del celular.
+function conElCelular(texto, alAcabar) {
+  const limpio = limpiaVoz(texto); finHabla = reloj + Math.max(1.2, limpio.length * 0.07);
+  const t = turnoVoz; setTimeout(() => { if (t === turnoVoz) alAcabar?.(); }, Math.max(1200, limpio.length * 70));
 }
+// para los juegos y el ajedrez: que Peach también hable ahí (sin globo en el cuarto)
+window.vozPeach = (texto) => { if (!texto) return; texto = String(texto); callar(); audio(); const f = LISTA[texto]; if (!f) return conElCelular(conNombre(texto)); const turno = turnoVoz;
+  fetch('voz/' + f).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(son => { if (turno !== turnoVoz || ac.state !== 'running') throw 0; const fu = ac.createBufferSource(); fu.buffer = son; fu.connect(LUGAR.voz(ac)); fuente = fu; fu.onended = () => { if (fuente === fu) fuente = null; }; fu.start(); }).catch(() => { if (turno === turnoVoz) conElCelular(conNombre(texto)); }); };
+window.callarPeach = () => callar();
 let dichos = [], sordo = 0;
 // ¿lo que oyó el micrófono es su propia voz? (eso la ponía en bucle)
 function eco(t) {
@@ -365,7 +371,7 @@ function pedirNombre() {
   setTimeout(() => $('nombre').querySelector('input').focus(), 300);
 }
 async function di(texto, audio64) {
-  if (!texto || window.HISTORIA_ON) return; texto = conNombre(texto);
+  if (!texto || window.HISTORIA_ON) return; const original = String(texto); texto = conNombre(texto);
   dichos.push({ texto: llano(texto), t: reloj }); dichos = dichos.slice(-4);
   animo(texto); mono.emoHasta = reloj + Math.max(3, texto.length * 0.08 + 1);
   apunta(texto); callar(); const turno = turnoVoz;
@@ -374,7 +380,7 @@ async function di(texto, audio64) {
     audio();
     let datos;
     if (audio64) datos = Uint8Array.from(atob(audio64), c => c.charCodeAt(0)).buffer;
-    else if (LISTA[texto]) datos = await (await fetch('voz/' + LISTA[texto])).arrayBuffer();
+    else if (LISTA[original] || LISTA[texto]) datos = await (await fetch('voz/' + (LISTA[original] || LISTA[texto]))).arrayBuffer();   // la grabación dice «humano» aunque el globo diga tu nombre
     else throw 0;
     const sonido = await ac.decodeAudioData(datos);
     if (turno !== turnoVoz) return;

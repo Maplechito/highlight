@@ -136,7 +136,7 @@
     let ang = 0, angMeta = 0, W = 0, H = 0, dpr = 1, vivo = true, t0 = performance.now(), comidasP = [], comidasYo = [], ap = null;
     let mio = null, emo = 'feliz', hablaHasta = 0, mano = { d: null, i: null }, llevando = null;   // manos de Peach: {x,y,z} en el mundo o null (descansan)
     (async () => { try { mio = await window.peachGif?.(); } catch { /* sin gif */ } })();
-    const dice = (t, e = 'feliz') => { api.peach(t, e); emo = { bien: 'feliz', mal: 'triste', piensa: 'curioso', gana: 'emocionado', susto: 'asustado' }[e] || e; hablaHasta = performance.now() + Math.min(3500, 300 + t.length * 45); };
+    const dice = (t, e = 'feliz', voz) => { api.peach(t, e, true, voz); emo = { bien: 'feliz', mal: 'triste', piensa: 'curioso', gana: 'emocionado', susto: 'asustado' }[e] || e; hablaHasta = performance.now() + Math.min(3500, 300 + t.length * 45); };
 
     // ---------- cámara ----------
     let C, Fw, Rr, Up, F, cx, cy;
@@ -240,18 +240,18 @@
         const ci = m.ep ? m.to + 8 : m.to, [kx, kz] = xz(ci), pila = [4.75 + (comidasYo.length % 2) * 0.45, 0, 3.6 - Math.floor(comidasYo.length / 2) * 0.55];
         await manoA(l, reposo(l), [kx, 0.6, kz], 520); const b = s.b.slice(); b[ci] = ''; const capP = s.b[ci]; s = { ...s, b }; llevando = { p: capP, x: kx, z: kz, y: 0, de: -1 };
         await anima(520, (u) => { llevando.x = lerp(kx, pila[0], u); llevando.z = lerp(kz, pila[2], u); llevando.y = Math.sin(u * Math.PI) * 1.1; const p = [llevando.x, llevando.y + 0.6, llevando.z]; if (l > 0) mano.d = p; else mano.i = p; });
-        comidasYo.push(capP); llevando = null; api.s('golpecito');
+        comidasYo.push(capP); llevando = null; api.tono?.('toc'); api.s('golpecito');
         await manoA(l, l > 0 ? mano.d : mano.i, [fx, 0.6, fz], 450);
       } else await manoA(l, reposo(l), [fx, 0.6, fz], 560);
-      llevando = { p: s.b[m.fr], x: fx, z: fz, y: 0, de: m.fr }; api.s('tic');
+      llevando = { p: s.b[m.fr], x: fx, z: fz, y: 0, de: m.fr }; api.s('whoosh', { vol: 0.4 });
       await anima(650, (u) => { llevando.x = lerp(fx, tx, u); llevando.z = lerp(fz, tz, u); llevando.y = Math.sin(u * Math.PI) * 0.9; const p = [llevando.x, llevando.y + 0.6, llevando.z]; if (l > 0) mano.d = p; else mano.i = p; });
       if (m.enroque) { const [rf, rt] = m.enroque === 'corto' ? [7, 5] : [0, 3], [rx, rz] = xz(rf), [qx, qz] = xz(rt); llevando = { p: s.b[rf], x: rx, z: rz, y: 0, de: rf }; await anima(450, (u) => { llevando.x = lerp(rx, qx, u); llevando.y = Math.sin(u * Math.PI) * 0.6; const p = [llevando.x, llevando.y + 0.6, rz]; if (l > 0) mano.d = p; else mano.i = p; }); }
-      llevando = null; api.s('golpecito');
+      llevando = null; api.tono?.('toc'); api.s('golpecito');
       const desde = l > 0 ? mano.d : mano.i; await manoA(l, desde, reposo(l), 420); if (l > 0) mano.d = null; else mano.i = null;
     }
     async function miAnim(m) {
       const [fx, fz] = xz(m.fr), [tx, tz] = xz(m.to); llevando = { p: s.b[m.fr], x: fx, z: fz, y: 0, de: m.fr };
-      await anima(330, (u) => { llevando.x = lerp(fx, tx, u); llevando.z = lerp(fz, tz, u); llevando.y = Math.sin(u * Math.PI) * 0.5; }); llevando = null; api.s(m.cap ? 'pop' : 'golpecito');
+      await anima(330, (u) => { llevando.x = lerp(fx, tx, u); llevando.z = lerp(fz, tz, u); llevando.y = Math.sin(u * Math.PI) * 0.5; }); llevando = null; api.tono?.('toc'); api.s(m.cap ? 'pop' : 'golpecito');
     }
 
     // ---------- comentarios ----------
@@ -261,21 +261,21 @@
       const sec = jugadas.join(' '), a = APERTURAS.filter(([k]) => sec === k).pop();
       if (a && a !== ap) { ap = a; return dice(`¡Esto es ${a[1]}! Dato: ${a[2]}`, 'gana'); }
       if (fin) return;
-      if (enJaque(s)) return dice(yo ? al(['¡Uy, jaque! Déjame pensar…', '¡Jaque! Me estás apretando.', 'Mi rey está en peligro…']) : al(['¡Jaque! 😎', '¡Jaque a tu rey!', 'Jaque. Cuidado con tu rey.']), yo ? 'susto' : 'gana');
+      if (enJaque(s)) { api.s('campanita'); } if (enJaque(s)) return dice(yo ? al(['¡Uy, jaque! Déjame pensar…', '¡Jaque! Me estás apretando.', 'Mi rey está en peligro…']) : al(['¡Jaque! 😎', '¡Jaque a tu rey!', 'Jaque. Cuidado con tu rey.']), yo ? 'susto' : 'gana');
       if (m.pro) return dice(yo ? '¡Coronaste! Un peón que llega al final se vuelve dama. ' : '¡Mi peón llegó al final y ahora es dama! 👑', yo ? 'susto' : 'gana');
       if (m.ep) return dice('¡Captura al paso! Es la regla más rara del ajedrez: solo se puede justo después de que el peón avanza dos.', 'gana');
       if (m.enroque) return dice(`${yo ? '¡Enrocaste!' : 'Me enroco.'} El enroque es la única jugada donde se mueven dos piezas a la vez.`, 'feliz');
       if (cap && VAL[m.cap.toLowerCase()] >= 300) return dice(yo ? al([`¡Nooo, mi ${cap}!`, `Te comiste mi ${cap}… no lo vi.`, `Adiós, ${cap}. Te voy a extrañar.`]) : al([`¡Me como tu ${cap}! Ñam.`, `Tu ${cap} se ve más rico en mi lado de la mesa.`, `¡Gracias por el ${cap}!`]), yo ? 'mal' : 'gana');
       if (!yo && m.distraido && antes != null && -eval_(s) < antes - 150) return dice(al(['Creo que me equivoqué… shhh.', 'Ups. Me distraje viendo una mosca.']), 'mal');
       if (Math.random() < 0.45) return dice(Math.random() < 0.6 ? al(DATOS[t]) : al(DATOS.gen), 'piensa');
-      dice(!yo ? al([`Mi ${NOM[t]} a ${casilla(m.to)}.`, 'Esta me gusta.', 'Tu turno.']) : al([`Tu ${NOM[t]} a ${casilla(m.to)}… interesante.`, 'Mmm, ¿qué estás tramando?', 'Buena jugada.']), 'piensa');
+      { const r = Math.random(); dice(!yo ? (r < 0.4 ? `Mi ${NOM[t]} a ${casilla(m.to)}.` : al(['Esta me gusta.', 'Tu turno.'])) : (r < 0.4 ? `Tu ${NOM[t]} a ${casilla(m.to)}… interesante.` : al(['Mmm, ¿qué estás tramando?', 'Buena jugada.'])), 'piensa', r < 0.4 ? (!yo ? `Muevo mi ${NOM[t]}.` : `Tu ${NOM[t]}… interesante.`) : undefined); }
     }
     function revisaFin() {
       const ms = legales(s); if (ms.length && s.n < 100) {
         const piezas = s.b.filter((x) => x && x.toLowerCase() !== 'k'); if (!piezas.length || (piezas.length === 1 && 'nb'.includes(piezas[0].toLowerCase()))) { fin = '🤝 Tablas'; dice('Tablas: ya nadie puede dar mate.', 'piensa'); return true; }
         return false;
       }
-      if (!ms.length && enJaque(s)) { if (s.t === 'b') { fin = '🏆 ¡Jaque mate! Ganaste'; api.gane(); api.s('fanfarria'); dice('¡Jaque mate! Me ganaste… ¿la revancha?', 'mal'); } else { fin = '🐵 Jaque mate. Ganó Peach'; api.s('ooh'); dice('¡Jaque mate! Fue una buena partida.', 'gana'); } }
+      if (!ms.length && enJaque(s)) { if (s.t === 'b') { fin = '🏆 ¡Jaque mate! Ganaste'; api.gane(); api.s('fanfarria'); dice('¡Jaque mate! Me ganaste… ¿la revancha?', 'mal'); } else { fin = '🐵 Jaque mate. Ganó Peach'; api.s('ooh'); api.tono?.('pierde'); dice('¡Jaque mate! Fue una buena partida.', 'gana'); } }
       else { fin = '🤝 Tablas'; dice(s.n >= 100 ? 'Tablas: 50 jugadas sin capturas.' : '¡Ahogado! El rey no se puede mover pero no está en jaque: son tablas.', 'piensa'); }
       return true;
     }
@@ -304,7 +304,7 @@
     function toca(i) {
       if (ocupado || fin) return; const m = ops.find((o) => o.to === i);
       if (m) return juego(m);
-      if (s.b[i] && blanca(s.b[i])) { sel = i; ops = legales(s).filter((o) => o.fr === i); api.s('tic'); if (!ops.length) dice(`Ese ${NOM[s.b[i].toLowerCase()]} no se puede mover ahorita.`, 'piensa'); }
+      if (s.b[i] && blanca(s.b[i])) { sel = i; ops = legales(s).filter((o) => o.fr === i); api.tono?.('bip'); if (!ops.length) dice(`Ese ${NOM[s.b[i].toLowerCase()]} no se puede mover ahorita.`, 'piensa'); }
       else { sel = -1; ops = []; }
     }
     window.AJEDREZ._prueba = { toca, pantalla: (i) => { const [x, z] = xz(i), q = pr(x, 0, z), r = cv.getBoundingClientRect(); return { x: r.left + q.x / dpr, y: r.top + q.y / dpr }; }, get estado() { return { turno: s.t, fin, ocupado, jugadas: jugadas.slice() }; } };
@@ -315,12 +315,13 @@
       if (ocupado) return dice('Espérame, estoy moviendo…', 'piensa');
       if (a === 'nueva') { s = inicial(); hist = []; jugadas = []; sel = -1; ops = []; ultima = null; fin = null; comidasP = []; comidasYo = []; ap = null; pista = null; dice('¡Nueva partida! Tú juegas con blancas y empiezas.', 'feliz'); }
       if (a === 'deshacer') { const h = hist.pop(); if (!h) return dice('No hay nada que deshacer.', 'piensa'); ({ s, jugadas, ultima } = h); comidasP = h.cp; comidasYo = h.cy; fin = null; sel = -1; ops = []; pista = null; dice(al(['Va, te doy otra oportunidad.', 'Ok, como si no hubiera pasado nada.']), 'feliz'); }
-      if (a === 'pista') { if (fin || s.t !== 'w') return; const ms = legales(s); pista = ms.map((m) => ({ m, v: -negamax(mueve(s, m), 1, -1e9, 1e9) })).sort((x, y) => y.v - x.v)[0]?.m; if (pista) dice(`Yo movería ${NOM[pista.pc.toLowerCase()]} de ${casilla(pista.fr)} a ${casilla(pista.to)}. Pero no le digas a nadie que te ayudé.`, 'piensa'); }
+      if (a === 'pista') { if (fin || s.t !== 'w') return; const ms = legales(s); pista = ms.map((m) => ({ m, v: -negamax(mueve(s, m), 1, -1e9, 1e9) })).sort((x, y) => y.v - x.v)[0]?.m; if (pista) dice(`Yo movería ${NOM[pista.pc.toLowerCase()]} de ${casilla(pista.fr)} a ${casilla(pista.to)}. Pero no le digas a nadie que te ayudé.`, 'piensa', 'Te doy una pista: mira la pieza que brilla.'); }
     }; });
     api.tecla((k, ab) => { if (ab && k === 'ArrowLeft') angMeta = Math.max(-1.2, angMeta - 0.3); if (ab && k === 'ArrowRight') angMeta = Math.min(1.2, angMeta + 0.3); });
     dice('¡Una partida! Tú juegas con blancas. Toca una pieza y luego a dónde va. Arrastra para girar el tablero.', 'feliz');
     pinta();
     return () => { vivo = false; };
   }
-  window.AJEDREZ = { abrir, _motor: { inicial, legales, mueve, enJaque, piensaPeach, casilla } };
+  const FRASES = [...APERTURAS.map((a) => `¡Esto es ${a[1]}! Dato: ${a[2]}`), ...Object.values(DATOS).flat(), ...Object.values(NOM).flatMap((n) => [`¡Nooo, mi ${n}!`, `Te comiste mi ${n}… no lo vi.`, `Adiós, ${n}. Te voy a extrañar.`, `¡Me como tu ${n}! Ñam.`, `Tu ${n} se ve más rico en mi lado de la mesa.`, `¡Gracias por el ${n}!`, `Ese ${n} no se puede mover ahorita.`, `Muevo mi ${n}.`, `Tu ${n}… interesante.`]), ...['¡Enrocaste!', 'Me enroco.'].map((x) => `${x} El enroque es la única jugada donde se mueven dos piezas a la vez.`)];
+  window.AJEDREZ = { FRASES, abrir, _motor: { inicial, legales, mueve, enJaque, piensaPeach, casilla } };
 })();

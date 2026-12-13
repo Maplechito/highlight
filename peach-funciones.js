@@ -438,7 +438,7 @@
     async cama(A) {
       await A.irA('cama'); if (!A.vivo()) return;
       A.o('luz', 0); A.s('luz'); A.estado('enCama', true); A.di(al(DICE.cama));
-      A.poseYa(() => ({ r: -90, y: 17, o: 1 }), 14);
+      A.poseYa(() => ({ r: -90, y: 10, o: 1 }), 14);
       for (let i = 0; i < 4 && A.vivo(); i++) { await A.espera(3); if (!A.vivo()) return; A.fx('zzz', 1, 'cabeza'); if (i % 2) A.s('ronquido'); }
       await A.espera(1.5); if (!A.vivo()) return;
       A.estado('enCama', false); A.o('luz', 1); A.s('despertador'); await A.pose('estirate', 2); A.di(al(DICE.despierto));

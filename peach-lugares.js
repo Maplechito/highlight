@@ -13,7 +13,7 @@
   const sfx = (n, op) => { try { window.SFX?.play(n, op); } catch { /* sin sonido */ } };
 
   // ---------- estado ----------
-  let lugar = C[lee('peach-lugar')] ? lee('peach-lugar') : 'jardin';
+  let lugar = ORDENL.includes(lee('peach-lugar')) ? lee('peach-lugar') : ORDENL[0];
   const est = {}, viejo = (() => { try { return JSON.parse(lee('peach-estado') || '{}'); } catch { return {}; } })();
   for (const k of ORDENL) est[k] = { ...C[k].estado0, ...(viejo[k] || {}) };
   let Y = {}, cosas = {}, anims = {}, item = null, quitaItem = 0, dibujos = [], recorte = null, porCuadro = [], esperas = [], limpias = [];
@@ -247,7 +247,7 @@
   const RELL = /\b(a|al|la|el|en|tu|tus|mi|su|de|del|los|las|lugar|otra|vez|porfa|favor|por|vamonos|quiero|ahi|alla)\b/g;
   const RE = new Map(), re = (f) => { let r = RE.get(f); if (!r) { r = new RegExp(f[3]); RE.set(f, r); } return r; };
   function pideLugar(c) {
-    for (const k of ['juguetes', 'futbol', 'playa', 'jardin', 'habitacion']) {
+    for (const k of ORDENL) {
       const m = c.match(new RegExp(P.LUGARES[k].re)); if (!m) continue;
       const resto = c.replace(m[0], ' ').replace(VERBO, ' ').replace(RELL, ' ').replace(/\s+/g, ' ').trim();
       if (VERBO.test(c) || !resto) return { k, resto };
@@ -284,7 +284,7 @@
   // el trampolín solo está en el jardín: si lo piden en otro lado, primero van para allá
   function arregla(pasos) {
     const out = [];
-    for (const p of pasos) { if (p.id === 'trampolin' && !C[lugar].trampolin && !out.some((q) => q.lugar === 'jardin')) out.push({ lugar: 'jardin', veces: 1, mudo: true }); out.push(p); }
+    for (const p of pasos) { out.push(p); }
     return out;
   }
   function paso(p) {
@@ -411,5 +411,7 @@
     ocupado: () => enGuion || !!trans, sostiene: () => !!item, sombra: () => C[lugar].sombra || 'rgba(0,0,0,.25)',
     sinSombra: () => !!(recorte || mono.enCama || mono.enterrado || mono.enMar || mono.enAlberca || mono.columpio),
     pelota: () => C[lugar].pelota, fisica: () => PB(), get id() { return lugar; }, hacer: (id) => pedir([{ fn: id, veces: 1 }]),
+    // corre un guion suelto (comer algo de la mochila, etc.) aquí mismo, sin buscarlo en los cuartos
+    correr: (f) => { abortar(); const mi = turno; enGuion = true; correr(f, '', mi, false).catch((e) => console.warn('Peach guion', f[0], e)).finally(() => { if (mi === turno && enGuion) terminar(false); }); },
   };
 })();
