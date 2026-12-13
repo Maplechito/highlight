@@ -406,7 +406,7 @@
   montarUI();
 
   window.LUGAR = {
-    medida, pinta, entiende, marcas, arregla, paso, directo, ocio, prefijo, toque, desCamara, bote, fisicaPelota, voz, vozCel, despierta, musica, abortar, s,
+    medida, pinta, entiende, marcas, arregla, paso, directo, ocio, prefijo, toque, desCamara, bote, fisicaPelota, voz, vozCel, despierta, musica, abortar, s, sonidos: () => { if (despierto) sonidos(); },
     ocupado: () => enGuion || !!trans, sostiene: () => !!item, sombra: () => C[lugar].sombra || 'rgba(0,0,0,.25)',
     sinSombra: () => !!(recorte || mono.enCama || mono.enterrado || mono.enMar || mono.enAlberca || mono.columpio),
     pelota: () => C[lugar].pelota, fisica: () => PB(), get id() { return lugar; }, hacer: (id) => pedir([{ fn: id, veces: 1 }]),
