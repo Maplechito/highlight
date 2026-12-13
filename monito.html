@@ -66,6 +66,7 @@ button,#elegir a{border:3px solid #3b2314;border-radius:14px;background:#ffe9bd;
 <script src="peach-lugares.js"></script>
 <script src="peach-vida.js"></script>
 <script src="peach-animo.js"></script>
+<script src="peach-cerebro.js"></script>
 <script src="peach-juegos.js"></script>
 <script src="peach-ajedrez.js"></script>
 <script src="peach-hist-1.js"></script>
@@ -614,8 +615,9 @@ async function oir(frase) {
   if (!pregunta && !charla && pasos.length && !sobra) return pedir(pasos);   // orden clara: al instante, sin esperar a nadie
   if (pensando) return;
   pensando = true; pintaOido('Peach está pensando…');
+  const piensa = setTimeout(() => { if (pensando && !hablando()) { { const d = DEF.rascar_cabeza || DEF.mira_lados; if (d) anim = { d, t: 0 }; } di(al(['Mmm, déjame pensar…', 'Déjame buscarlo, un momentito.', 'Buena pregunta… déjame pensar.'])); } }, 3500);
   try {
-    const resp = await compu({ texto: LUGAR.prefijo() + frase, mudo: true });
+    const resp = await compu({ texto: LUGAR.prefijo() + frase, mudo: true }, 60000);   // 🧠 Haiku medio en la compu (puede buscar en internet)
     if (resp.recordatorios && resp.recordatorios.length) { agregarRecs(resp.recordatorios); pedirPush(); }
     const marcas = LUGAR.marcas(resp.txt).map(m => m.fn ? { ...m, mudo: true } : m);
     const entero = resp.txt.replace(/\[[^\]]*\]/g, '').replace(/[*#_`]/g, '').trim(), r = recorta(entero, 60);
@@ -625,10 +627,22 @@ async function oir(frase) {
     if (r) { let v = resp.audio; if (!v) v = (await compu({ voz: r }, 12000).catch(() => ({}))).audio; di(r, v); }
   } catch {
     cerebro(false);
-    if (pregunta) { const propia = sola(t), dato = DICHOS.otro.includes(propia) ? await curiosidad(frase) : ''; di(dato || (DICHOS.otro.includes(propia) ? al(DICHOS.nose) : propia)); }
+    // sin la compu: su cerebro del celular (respuestas grabadas) y, para "qué es…", Wikipedia
+    const mia = window.PEACH_CEREBRO?.responde(t);
+    if (mia) di(mia);
+    else if (pregunta) {
+      const propia = sola(t);
+      if (!DICHOS.otro.includes(propia)) di(propia);
+      else {
+        pintaOido('Peach está pensando…'); const C = window.PEACH_CEREBRO;
+        let r = '';
+        if (C?.enciclopedia(t)) { r = await curiosidad(frase); if (r) { const o = r.match(/[^.!?]+[.!?]/g) || [r]; r = o.slice(0, 2).join(' ').trim(); if (r.length > 230) r = r.slice(0, 227).replace(/\s\S*$/, '') + '…'; } }
+        di(r || C?.espera() || al(DICHOS.nose));
+      }
+    }
     else if (pasos.length) pedir(pasos); else di(sola(t));
   }
-  pensando = false; pintaOido();
+  clearTimeout(piensa); pensando = false; pintaOido();
 }
 // ---- micrófono: siempre escuchando, sin botones ----
 const Oido = window.SpeechRecognition || window.webkitSpeechRecognition, aviso = $('aviso');
