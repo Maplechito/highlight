@@ -371,13 +371,13 @@ function eco(t) {
   const palabras = llano(t).split(/\s+/).filter(p => p.length > 2); if (!palabras.length) return false;
   return dichos.some(d => reloj - d.t < 9 && palabras.filter(p => d.texto.includes(p)).length / palabras.length >= 0.6);
 }
-// 🙋 Peach te llama por tu nombre (nunca "humano"); al empezar te lo pregunta y, si no contestas, insiste
+// 🙋 Peach te dice «humano»; tu nombre solo en lo personal ({nombre} en el texto, «Oye, Pedro» en la voz). Al empezar te lo pregunta.
 let NOMBRE = (() => { try { return localStorage.getItem('peach-nombre') || ''; } catch (e) { return ''; } })(), insiste = 0;
-const conNombre = t => String(t).replace(/\bhuman(it)?[oa]s?\b/gi, m => { const n = NOMBRE || 'amigo'; return /^H/.test(m) ? n.charAt(0).toUpperCase() + n.slice(1) : n; });
+const conNombre = t => String(t).replace(/\{nombre\}/g, NOMBRE || 'humano');
 function ponerNombre(n) {
   n = String(n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30); if (n.length < 2) return false;
   NOMBRE = n.charAt(0).toUpperCase() + n.slice(1); try { localStorage.setItem('peach-nombre', NOMBRE); } catch (e) {}
-  clearInterval(insiste); $('nombre').classList.remove('on'); compu({ nombre: NOMBRE }).catch(() => {});
+  clearInterval(insiste); $('nombre').classList.remove('on'); compu({ nombre: NOMBRE }).catch(() => {}); setTimeout(() => { if (ac) vozNombre().catch(() => {}); }, 4000);
   limpiar(); mono.saludo = 3; di('¡Mucho gusto, humano! Ya no se me olvida 🐵💛'); return true;
 }
 function pedirNombre() {
@@ -403,9 +403,29 @@ async function audioListo() {
 }
 // lo que no se pudo decir porque el audio seguía apagado: se dice al primer toque
 let pendiente = null;
+const de64 = a => ac.decodeAudioData(Uint8Array.from(atob(a), c => c.charCodeAt(0)).buffer);
+// «Oye, Pedro.» con su voz: grabado para nombres comunes; si no, lo graba la compu una vez y se guarda en el celular
+async function vozNombre() {
+  if (NOMBRE) {
+    const k = '#nom:' + llano(NOMBRE); if (LISTA[k]) return cargaVoz(LISTA[k]);
+    try { const g = JSON.parse(localStorage.getItem('peach-voznom') || 'null'); if (g?.n === NOMBRE) return de64(g.a); } catch {}
+    try { const r = await compu({ voz: 'Oye, ' + NOMBRE + '.' }, 9000); if (r?.audio) { try { localStorage.setItem('peach-voznom', JSON.stringify({ n: NOMBRE, a: r.audio })); } catch {} return de64(r.audio); } } catch {}
+  }
+  return cargaVoz(LISTA['#f:Oye, humano.']);
+}
+// junta varias grabaciones en una sola (sin los silencios de cada pedazo): para el nombre y los números
+async function secuencia(items) {
+  const bufs = await Promise.all(items.map(i => i === '#nombre' ? vozNombre() : LISTA[i] ? cargaVoz(LISTA[i]) : Promise.reject(0)));
+  const sr = bufs[0].sampleRate, hueco = Math.round(sr * 0.05);
+  const partes = bufs.map(b => { const d = b.getChannelData(0); let a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < 0.01) a++; while (z > a && Math.abs(d[z]) < 0.01) z--; return d.subarray(Math.max(0, a - Math.round(sr * 0.02)), Math.min(d.length, z + Math.round(sr * 0.05))); });
+  const out = ac.createBuffer(1, partes.reduce((n, p) => n + p.length + hueco, 0), sr), o = out.getChannelData(0);
+  let x = 0; for (const p of partes) { o.set(p, x); x += p.length + hueco; }
+  return out;
+}
 async function sonido(original, texto, audio64, voz) {
-  if (audio64) return ac.decodeAudioData(Uint8Array.from(atob(audio64), c => c.charCodeAt(0)).buffer);
-  const f = LISTA[voz] || LISTA[original] || LISTA[texto];   // la grabación dice «humano» aunque el globo diga tu nombre
+  if (audio64) return de64(audio64);
+  if (Array.isArray(voz)) return secuencia(voz);
+  const f = LISTA[voz] || LISTA[original] || LISTA[texto];
   if (f) return cargaVoz(f);
   const r = await compu({ voz: texto }, 9000);   // frase nueva: la compu la dice con la misma voz
   if (!r?.audio) throw 0; return ac.decodeAudioData(Uint8Array.from(atob(r.audio), c => c.charCodeAt(0)).buffer);
@@ -607,6 +627,7 @@ async function oir(frase) {
   if (!NOMBRE) { const m = String(frase).match(/(?:me llamo|mi nombre es|soy|dime)\s+([\p{L}]{2,30})/iu) || (String(frase).trim().split(/\s+/).length <= 2 ? [0, String(frase).trim().split(/\s+/)[0]] : null); if (m && ponerNombre(m[1])) return; pedirNombre(); return; }
   const t = llano(frase); if (!t) return;
   apunta(frase.trim(), true); ultimoTrato = reloj; mono.duerme = 0;
+  const cu = window.PEACH_CEREBRO?.cuenta(frase); if (cu) { limpiar(); mono.saludo = 1; return di(cu.texto, undefined, cu.voz); }   // ➕ cuentas: al instante y con su voz
   const fija = FIJAS.find(([, re]) => re.test(t))?.[0] || (muchoTexto(t) ? 'canso' : '');
   if (fija) { limpiar(); if (fija === 'canso') anim = { d: { dur: 3.5, pose: () => ({ cara: 'aburrido', sy: 0.93 }) }, t: 0 }; return di(al(DICHOS[fija])); }
   if (LUGAR.directo(t)) return;
@@ -629,7 +650,7 @@ async function oir(frase) {
     cerebro(false);
     // sin la compu: su cerebro del celular (respuestas grabadas) y, para "qué es…", Wikipedia
     const mia = window.PEACH_CEREBRO?.responde(t);
-    if (mia) di(mia);
+    if (mia) di(mia.texto || mia, undefined, mia.voz);
     else if (pregunta) {
       const propia = sola(t);
       if (!DICHOS.otro.includes(propia)) di(propia);
@@ -644,6 +665,14 @@ async function oir(frase) {
   }
   clearTimeout(piensa); pensando = false; pintaOido();
 }
+// 🙋 de vez en cuando te cuenta algo curioso, por tu nombre («Oye, Pedro, ¿sabes qué?…»)
+let proxCurioso = performance.now() + 150000;
+setInterval(() => {
+  const en = window.PEACH_ANIMO?.enfadado, enojado = typeof en === 'function' ? en() : en;
+  if (performance.now() < proxCurioso || !NOMBRE || document.hidden || pensando || hablando() || mono.duerme > 0 || enojado || otraPantalla() || window.HISTORIA_ON || LUGAR.ocupado?.() || reloj - ultimoTrato < 40) return;
+  proxCurioso = performance.now() + 240000 + Math.random() * 180000;
+  const c = window.PEACH_CEREBRO?.personal(); if (c) { mono.saludo = 2; di(c.texto, undefined, c.voz); }
+}, 15000);
 // ---- micrófono: siempre escuchando, sin botones ----
 const Oido = window.SpeechRecognition || window.webkitSpeechRecognition, aviso = $('aviso');
 let oido = null, escuchando = false, saludado = false;

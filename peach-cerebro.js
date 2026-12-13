@@ -97,9 +97,57 @@
   const FRASES = [...YO.flatMap((x) => x[1]), ...CURIOSO, ...CHISTES, ...ADIVINANZAS, ...NOSE, ...CHARLA.flatMap((x) => x[1])];
   const sacaCurioso = bolsa(CURIOSO), sacaChiste = bolsa(CHISTES), sacaAdivina = bolsa(ADIVINANZAS);
 
+  // 🙋 algo personal: «Oye, Pedro, ¿sabes qué? …» (el nombre lo pone monito.html con su voz)
+  const personal = () => { const d = sacaCurioso(); return { texto: 'Oye, {nombre}, ¿sabes qué? ' + d, voz: ['#nombre', '#f:¿Sabes qué?', d] }; };
+  // ➕ cuentas: «22 más 5», «cuánto es 3 por 4», «10 entre 2», «7-9»
+  const U = 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'.split(' ');
+  const DEC = { 3: 'treinta', 4: 'cuarenta', 5: 'cincuenta', 6: 'sesenta', 7: 'setenta', 8: 'ochenta', 9: 'noventa' };
+  const CEN = { 1: 'ciento', 2: 'doscientos', 3: 'trescientos', 4: 'cuatrocientos', 5: 'quinientos', 6: 'seiscientos', 7: 'setecientos', 8: 'ochocientos', 9: 'novecientos' };
+  function cientos(n, corto) {
+    if (n === 100) return ['cien'];
+    const o = [], c = Math.floor(n / 100), r = n % 100; if (c) o.push(CEN[c]);
+    if (r && r < 30) o.push(corto && r === 1 ? 'un' : corto && r === 21 ? 'veintiún' : U[r]);
+    else if (r) { o.push(DEC[Math.floor(r / 10)]); if (r % 10) o.push('y', corto && r % 10 === 1 ? 'un' : U[r % 10]); }
+    return o;
+  }
+  function enPalabras(n) {
+    if (n === 0) return ['cero'];
+    const mi = Math.floor(n / 1e6), ml = Math.floor((n % 1e6) / 1000), r = n % 1000, o = [];
+    if (mi) o.push(...(mi === 1 ? ['un', 'millón'] : [...cientos(mi, true), 'millones']));
+    if (ml) o.push(...(ml === 1 ? ['mil'] : [...cientos(ml, true), 'mil']));
+    if (r) o.push(...cientos(r, false));
+    return o;
+  }
+  function decir(x) {
+    const o = x < 0 ? ['menos'] : []; x = Math.abs(x);
+    const [e, d] = String(Math.round(x * 100) / 100).split('.');
+    o.push(...enPalabras(+e)); if (d) { o.push('punto'); if (d[0] === '0') o.push('cero'); o.push(...enPalabras(+d)); }
+    return o;
+  }
+  function cuenta(frase) {
+    let s = String(frase).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (!/\d/.test(s)) return null;
+    s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2')
+      .replace(/dividido (entre|por|en)|\bentre\b|÷|\//g, ' / ').replace(/multiplicado por|\bpor\b|\bx\b|×|\*/g, ' * ')
+      .replace(/\bmas\b|\+/g, ' + ').replace(/\bmenos\b|−|–/g, ' - ');
+    const tk = s.match(/\d+(\.\d+)?|[-+*/]/g) || [];
+    if (tk[0] === '-' && /^\d/.test(tk[1] || '')) tk.splice(0, 2, '-' + tk[1]);
+    if (tk.length < 3 || tk.length % 2 === 0) return null;
+    for (let i = 0; i < tk.length; i++) if ((i % 2 === 0) !== /^-?\d/.test(tk[i])) return null;
+    const v = [+tk[0]], op = [];   // primero por y entre, luego más y menos
+    for (let i = 1; i < tk.length; i += 2) { const b = +tk[i + 1]; if (tk[i] === '*') v.push(v.pop() * b); else if (tk[i] === '/') { const a = v.pop(); v.push(b === 0 ? NaN : a / b); } else { op.push(tk[i]); v.push(b); } }
+    let r = v[0]; op.forEach((o, i) => { r = o === '+' ? r + v[i + 1] : r - v[i + 1]; });
+    const muestra = tk.join(' ').replace(/\*/g, '×').replace(/\//g, '÷');
+    if (!isFinite(r)) return { texto: '¡No se puede dividir entre cero! Hasta yo lo sé.', voz: '#f:¡No se puede dividir entre cero! Hasta yo lo sé.' };
+    if (Math.abs(r) >= 1e9) return { texto: 'Uy, ese número es gigante. Ni con todos mis dedos lo cuento.', voz: '#f:Uy, ese número es gigante. Ni con todos mis dedos lo cuento.' };
+    const bonito = String(Math.round(r * 100) / 100), uno = Math.abs(r) === 1;
+    const intro = uno ? 'La respuesta es' : al(['¡Fácil! Son', 'Mmm… da', 'La respuesta es']);
+    return { texto: `${intro} ${bonito}. (${muestra} = ${bonito})`, voz: ['#f:' + intro, ...decir(r).map((w) => '#n:' + w)] };
+  }
+
   // respuesta local (con voz grabada) o null
   function responde(t) {
-    if (/(cuentame|dime|sabes) (un |una |algo )?(dato|curiosidad|cosa curiosa|algo curioso|algo interesante)|algo curioso|dato curioso/.test(t)) return sacaCurioso();
+    if (/(cuentame|dime|sabes) (un |una |algo )?(dato|curiosidad|cosa curiosa|algo curioso|algo interesante)|algo curioso|dato curioso/.test(t)) return personal();
     if (/chiste|algo (chistoso|gracioso)|hazme reir/.test(t)) return sacaChiste();
     if (/adivinanza|adivina/.test(t)) return sacaAdivina();
     for (const [re, l] of YO) if (re.test(t)) return al(l);
@@ -108,5 +156,5 @@
   }
   // solo para preguntas de "qué es / quién es" sirve buscar en Wikipedia
   const enciclopedia = (t) => /\b(que es|que son|quien es|quien fue|quienes son|que significa|donde (esta|queda)|que fue)\b/.test(t);
-  window.PEACH_CEREBRO = { responde, enciclopedia, nose: () => al(NOSE), espera: () => ESPERA[0], FRASES: [...FRASES, ...ESPERA, 'Mmm, déjame pensar…', 'Déjame buscarlo, un momentito.', 'Buena pregunta… déjame pensar.'] };
+  window.PEACH_CEREBRO = { responde, cuenta, personal, enciclopedia, nose: () => al(NOSE), espera: () => ESPERA[0], FRASES: [...FRASES, ...ESPERA, 'Mmm, déjame pensar…', 'Déjame buscarlo, un momentito.', 'Buena pregunta… déjame pensar.'] };
 })();
