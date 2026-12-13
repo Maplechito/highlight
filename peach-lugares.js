@@ -185,6 +185,7 @@
   }
   async function correr(f, texto, mi, mudo) {
     const pasos = f[4].split('|'), habla = pasos.some((p) => p.startsWith('d:'));
+    try { window.PEACH_VIDA?.hizo(f[0], f[4], f[5]); } catch { /* nada */ }
     for (const crudo of pasos) {
       if (mi !== turno) return;
       const sigue = crudo.endsWith('&'), paso = sigue ? crudo.slice(0, -1) : crudo, i = paso.indexOf(':');

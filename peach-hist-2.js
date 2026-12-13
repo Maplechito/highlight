@@ -15,7 +15,7 @@
   H.sacar = sacar;
 
   Object.assign(E, {
-    c2_cap: { cap: { n: 2, t: 'Los caminos que no aparecen en los mapas' }, lugar: 'albergue', ir: 'c2m1' },
+    c2_cap: { cap: { n: 2, t: 'Los caminos que no aparecen en los mapas' }, lugar: 'albergue', t: ['La historia continúa a la mañana siguiente. Lo que hiciste en el bosque viene contigo: quién camina a tu lado, qué sabes, qué prometiste.'], ir: 'c2m1' },
 
     // ---------------- Misión 1 ----------------
     c2m1: {
@@ -82,7 +82,8 @@
     // ---------------- Misión 2 ----------------
     c2m2: {
       mision: 'Misión 2. Tres caminos', lugar: 'camino_rayo', mus: 'aventura', amb: 'jardin', quien: (s) => grupo(s),
-      t: ['Al mediodía llegaron a un árbol partido por un rayo.', 'A la izquierda, un sendero cubierto de flores. Al frente, piedras que subían hacia las montañas. A la derecha, una ruta vieja que la maleza casi se había tragado.', p('¡Tú decides!', 'feliz')],
+      t: [(s) => (!s.f.finn_fuera ? V('Antes de salir a caminar, Finn se acomodó la mochila.', ({ alta: f('Tú ve adelante. Si te equivocas, te aviso bajito.', 'calma'), media: f('No te quedes atrás.'), baja: f('Yo abro camino. Tú haz lo que quieras.', 'serio') })[conf(s, 'finn')]) : null),
+        'Al mediodía llegaron a un árbol partido por un rayo.', 'A la izquierda, un sendero cubierto de flores. Al frente, piedras que subían hacia las montañas. A la derecha, una ruta vieja que la maleza casi se había tragado.', p('¡Tú decides!', 'feliz')],
       op: [
         { t: '🌼 El sendero de las flores.', ir: 'c2m2_flores' },
         { t: '🪨 Las piedras hacia las montañas.', ir: 'c2m2_piedras' },
@@ -198,7 +199,7 @@
       quien: (s) => grupo(s, ['jaguar']),
       t: ['Siguieron las huellas en silencio. Y vieron lo que nadie esperaba.', 'El jaguar daba vueltas bajo un árbol, desesperado. Arriba, atorada entre dos ramas, estaba su cría.'],
       op: [
-        { t: 'Ayudar a bajar a la cría.', fx: { jaguar: 1, peach: 1 }, dice: [p('Yo subo. Peso poco.', 'orgullo'), 'Peach trepó, desatoró a la cría y la bajó en brazos.', 'El jaguar los miró un largo rato. Luego inclinó la cabeza y se fue.', 'Era una deuda. Y se iba a cobrar.'] },
+        { t: 'Ayudar a bajar a la cría.', ir: 'c2x_cria' },
         { t: 'Alejarse despacio.', dice: ['Se fueron sin hacer ruido. Peach volteó varias veces.', p('Ojalá alguien la ayude.', 'pena')] },
       ],
       ir: 'c2m3_ruinas',
@@ -211,7 +212,7 @@
         { t: 'Preguntarle qué sabe.', ir: (s) => (s.finn >= 2 ? 'c2m3_finn_abre' : 'c2m3_finn_cierra') },
         { t: 'Animarlo a investigar.', ir: 'c2m3_animar' },
         { t: 'Sugerir seguir adelante.', fx: { finn_solo_noche: 1 }, dice: ['Finn obedeció sin decir nada.', 'En la noche regresó solo a las ruinas. Lo oíste irse y lo oíste volver.'] },
-        { t: 'Sentarte a su lado sin decir nada.', fx: { finn: 2 }, dice: ['Pasó mucho rato antes de que hablara.', f('Corría conmigo en la espalda.'), f('Eso es casi todo lo que me acuerdo.', 'pena')] },
+        { t: 'Sentarte a su lado sin decir nada.', fx: { finn: 2, finn_quedaste: 1 }, dice: ['Pasó mucho rato antes de que hablara.', f('Corría conmigo en la espalda.'), f('Eso es casi todo lo que me acuerdo.', 'pena')] },
       ],
       ir: 'c2m4',
     },
@@ -290,7 +291,7 @@
         { t: 'Pedirle que cuente todo de golpe.', fx: { finn: -1 }, dice: [{ lugar: 'casa_tejedor' }, 'El tejedor empezó. Finn se levantó antes del final y salió a la nieve.'] },
         { t: 'Dejarlos solos.', fx: { finn: 1 }, dice: ['Esperaste afuera con los demás.', (s) => (s.finn >= 2 ? 'Finn regresó con los ojos rojos y te lo contó todo. Todo.' : 'Finn regresó con los ojos rojos. Te contó un poco.')] },
         { t: 'Preguntar por la expedición.', fx: { pistas: 1, sabe_bruna: 1, finn: -1 }, dice: [['tejedor', 'La guiaba una garza. Bruna. La mejor cartógrafa que he conocido.'], 'Aprendiste el nombre. Pero Finn sintió que cambiaste de tema.'] },
-        { t: 'Fijarte en la gotera del techo y arreglarla primero.', fx: { finn: 1, tejedor: 1 }, dice: [{ lugar: 'casa_tejedor', sfx: 'golpecito' }, 'Subiste al techo y tapaste la gotera. El tejedor te miró de otra forma.'] },
+        { t: 'Fijarte en la gotera del techo y arreglarla primero.', ir: 'c2x_gotera' },
       ],
       ir: 'c2m5b',
     },
@@ -417,7 +418,7 @@
       op: [
         { t: 'Organizar el rescate con la cuerda.', si: (s) => s.f.cuerda, ir: 'c2m9_ok', dice: ['Amarraste la cuerda a un tronco y la lanzaste. Funcionó.'] },
         { t: 'Hacer una cadena de brazos.', ir: (s) => (grupo(s).length >= 4 ? 'c2m9_ok' : 'c2m9_mal'), dice: ['Se tomaron de las muñecas, uno detrás de otro.'] },
-        { t: 'Buscar otra ruta para bajar.', ir: (s) => (s.f.marcas ? 'c2m9_ok' : 'c2m9_mal'), dice: [(s) => (s.f.marcas ? 'Gracias a las marcas encontraste una repisa escondida para bajar.' : 'Buscaste por dónde bajar, pero no supiste leer la roca.')] },
+        { t: 'Buscar otra ruta para bajar.', ir: (s) => (s.f.marcas ? 'c2m9_ok' : 'c2m9_mal'), dice: [(s) => (s.f.marcas ? V('Gracias a las marcas encontraste una repisa escondida para bajar.', y('Tú me enseñaste a mirar las rayas.'), f('…Y aprendiste.', 'orgullo')) : 'Buscaste por dónde bajar, pero no supiste leer la roca.')] },
         { t: 'Pedir ayuda a gritos.', ir: (s) => (s.f.jaguar || (!s.f.complice && s.finn >= 1 && s.mimo >= 1) ? 'c2m9_ok' : 'c2m9_mal'), dice: [(s) => (s.f.jaguar ? V({ quien: grupo(s, ['jaguar']) }, 'Algo enorme salió de la selva. El jaguar. Mordió la cuerda de la mochila y jaló. La deuda estaba pagada.') : s.f.complice ? 'Gritaste. Pero había dudas en el grupo, y las dudas hacen lentos a todos.' : 'Gritaste, y nadie dudó ni un segundo.')] },
         { t: 'Retroceder y acercarte seguro.', ir: 'c2m9_mira' },
         { t: 'Usar el vehículo de Mimo.', si: (s) => s.f.vehiculo && !s.f.mimo_fuera && T(s) !== 'mimo', ir: (s) => (s.f.pieza_falsa ? 'c2m9_mal' : 'c2m9_ok'), dice: [(s) => (s.f.pieza_falsa ? V({ sfx: 'reventar' }, 'Mimo encendió el vehículo para jalar la cuerda. Y entonces la tapa de frasco salió volando.', m('La tapa… sabía que la tapa…', 'llora')) : V({ sfx: 'robot' }, 'El vehículo tosió, arrancó y jaló como un caballo.'))] },
@@ -479,7 +480,7 @@
       t: [(s) => { const n = ['finn', 'mimo', 'nox'].filter((k) => (k === 'nox' ? !s.f.nox_grupo : s.f[k + '_fuera'])).length; return n >= 2 ? 'Faltaban dos mochilas junto a la puerta.' : n === 1 ? 'Faltaba una mochila junto a la puerta.' : 'Las mochilas seguían ahí, pero alguien ya no quería cargarlas.'; }, 'El viaje siguió con menos compañeros.', p('¿Volverán?', 'triste')],
       final: { id: '2-separados', cap: 2, t: 'Caminos separados', tipo: 'esperanza' }, ir: 'c3_cap',
     },
-    c2_finPerdida: { lugar: 'piedras', mus: 'triste', quien: (s) => grupo(s), fx: { final2: 'perdida', mapa_roto: 1 }, t: ['El mapa los llevó a un valle vacío. No había nada. Ni marcas, ni estrellas, ni nadie.', p('Tal vez todavía no estamos preparados.', 'pena')], final: { id: '2-perdida', cap: 2, t: 'La expedición perdida', tipo: 'esperanza' }, ir: 'c3_cap' },
+    c2_finPerdida: { lugar: 'valle_vacio', mus: 'triste', quien: (s) => grupo(s), fx: { final2: 'perdida', mapa_roto: 1 }, t: ['El mapa los llevó a un valle vacío. No había nada. Ni marcas, ni estrellas, ni nadie.', p('Tal vez todavía no estamos preparados.', 'pena')], final: { id: '2-perdida', cap: 2, t: 'La expedición perdida', tipo: 'esperanza' }, ir: 'c3_cap' },
     c2_finUltima: { lugar: 'albergue_noche', mus: 'triste', quien: ['peach'], fx: { final2: 'ultima' }, t: ['El vehículo quedó bajo una lona, en el patio.', p('Yo quería conocer el mundo. Pensé que podríamos hacerlo juntos.', 'triste'), 'Por primera vez, Peach dudó.', 'Pero no cerró el cuaderno.'], final: { id: '2-ultima', cap: 2, t: 'La última oportunidad', tipo: 'esperanza' }, ir: 'c3_cap' },
   });
 })();

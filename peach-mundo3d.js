@@ -158,6 +158,11 @@
     asiento: [22, 30, 1.15, (d) => { R(d, 3, 0, 16, 20, '#3b5aa8'); R(d, 3, 0, 16, 5, '#e8edf2'); R(d, 1, 18, 20, 7, '#2f4a8c'); R(d, 4, 25, 2, 5, '#6b737d'); R(d, 16, 25, 2, 5, '#6b737d'); }, { b: '#11182a', n: 1 }],
     lampara_techo: [14, 18, 0.55, (d) => { R(d, 6, 0, 2, 7, '#3a2a1a'); TRI(d, 1, 14, 7, 6, 13, 14, '#8a5a2f'); R(d, 4, 14, 6, 3, '#ffe680'); }, { b: '#1f1208', n: 1, techo: true, luz: [-0.45, '#ffd36b', 2.6] }],
     baul: [30, 20, 0.7, (d) => { R(d, 2, 6, 26, 14, '#7a5230'); BOLA(d, 15, 6, 13, 4, '#8a5c33', 0.3, 0.2); R(d, 2, 10, 26, 2, '#c9a227'); R(d, 13, 9, 4, 5, '#c9a227'); }, { b: '#24160a', n: 1 }],
+    vela: [8, 14, 0.32, (d, r, v, f) => { R(d, 2, 6, 4, 8, '#f4ead2'); R(d, 2, 6, 1, 8, '#ffffff'); R(d, 3, 4, 1, 2, '#3a2a1a'); EL(d, 3.5 + (f % 2 ? 0.5 : 0), 2, 1.5, 2.2, '#ffb02e'); R(d, 3, 2, 1, 1, '#fff6c8'); R(d, 1, 13, 6, 1, '#c9b384'); }, { b: '#3a2a1a', n: 1, anim: 2, luz: [0.28, '#ffc45c', 1.8] }],
+    buzon: [12, 24, 1.1, (d, r, v) => { R(d, 5, 10, 2, 14, '#3b3f47'); BOLA(d, 6, 6, 5, 4.5, ['#2f6fd6', '#c0392b', '#3f8a5a'][v % 3], 0.3, 0.3); R(d, 2, 6, 8, 1, '#1b1f26'); R(d, 10, 1, 1, 5, '#e8473b'); R(d, 10, 1, 2, 2, '#e8473b'); }, { b: '#11141a', n: 3 }],
+    arbol_seco: [44, 60, 5.5, (d, r) => { R(d, 20, 24, 5, 36, '#6b5a48'); R(d, 20, 24, 1, 36, '#857059'); for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (r() - 0.5) * 2.2, l = 10 + r() * 12; let x = 22, y = 26 + r() * 10; for (let j = 0; j < l; j++) { x += Math.cos(a); y += Math.sin(a) * 0.9; R(d, x, y, 2, 2, '#6b5a48'); if (j > 5 && j % 4 === 0) LIN(d, x, y, x + (r() - 0.5) * 8, y - 4 - r() * 4, '#6b5a48'); } } }, { b: '#2a221a', n: 2 }],
+    mirador_madera: [36, 80, 8, (d) => { for (const x of [6, 28]) R(d, x, 20, 3, 60, '#7a5230'); for (let y = 28; y < 78; y += 12) { LIN(d, 7, y, 29, y + 10, '#5a3a1e'); LIN(d, 29, y, 7, y + 10, '#5a3a1e'); } R(d, 2, 14, 32, 6, '#8a5c33'); R(d, 2, 10, 2, 6, '#7a5230'); R(d, 32, 10, 2, 6, '#7a5230'); R(d, 2, 10, 32, 1, '#7a5230'); TRI(d, 0, 10, 18, 0, 36, 10, '#c0392b'); }, { b: '#24160a', n: 1 }],
+    banderines: [60, 14, 2.6, (d) => { for (let i = 0; i < 60; i++) R(d, i, 2 + Math.sin((i / 59) * Math.PI) * 4, 1, 1, '#5a3a1e'); for (let k = 0; k < 7; k++) { const x = 4 + k * 8, y = 3 + Math.sin(((x) / 59) * Math.PI) * 4; TRI(d, x, y, x + 6, y, x + 3, y + 7, ['#e8473b', '#ffb02e', '#3f9a45', '#2f6fd6'][k % 4]); } }, { n: 1, elev: 3.2 }],
     // hitos grandes (al fondo, se acercan despacio)
     roble: [140, 150, 22, (d, r) => {
       R(d, 58, 60, 26, 90, '#6b4423'); R(d, 58, 60, 6, 90, '#87593a'); R(d, 78, 60, 6, 90, '#4f311a'); TRI(d, 58, 128, 36, 150, 60, 150, '#5a3a1e'); TRI(d, 84, 128, 106, 150, 82, 150, '#4f311a');
@@ -208,6 +213,8 @@
     rayas: [60, 24, (d) => { for (let k = 0; k < 22; k++) { const g = Math.floor(k / 5), j = k % 5; const x = 3 + g * 13 + j * 2.2; if (j === 4) LIN(d, x - 9, 6, x, 18, '#e8e2d0'); else R(d, x, 5, 1, 14, '#e8e2d0'); } }],
     pantalla: [64, 30, (d) => { R(d, 0, 0, 64, 30, '#11161d'); R(d, 0, 0, 64, 2, '#3b3f47'); const f = ['NEW YORK  ON TIME', 'PARIS     08:10', 'TOKYO     09:45', 'MADRID    11:20']; for (let k = 0; k < 4; k++) for (let i = 0; i < f[k].length; i++) if (f[k][i] !== ' ') R(d, 3 + i * 3.4, 5 + k * 6, 2, 3, k ? '#ffd36b' : '#7dff9a'); }],
     reloj: [16, 16, (d) => { BOLA(d, 8, 8, 7, 7, '#f4f0e6', 0.1, 0.15); LIN(d, 8, 8, 8, 3, '#3b3f47'); LIN(d, 8, 8, 11, 9, '#3b3f47'); }],
+    cartas: [48, 30, (d, r) => { for (let k = 0; k < 3; k++) { const y = 3 + k * 10; for (let i = 0; i < 48; i++) R(d, i, y + Math.sin((i / 47) * Math.PI) * 2, 1, 1, '#8a6a48'); for (let i = 0; i < 6; i++) { const x = 3 + i * 7.5 + (k % 2) * 3, yy = y + Math.sin((x / 47) * Math.PI) * 2 + 1; R(d, x, yy, 6, 5, r() > 0.3 ? '#efe4c8' : '#e8d6a8'); R(d, x, yy, 6, 1, '#c9b384'); LIN(d, x, yy + 1, x + 3, yy + 3, '#c9b384'); LIN(d, x + 6, yy + 1, x + 3, yy + 3, '#c9b384'); if (r() > 0.6) R(d, x + 2, yy + 3, 2, 1, '#c0392b'); } } }],
+    ventana_ciudad: [60, 40, (d, r) => { R(d, 0, 0, 60, 40, '#3b2a1e'); for (let y = 2; y < 38; y++) R(d, 2, y, 56, 1, css(mezcla(hx('#0b1030'), hx('#5a3a7a'), y / 38))); for (let i = 0; i < 12; i++) R(d, 3 + r() * 54, 3 + r() * 10, 1, 1, '#ffffff'); for (let k = 0; k < 11; k++) { const x = 2 + k * 5.2, h = 8 + r() * 22; R(d, x, 38 - h, 5, h, k % 2 ? '#1b1840' : '#24204e'); for (let y = 38 - h + 2; y < 37; y += 3) for (let xx = x + 1; xx < x + 4; xx += 2) if (r() > 0.45) R(d, xx, y, 1, 1, r() > 0.8 ? '#fff1c4' : '#ffd36b'); } R(d, 29, 2, 2, 36, '#3b2a1e'); R(d, 2, 19, 56, 2, '#3b2a1e'); R(d, 0, 37, 60, 3, '#5a3a1e'); }],
     puerta: [24, 44, (d) => { R(d, 0, 0, 24, 44, '#6b4423'); R(d, 2, 2, 20, 42, '#8a5a2f'); R(d, 4, 4, 7, 16, '#7a5230'); R(d, 13, 4, 7, 16, '#7a5230'); R(d, 4, 24, 7, 16, '#7a5230'); R(d, 13, 24, 7, 16, '#7a5230'); R(d, 18, 22, 2, 3, '#c9a227'); }],
   };
   const decoCache = new Map();
@@ -375,14 +382,14 @@
   }
   const pjCache = new Map();
   function dibujoPj(k, vista, emo, cerrado, abre, paso) {
-    const D = PJD[k]; if (!D) return null; const key = `${k}|${vista}|${emo || ''}|${cerrado ? 1 : 0}|${abre}|${paso}`; let c = pjCache.get(key);
+    const D = PJD[k]; if (!D) return null; emo = { emocion: 'feliz', verguenza: 'pena', decidido: 'orgullo', preocupa: 'pena', calma: null, serio: null }[emo] !== undefined ? { emocion: 'feliz', verguenza: 'pena', decidido: 'orgullo', preocupa: 'pena', calma: null, serio: null }[emo] : emo; const key = `${k}|${vista}|${emo || ''}|${cerrado ? 1 : 0}|${abre}|${paso}`; let c = pjCache.get(key);
     if (!c) { try { c = pintaPj(D, vista, emo, cerrado, abre, paso); } catch (e) { console.error('pj', k, e); c = lienzo(4, 4)[0]; } pjCache.set(key, c); if (pjCache.size > 600) pjCache.delete(pjCache.keys().next().value); }
     return c;
   }
   M.dibujoPj = dibujoPj;
   // íconos de emoción (globito pixelado)
   const ICO = { corazon: ['01100110', '11111111', '11111111', '01111110', '00111100', '00011000'], gota: ['0010', '0110', '1111', '1111', '0110'], exc: ['11', '11', '11', '11', '00', '11'], preg: ['0110', '1001', '0010', '0100', '0000', '0100'], nota: ['00011', '00011', '00010', '00010', '01110', '11110', '01100'], enojo: ['1010', '0100', '1010'], zzz: ['1111', '0010', '0100', '1111'], estrella: ['00100', '01110', '11111', '01110', '01010'] };
-  const EMO_ICO = { risa: ['nota', '#2f6fd6'], amor: ['corazon', '#ef2f5c'], sorpresa: ['exc', '#e8473b'], duda: ['preg', '#7c4dcc'], enojo: ['enojo', '#e8473b'], triste: ['gota', '#3b9ae8'], pena: ['gota', '#3b9ae8'], llora: ['gota', '#3b9ae8'], miedo: ['gota', '#7fc4f5'], sueno: ['zzz', '#6b7aa8'], orgullo: ['estrella', '#f4b400'], feliz: ['nota', '#f08c2e'] };
+  const EMO_ICO = { risa: ['nota', '#2f6fd6'], amor: ['corazon', '#ef2f5c'], sorpresa: ['exc', '#e8473b'], duda: ['preg', '#7c4dcc'], enojo: ['enojo', '#e8473b'], triste: ['gota', '#3b9ae8'], pena: ['gota', '#3b9ae8'], llora: ['gota', '#3b9ae8'], miedo: ['gota', '#7fc4f5'], sueno: ['zzz', '#6b7aa8'], orgullo: ['estrella', '#f4b400'], feliz: ['nota', '#f08c2e'], emocion: ['exc', '#f08c2e'], verguenza: ['gota', '#ff7b9a'], decidido: ['estrella', '#e8473b'], preocupa: ['gota', '#7fc4f5'] };
 
   // ================== LUGARES ==================
   const C = {
@@ -453,6 +460,13 @@
     avion: dentro({ piso: 'alfombra', pared: 'avion', techo: 'blanco', ancho: 1.3, alto: 2.1, fondo: 0, quieto: 1, afuera: C.dia, obj: [['asiento', 1.1, 0.85, 0.85]], niebla: ['#e8edf2', 4, 18] }),
     ny: fuera({ cielo: ['#120c34', '#3a2468', '#b0548a'], estrellas: 0.3, suelo: 'ciudad', camino: null, curva: 0.15, vel: 1.0, noche: 0.22, part: 'luces', lejos: [['ciudad', '#1b1840', 0.4, 0.2]], obj: [['edificio', 0.3, 4.5, 9], ['farola', 0.1, 3.4, 3.5], ['arbol_ciudad', 0.07, 4.2, 4.6]], niebla: ['#3a2a5a', 18, 80] }),
     oscuro: fuera({ cielo: ['#000000', '#040407', '#08080e'], suelo: 'oscuro', camino: null, quieto: 1, lejos: [], obj: [], noche: 0.5, foco: 1, niebla: ['#000000', 2, 9] }),
+    refugio_nox: dentro({ piso: 'tierra', pared: 'raiz', techo: 'raiz', ancho: 1.5, alto: 2.2, fondo: 4.6, vel: 0.35, deco: [['i', 0.6, 3.8, 1.0, 2.0, 'cartas'], ['d', 0.6, 3.8, 1.0, 2.0, 'cartas'], ['f', -0.9, 0.9, 0.8, 1.9, 'cartas']], muebles: [['vela', -0.7, 2.4], ['baul', 0.6, 3.6], ['vela', 0.9, 1.6], ['vela', -0.3, 3.9]], niebla: ['#100804', 1.5, 8], noche: 0.42, part: 'polvo' }),
+    valle_vacio: fuera({ cielo: C.gris, nubes: 6, suelo: 'pasto_seco', camino: 'tierra', anchoC: 0.7, curva: 0.3, part: 'viento', lejos: [['montes', '#9aa3ad', 0.35, 0.15, 1], ['colinas', '#a7ad8a', 0.12, 0.3]], obj: [['arbol_seco', 0.05, 3, 12], ['roca', 0.08, 1.4, 8], ['hierba_duna', 0.3, 1.2, 6], ['ruina_columna', 0.015, 3, 10]], niebla: ['#c9cdd2', 10, 50] }),
+    calle_refugio: fuera({ cielo: ['#0b0b24', '#22204a', '#4a3060'], estrellas: 0.5, luna: [0.5, 0.1], suelo: 'piedra', camino: null, curva: 0.1, anchoC: 1.0, vel: 0.8, muro: { lado: 'ambos', lx: 2.0, alto: 10, tex: 'ladrillo' }, noche: 0.3, part: 'luciernagas', obj: [['farol', 0.08, 1.5, 1.7], ['buzon', 0.12, 1.4, 1.7], ['planta', 0.1, 1.5, 1.7], ['banderines', 0.05, 0, 0.1], ['linterna', 0.1, 0.4, 1.2]], niebla: ['#2a2340', 6, 30] }),
+    ny_cuarto: dentro({ piso: 'tablas_l', pared: 'ladrillo', techo: 'blanco', ancho: 1.8, alto: 2.7, fondo: 4.6, quieto: 1, deco: [['f', -1.4, 1.4, 0.6, 2.4, 'ventana_ciudad'], ['i', 1.2, 2.4, 1.0, 1.9, 'cuadro'], ['d', 1.0, 2.4, 1.1, 1.9, 'mapa']], muebles: [['cama', -0.9, 3.5], ['mesa', 0.9, 3.3], ['maletas', 1.3, 2.0], ['planta', -1.4, 2.0], ['lampara_techo', 0, 2.2]], afuera: ['#0b1030', '#3a2a6a'], noche: 0.1, niebla: ['#1a1414', 2, 10], part: 'polvo' }),
+    roble_comunidad: fuera({ cielo: C.tarde, sol: [0.8, 0.24], nubes: 3, aves: 1, part: 'polen', obj: [...OBJ_BOSQUE, ['tienda', 0.07, 2.4, 6], ['cabana', 0.035, 3.4, 8], ['mirador_madera', 0.02, 4, 9], ['banderines', 0.06, 0, 0.1], ['farol_madera', 0.1, 1.35, 1.45], ['mochilas', 0.04, 1.4, 3]], meta: ['roble', 30, 14, 0] }),
+    llanura_noche: fuera({ cielo: C.noche, estrellas: 1.5, luna: [0.25, 0.14], suelo: 'pasto_noche', camino: 'tierra', curva: 0.4, noche: 0.42, lejos: [['ciudad', '#141830', 0.07, 0.15], ['colinas', '#1c2a3a', 0.12, 0.3]], obj: [['hierba', 0.4, 1.05, 4], ['roca', 0.05, 1.5, 6], ['arbol_seco', 0.03, 3, 10], ['farol_madera', 0.03, 1.4, 1.5]], part: 'luciernagas', meta: ['avion', 40, 26, -12], niebla: ['#10183a', 10, 50] }),
+    bodega: dentro({ pared: 'madera_v', techo: 'vigas', alto: 2.0, ancho: 1.7, fondo: 6, quieto: 1, deco: [['i', 2, 2.6, 1.2, 1.6, 'ventana_avion'], ['d', 3.6, 4.2, 1.2, 1.6, 'ventana_avion']], muebles: [['barril', -1.2, 2.2], ['cajas', 1.1, 3.0], ['barril', 1.3, 4.4], ['cajas', -1.1, 4.8], ['baul', 0.2, 5.4]], niebla: ['#050302', 1, 7], noche: 0.55, foco: 1, part: 'gotas' }),
     creditos: fuera({ cielo: C.noche, estrellas: 2, luna: [0.82, 0.16], suelo: 'pasto_noche', camino: null, quieto: 1, noche: 0.4, part: 'luciernagas', meta: ['roble', 26, 26, 0], niebla: ['#121a45', 10, 50] }),
   };
   M.tiene = (k) => !!LUG[k]; M.LUG = LUG;
@@ -466,8 +480,8 @@
     tablas: [['#a7713e', '#875a2f', '#c28c55'], 'tablas'], tablas_l: [['#9a6636', '#7a4f29', '#b5804a'], 'tablas_l'], baldosa: [['#e4e9ee', '#c7d0d9', '#ffffff'], 'baldosa'], alfombra: [['#3b5aa8', '#2f4a8c', '#4f70c4'], 'alfombra'],
     ciudad: [['#3b3d46', '#30323a', '#4a4d57'], 'ciudad'], selva: [['#3e6b34', '#2f5629', '#55843f'], 'selva'], tejas: [['#9a4b32', '#7a3a26', '#b55d40'], 'tejas'], oscuro: [['#0b0b12', '#07070c', '#13131d'], 'tierra'],
   };
-  const PARED = { troncos: ['#8a5a2f', '#5e3b1c', '#a8743f'], piedra: ['#8d8780', '#6b665f', '#a8a299'], roca: ['#5f5247', '#4a3f36', '#776759'], blanca: ['#eef1f4', '#cfd6dd', '#ffffff'], madera_v: ['#8a6038', '#5f3f22', '#a8774a'], vidrio: ['#3b4453', '#22293a', '#6b7a90'], avion: ['#eef1f4', '#cfd6dd', '#ffffff'] };
-  const TECHO = { vigas: ['#5e3b1c', '#3f2612', '#7a5230'], roca: ['#4a3f36', '#3a3029', '#5f5247'], blanco: ['#f4f6f8', '#d6dde4', '#ffffff'] };
+  const PARED = { ladrillo: ['#9a4b32', '#6e3322', '#b55d40'], raiz: ['#5b4632', '#3e2f22', '#73593f'], troncos: ['#8a5a2f', '#5e3b1c', '#a8743f'], piedra: ['#8d8780', '#6b665f', '#a8a299'], roca: ['#5f5247', '#4a3f36', '#776759'], blanca: ['#eef1f4', '#cfd6dd', '#ffffff'], madera_v: ['#8a6038', '#5f3f22', '#a8774a'], vidrio: ['#3b4453', '#22293a', '#6b7a90'], avion: ['#eef1f4', '#cfd6dd', '#ffffff'] };
+  const TECHO = { raiz: ['#3e2f22', '#2a2018', '#5b4632'], vigas: ['#5e3b1c', '#3f2612', '#7a5230'], roca: ['#4a3f36', '#3a3029', '#5f5247'], blanco: ['#f4f6f8', '#d6dde4', '#ffffff'] };
   const AGUA = { rio: ['#4fa6d8', '#3a8cc0', '#9ad8f6'], mar: ['#2f8fd0', '#2277b3', '#8fd0f5'], poza: ['#3fc1c9', '#2ea4ad', '#9ff2ee'], laguna: ['#4f9fb0', '#3f8696', '#8fcfd9'], abismo: ['#21425f', '#183450', '#3a6890'] };
 
   // ================== ESTADO ==================
@@ -508,7 +522,7 @@
   let pend = 0, cx0 = 0;
   const off = (dz) => (E.tipo === 'dentro' ? 0 : cx(camZ + dz) - cx0 - dz * pend);
   // ---------- texturas (dejan el color en CR, CG, CB) ----------
-  let CR = 0, CG = 0, CB = 0;
+  let CR = 0, CG = 0, CB = 0, dentroAhora = false;
   const pon3 = (c) => { CR = c[0]; CG = c[1]; CB = c[2]; };
   function texSuelo(tipo, p, wx, wz, dz) {
     const lejos = dz > 22;
@@ -540,6 +554,8 @@
       case 'troncos': { const k = wy * 3.2, i = Math.floor(k), v = k - i; pon3(v < 0.12 || v > 0.9 ? p[1] : v < 0.32 ? p[2] : p[0]); if (h2(Math.floor(u * 5), i) < 0.05 && v > 0.3 && v < 0.7) pon3(p[1]); break; }
       case 'piedra': { const fy = wy * 3, r = Math.floor(fy), fx = u * 2 + (r % 2) * 0.5, c = Math.floor(fx); const j = fy - r < 0.1 || fx - c < 0.06; pon3(j ? p[1] : h2(c, r) > 0.66 ? p[2] : h2(c, r) < 0.2 ? mezcla(p[0], p[1], 0.5) : p[0]); break; }
       case 'roca': { const a = h2(Math.floor(u * 2.3), Math.floor(wy * 2.3)), b = h2(Math.floor(u * 6), Math.floor(wy * 6)); pon3(a < 0.3 ? p[1] : a > 0.75 ? p[2] : p[0]); if (b < 0.08) pon3(p[1]); break; }
+      case 'ladrillo': { const fy = wy * 5, r = Math.floor(fy), fx = u * 2.6 + (r % 2) * 0.5, c = Math.floor(fx); const j = fy - r < 0.16 || fx - c < 0.07; pon3(j ? [190, 170, 150] : h2(c, r) > 0.7 ? p[2] : h2(c, r) < 0.2 ? p[1] : p[0]); if (!dentroAhora) { const vu = ((u * 0.45) % 1 + 1) % 1, vy = (wy - 1.6) % 2.6; if (wy > 1.6 && vu > 0.3 && vu < 0.62 && vy > 0.4 && vy < 1.6) { const on = h2(Math.floor(u * 0.45), Math.floor((wy - 1.6) / 2.6)) > 0.45; pon3(vu < 0.33 || vu > 0.59 || vy < 0.48 || vy > 1.52 ? [60, 40, 30] : on ? [255, 212, 120] : [40, 50, 80]); } } break; }
+      case 'raiz': { const k = u * 3 + Math.sin(wy * 2.3 + u) * 0.6, i = Math.floor(k); pon3(k - i < 0.18 ? p[1] : h2(i, Math.floor(wy * 2)) > 0.7 ? p[2] : p[0]); if (h2(Math.floor(u * 6), Math.floor(wy * 6)) < 0.03) pon3([95, 140, 70]); break; }
       case 'blanca': pon3(wy < 0.15 ? p[1] : wy > 0.97 && wy < 1.02 ? p[1] : p[0]); break;
       case 'madera_v': { const k = u * 4, i = Math.floor(k); pon3(k - i < 0.1 ? p[1] : h2(i, 3) > 0.6 ? p[2] : p[0]); if (h2(i, Math.floor(wy * 4)) < 0.04) pon3(p[1]); break; }
       case 'vidrio': { const mu = (u * 0.5) % 1 < 0.04, mv = (wy * 0.55) % 1 < 0.035; if (mu || mv || wy < 0.35) { pon3(wy < 0.35 ? [70, 76, 90] : p[1]); break; } const [a, b] = pal.afuera; const t = sat(1 - (wy - 0.35) / 4); pon3(mezcla(a, b, t)); if (wy < 1.15) pon3(mezcla(CR ? [CR, CG, CB] : a, [60, 64, 75], 0.6)); if (wy < 1.15 && (u * 0.7) % 1 < 0.03) pon3([255, 220, 120]); CR = CR * 0.85 + 20; CG = CG * 0.85 + 24; CB = CB * 0.85 + 34; break; }
@@ -578,8 +594,8 @@
       if (E.agua && !o.agua && enAgua(lx)) continue; if (E.agua && o.agua && !enAgua(lx) && nom !== 'poste') continue;
       if (E.muro) { const lim = E.muro.lx - 0.15; if ((E.muro.lado !== 'der' && lx < -lim) || (E.muro.lado !== 'izq' && lx > lim)) continue; }
       if (E.tipo === 'dentro' && Math.abs(lx) > E.ancho - 0.2) lx = Math.sign(lx) * (E.ancho - 0.25);
-      if (o.techo ? dz < 2.6 : dz < 0.9 + def[2] * 0.12) continue;
-      if (E.tipo !== 'dentro' && !o.techo && !o.agua && a >= 0) { const mitad = (def[2] * def[0]) / def[1] / 2 * 0.8, lib = (E.anchoC || 0.6) + 0.2; if (Math.abs(lx) - mitad < lib) lx = s * (lib + mitad); }
+      if (o.techo ? dz < 2.6 : o.elev ? dz < 5 : dz < 0.9 + def[2] * 0.12) continue;
+      if (E.tipo !== 'dentro' && !o.techo && !o.agua && !o.elev && a >= 0) { const mitad = (def[2] * def[0]) / def[1] / 2 * 0.8, lib = (E.anchoC || 0.6) + 0.2; if (Math.abs(lx) - mitad < lib) lx = s * (lib + mitad); }
       lista.push({ nom, v: Math.floor(h2(c, j + 77) * (o.n || 1)), lx, dz, op: op || {} });
     }
   }
@@ -603,7 +619,7 @@
     const capas = (E.lejos || []).map((L) => { const a = new Int16Array(W); for (let x = 0; x < W; x++) a[x] = Math.round(hzI - alturaCapa(L, x, sh)); return [a, hx(L[1])]; });
     const ancho = dentroT ? E.ancho : 0, techoAlto = dentroT ? E.alto : E.techo ? E.techo.alto : 0;
     const muroL = dentroT ? ancho : E.muro && E.muro.lado !== 'der' ? E.muro.lx : 0, muroR = dentroT ? ancho : E.muro && E.muro.lado !== 'izq' ? E.muro.lx : 0;
-    const muroAlto = dentroT ? 99 : E.muro ? E.muro.alto : 0, pMuro = (PARED.roca).map(hx);
+    const muroAlto = dentroT ? 99 : E.muro ? E.muro.alto : 0, texMuro = (E.muro && E.muro.tex) || 'roca', pMuro = (PARED[texMuro] || PARED.roca).map(hx); dentroAhora = dentroT;
     const fondo = dentroT && E.fondo ? E.fondo - camZ : 0;
     const decos = dentroT ? (E._deco || (E._deco = E.deco.map(([pa, a, b, y0, y1, n]) => ({ pa, a, b, y0, y1, t: decoTex(n, { afuera: E.afuera, lluvia: E.lluviaVentana, estrellas: E.estrellasVentana, nieve: E.nieveVentana, campo: E.campoVentana }) })))) : [];
     pal.afuera = (E.afuera || C.dia).map(hx);
@@ -639,7 +655,7 @@
           if (mojado < 1) { CR *= mojado; CG *= mojado; CB *= mojado * 1.05; }
         } else if (sup === 2) { wx = dx * dz; texTecho(E.techo, pT, wx, wz); }
         else if (sup === 3) {
-          const wy = camH - (fy * dz) / F; texPared(dentroT ? E.pared : 'roca', dentroT ? pP : pMuro, wz, wy);
+          const wy = camH - (fy * dz) / F; texPared(dentroT ? E.pared : texMuro, dentroT ? pP : pMuro, wz, wy);
           if (dentroT) for (const D of decos) { if (D.pa !== (lado < 0 ? 'i' : 'd') || !D.t) continue; if (wz >= D.a && wz < D.b && wy >= D.y0 && wy < D.y1) { const u = lado < 0 ? (D.b - wz) / (D.b - D.a) : (wz - D.a) / (D.b - D.a); const tx = Math.floor(u * D.t.w), ty = Math.floor((1 - (wy - D.y0) / (D.y1 - D.y0)) * D.t.h); const v = D.t.px[ty * D.t.w + tx]; if (v >>> 24 > 100) { CR = v & 255; CG = (v >> 8) & 255; CB = (v >> 16) & 255; } } }
           const sombra = 0.82 + 0.18 * Math.sin(lado * 0.5 + 1); CR *= sombra; CG *= sombra; CB *= sombra;
         } else {   // pared del fondo
@@ -709,7 +725,8 @@
       return { k, x: W / 2 + (lx + off(dz)) * s, y: hzI + camH * s, h: alto * s, s, dz, i };
     });
   }
-  const tinte = [];
+  const tinte = [], rects = {};
+  M.rectPj = (k) => { const r = rects[k], b = cv && cv.getBoundingClientRect(); if (!r || !b) return null; const e = b.width / cv.width; return { x: b.left + r[0] * e, y: b.top + r[1] * e, w: r[2] * e, h: r[3] * e }; };
   function personajes(pos, no) {
     const andando = vel > 0.25;
     pos.sort((a, b) => b.dz - a.dz);
@@ -733,6 +750,7 @@
         c = tc;
       }
       gd.drawImage(c, Math.round(x0), Math.round(y0), Math.round(w), Math.round(h));
+      rects[p.k] = [x0, y0, w, h];
       // globito de emoción
       if (burbuja.k === p.k && T < burbuja.hasta && EMO_ICO[emo]) {
         const [nom, col] = EMO_ICO[emo], m = ICO[nom], px = Math.max(2, Math.round(P * 0.9)), bw = (m[0].length + 4) * px, bh = (m.length + 4) * px;
@@ -749,25 +767,29 @@
     const pp = mio.p; let q = pp.frente, tipo = 'f';
     if (emo === 'risa' && !espalda) { let t = T % mio.total; for (const f of mio.cuadros) { q = f; if ((t -= f.dur) < 0) break; } tipo = 'baile'; }
     else if (espalda && pp.vuelta && pp.vuelta.length > 2) { q = pp.vuelta[Math.floor(pp.vuelta.length / 2)]; tipo = 'e'; }
-    const parp = tipo === 'f' && !hablando && (T + 0.6) % 3.6 < 0.13;
+    const parp = tipo === 'f' && (T + 0.6) % 3.6 < 0.13;
     const abre = tipo === 'f' && hablando ? (Math.floor(T * 9) % 3 === 0 ? 0 : 1 + (Math.floor(T * 9) % 2)) : 0;
-    const e = tipo === 'f' ? mapEmo(emo) : '';
+    const e = tipo === 'f' ? mapEmo(emo) || animoPeach : '';
     const key = `${mio.cuadros.indexOf(q)}|${tipo}|${e}|${parp ? 1 : 0}|${abre}|${emo === 'llora' ? Math.floor(T * 6) % 3 : 0}`;
     let r = peachCache.get(key);
     if (!r) {
       const M2 = 8, [c, d] = lienzo(q.c.width + M2 * 2, q.c.height + M2 * 2); d.drawImage(q.c, M2, M2);
       if (tipo === 'f' && q.ojos) {
-        try { if (e && window.peachCara) window.peachCara(d, q, e, M2, M2, abre > 0); } catch (er) { /* sin cara */ }
+        try { if (window.peachCara) window.peachCara(d, q, e, M2, M2, abre); } catch (er) { /* sin cara */ }
         const { a, b, sep } = q.ojos, piel = `rgb(${pp.piel})`, borde = `rgb(${pp.borde})`;
-        if (parp && !e) for (const o of [a, b]) { d.fillStyle = piel; d.fillRect(o.x0 + M2, o.y0 + M2, o.x1 - o.x0, o.y1 - o.y0); d.fillStyle = '#000'; d.fillRect(o.x0 + M2, o.y0 + M2 + Math.floor((o.y1 - o.y0) / 2), o.x1 - o.x0, 1); }
-        if (abre) { const mx = Math.round((a.x0 + a.x1 + b.x0 + b.x1) / 4) + M2, my = Math.round((a.y0 + a.y1) / 2 + sep * 0.5) + M2, an = abre > 1 ? 6 : 4; d.fillStyle = borde; d.fillRect(mx - an / 2, my - 1, an, abre + 2); d.fillStyle = '#3a0d05'; d.fillRect(mx - an / 2 + 1, my, an - 2, abre); if (abre > 1) { d.fillStyle = '#ff7b86'; d.fillRect(mx - an / 2 + 1, my + abre - 1, an - 2, 1); } }
+        if (parp && /^(tranquilo|serio|preocupado|curioso|enojado|triste)$/.test(e)) for (const o of [a, b]) { d.fillStyle = piel; d.fillRect(o.x0 + M2, o.y0 + M2, o.x1 - o.x0, o.y1 - o.y0); d.fillStyle = '#000'; d.fillRect(o.x0 + M2, o.y0 + M2 + Math.floor((o.y1 - o.y0) / 2), o.x1 - o.x0, 1); }
       }
       r = { peach: true, c, u: { y1: mio.u.y1 + M2, y0: mio.u.y0 + M2 }, cab: (q.cabeza || (q.x0 + q.x1) / 2) + M2 };
       peachCache.set(key, r); if (peachCache.size > 300) peachCache.delete(peachCache.keys().next().value);
     }
     return r;
   }
-  const mapEmo = (e) => ({ feliz: 'feliz', risa: 'feliz', triste: 'triste', pena: 'triste', sorpresa: 'sorpresa', miedo: 'asustado', enojo: 'enojado', amor: 'amor', duda: 'curioso', orgullo: 'orgulloso', sueno: 'aburrido', llora: 'llorando' }[e] || '');
+  const mapEmo = (e) => ({ feliz: 'feliz', risa: 'feliz', triste: 'triste', pena: 'preocupado', sorpresa: 'sorpresa', miedo: 'asustado', enojo: 'enojado', amor: 'amor', duda: 'curioso', orgullo: 'orgulloso', sueno: 'dormido', llora: 'llorando', calma: 'tranquilo', serio: 'serio', emocion: 'emocionado', verguenza: 'avergonzado', decidido: 'decidido', preocupa: 'preocupado' }[e] || '');
+  // el ánimo de Peach cambia con lo que va pasando (si la línea no dice uno, se adivina por el texto)
+  let animoPeach = 'tranquilo';
+  const PISTAS = [['llora', /llor|lagrim|sollo/], ['risa', /\bja\b|jaja|se rio|se rieron|carcaj|risa/], ['miedo', /miedo|temblab|asust|terror|panico|grit/], ['enojo', /enoj|furios|rabia|harto|frunci|grun/], ['triste', /triste|bajo la cabeza|bajo las orejas|perdon|lo siento|extran|nunca volv/], ['amor', /abraz|te quiero|carino|gracias|amig/], ['verguenza', /verguenz|se sonroj|\bups\b|chueco/], ['emocion', /increible|wow|genial|aventura|emocion/], ['duda', /\?|no se|quiza|tal vez|a lo mejor|hmm/], ['feliz', /!|sonri|feliz|listo/], ['decidido', /prometo|vamos a|lo haremos|no me rindo|voy a/], ['preocupa', /cuidado|peligro|tarde|no hay tiempo/]];
+  const adivina = (t) => { t = (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a = PISTAS.find(([, re]) => re.test(t)); return a ? a[0] : null; };
+  M.adivina = adivina;
   // ---------- partículas en 3D ----------
   let pv = [], pTipo = '';
   function iniPart() { pv = []; pTipo = E.part || ''; const n = { polen: 50, luciernagas: 40, lluvia: 220, lluvia_lejos: 90, gotas: 60, nieve: 160, brasas: 40, niebla: 14, hojas: 30, polvo: 50, vapor: 16, viento: 30, luces: 60 }[pTipo] || 0; for (let i = 0; i < n; i++) pv.push(nuevaP(true)); }
@@ -819,7 +841,12 @@
     Ek = k; E = LUG[k]; E._deco = null; camZ = E.tipo === 'dentro' && E.fondo ? 0 : (h2(k.length, k.charCodeAt(1) || 3) * 200) | 0; iniZ = camZ; vel = E.quieto ? 0 : E.vel * 0.5; prepCielo(); iniPart(); return true;
   };
   M.quien = (l) => { quien = (l || []).filter((k) => k === 'peach' || PJD[k]); };
-  M.habla = (k, emo, ms = 1500) => { if (k && k !== 'yo') { habla = { k, hasta: T + ms / 1000, ini: T }; if (emo) { emociones[k] = emo; burbuja = { k, hasta: T + 2.4 }; } else if (emociones[k] && Math.random() < 0.4) delete emociones[k]; } };
+  M.habla = (k, emo, ms = 1500, texto = '') => {
+    if (k && k !== 'yo') { habla = { k, hasta: T + ms / 1000, ini: T }; const e = emo || adivina(texto); if (e) { emociones[k] = e; if (emo) burbuja = { k, hasta: T + 2.4 }; } else delete emociones[k]; }
+    else if (!k) { const e = adivina(texto); if (e && /peach|el mono/i.test(texto)) emociones.peach = e; }
+    if (emociones.peach) animoPeach = mapEmo(emociones.peach) || animoPeach;
+  };
+  M.calma = () => { animoPeach = 'tranquilo'; emociones = {}; };
   M.emocion = (k, emo) => { if (emo) emociones[k] = emo; else delete emociones[k]; };
   M.caminar = (si) => { caminar = !!si; };
   M.caja = (frac) => { if (frac > 0.2 && frac <= 1) cajaTop = frac; };

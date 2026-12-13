@@ -7,7 +7,7 @@
   const conf = (s, k) => (s[k] >= 3 ? 'alta' : s[k] >= 0 ? 'media' : 'baja');
 
   Object.assign(E, {
-    c1_cap: { cap: { n: 1, t: 'El lugar donde comienzan los sueños' }, lugar: 'arroyo', ir: 'c1m1' },
+    c1_cap: { cap: { n: 1, t: 'El lugar donde comienzan los sueños' }, lugar: 'arroyo', t: ['Este capítulo se lee como un árbol. La historia avanza y, en ciertos puntos, se abre en ramas. Cada rama deja una huella y después las ramas vuelven a encontrarse.'], ir: 'c1m1' },
 
     // ---------------- Misión 1 ----------------
     c1m1: {
@@ -231,6 +231,9 @@
         { t: '🪁 La cometa del tejado', si: (s) => !s.f.sec_cometa, ir: 'c1s_cometa' },
         { t: '🍲 La receta perdida', si: (s) => !s.f.sec_receta, ir: 'c1s_receta' },
         { t: '✏️ El dibujo de la torre', si: (s) => !s.f.sec_torre, ir: 'c1s_torre' },
+        { t: '🔑 Ayudar al topo con sus llaves', si: (s) => !s.f.sec_llave, ir: 'c1x_llave' },
+        { t: '🍞 El pan duro de la garceta', si: (s) => !s.f.sec_pan, ir: 'c1x_pan' },
+        { t: '🪵 La cerca de Finn', si: (s) => !s.f.sec_cerca, ir: 'c1x_cerca' },
         { t: '➡️ Seguir con la historia', ir: 'c1m6' },
       ],
     },
@@ -405,7 +408,7 @@
       ir: 'c1m9',
     },
     c1m8_refugio: {
-      lugar: 'cabana', quien: ['peach'],
+      lugar: 'refugio_nox', quien: ['peach'],
       t: ['Lo siguieron hasta un refugio escondido entre los juncos. Nox entró. Por la rendija se veía una caja llena de cartas sin enviar.'],
       op: [
         { t: 'Leer las cartas mientras él no ve.', fx: { pistas: 2, leyo_cartas: 1, nox: -1 }, dice: ['Todas empezaban igual: «Querida…». Todas eran para alguien que se fue con una estrella cosida en el abrigo.', 'Nox te descubrió. No gritó. Solo cerró la caja.'] },

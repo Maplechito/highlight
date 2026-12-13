@@ -26,7 +26,7 @@
     topoc: { n: 'El topo cocinero', e: '🐭', c: '#7c6f64', x: '🍲' }, crias: { n: 'Las crías', e: '🦡', c: '#6b4f2a', chico: true }, guardia: { n: 'Un guardia', e: '🐗', c: '#7f1d1d' },
     yo: { n: '', e: '', c: '#0f766e' },
   };
-  const EMO = { feliz: '😊', risa: '😆', triste: '😢', sorpresa: '😮', miedo: '😨', enojo: '😠', pena: '😔', amor: '💛', duda: '🤔', orgullo: '😤', sueno: '💤', llora: '🥹' };
+  const EMO = { feliz: '😊', risa: '😆', triste: '😢', sorpresa: '😮', miedo: '😨', enojo: '😠', pena: '😔', amor: '💛', duda: '🤔', orgullo: '😤', sueno: '💤', llora: '🥹', calma: '🙂', serio: '😐', emocion: '🤩', verguenza: '😳', decidido: '😤', preocupa: '😟' };
 
   // ---------- escenarios: cielo, suelo, sol/luna, decoración (emoji x% y% tamaño), bloques, agua y partículas ----------
   const L = {
@@ -173,7 +173,7 @@
 #hist .hLog{position:absolute;inset:0;z-index:9;background:rgba(255,250,240,.98);overflow:auto;padding:calc(56px + env(safe-area-inset-top)) 18px 30px;font-size:15px;line-height:1.5}
 #hist .hLog p{margin:0 0 10px}
 #hist .hLog b{color:#7c2d12}
-#hist .hLog button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;all:unset;cursor:pointer;background:#ffe9bd;border:3px solid #3b2314;border-radius:12px;padding:6px 12px;font:800 13px system-ui;box-shadow:0 3px 0 #3b2314}
+#hist .hLog button{all:unset;position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;cursor:pointer;background:#ffe9bd;border:3px solid #3b2314;border-radius:12px;padding:6px 12px;font:800 13px system-ui;box-shadow:0 3px 0 #3b2314}
 #hist .hFlash{position:absolute;inset:0;background:#fff;z-index:7;pointer-events:none;animation:hFl .9s ease-out forwards}
 @keyframes hFl{from{opacity:.85}to{opacity:0}}
 #hist .hNegro{position:absolute;inset:0;background:#000;z-index:7;pointer-events:none;animation:hNe 2.4s ease-in forwards}
@@ -188,13 +188,14 @@
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     raiz = document.createElement('div'); raiz.id = 'hist'; raiz.hidden = true;
     raiz.innerHTML = `<canvas class="h3d"></canvas><div class="hVin"></div>
-      <div class="hBarra"><button class="hOmitir" type="button">⏭ Omitir</button><div class="hDonde"></div><button class="hLogB" type="button" title="Lo que ya pasó">📜</button><button class="hSon" type="button" title="Sonido">🔊</button></div>
+      <div class="hBarra"><button class="hOmitir" type="button">⏭ Omitir</button><div class="hDonde"></div><button class="hDiarioB" type="button" title="Diario del explorador">📔</button><button class="hLogB" type="button" title="Lo que ya pasó">📜</button><button class="hSon" type="button" title="Sonido">🔊</button></div>
       <div class="hCaja"><div class="hQuien"></div><div class="hTxt"></div><div class="hOps"></div><div class="hSig">toca para seguir ▼</div></div>`;
     document.body.append(raiz);
     caja = raiz.querySelector('.hCaja'); window.MUNDO3D.montar(raiz.querySelector('.h3d')); const mideCaja = () => { const r = raiz.getBoundingClientRect(), b = caja.getBoundingClientRect(); if (r.height) window.MUNDO3D.caja((b.top - r.top) / r.height); }; new ResizeObserver(mideCaja).observe(caja); addEventListener('resize', mideCaja);
     quienDiv = raiz.querySelector('.hQuien'); txtDiv = raiz.querySelector('.hTxt'); sigDiv = raiz.querySelector('.hSig'); opsDiv = raiz.querySelector('.hOps'); dondeDiv = raiz.querySelector('.hDonde'); sonBtn = raiz.querySelector('.hSon');
     raiz.querySelector('.hOmitir').onclick = (e) => { e.stopPropagation(); preguntarOmitir(); };
     raiz.querySelector('.hLogB').onclick = (e) => { e.stopPropagation(); verLog(); };
+    raiz.querySelector('.hDiarioB').onclick = (e) => { e.stopPropagation(); verDiario(); };
     sonBtn.onclick = (e) => { e.stopPropagation(); try { window.SFX && window.SFX.toggle(); } catch { /* nada */ } pintaSon(); if (window.SFX && window.SFX.on) { window.SFX.musica(musAct); window.SFX.ambiente(ambAct); } };
     raiz.addEventListener('pointerup', (e) => { if (e.target.closest('button,input,form,a,.hLog,.hTar')) return; tocar(); });
     document.addEventListener('keydown', (e) => {
@@ -214,7 +215,7 @@
   // ---------- personajes en pantalla (los dibuja el mundo 3D) ----------
   let quienes = [];
   function ponQuien(l) { quienes = (l || []).filter((k) => PJ[k] && k !== 'yo'); if (S) S._quien = quienes; window.MUNDO3D.quien(quienes); }
-  function resalta(k, emo, ms) { if (k && k !== 'yo' && PJ[k] && !quienes.includes(k)) ponQuien([...quienes, k].slice(-5)); window.MUNDO3D.habla(k, emo, ms); }
+  function resalta(k, emo, ms, t) { if (k && k !== 'yo' && PJ[k] && !quienes.includes(k)) ponQuien([...quienes, k].slice(-5)); window.MUNDO3D.habla(k, emo, ms, t); }
 
   // ---------- estado y efectos ----------
   const H = window.HIST = window.HIST || {};
@@ -261,7 +262,7 @@
     t = sust(t); opsDiv.innerHTML = ''; sigDiv.style.visibility = 'hidden'; txtDiv.className = 'hTxt' + (k ? '' : ' narra');
     const p = k ? PJ[k] : null;
     quienDiv.textContent = k ? (k === 'yo' ? nom() : p ? p.n : k) : ''; quienDiv.style.background = p ? p.c : '#0f766e';
-    resalta(k, emo, t.length * 13 + 250); window.MUNDO3D.caminar(true);
+    resalta(k, emo, t.length * 13 + 250, t); window.MUNDO3D.caminar(true);
     if (k && emo && /feliz|risa|amor/.test(emo)) sfx('pop', { vol: 0.35 });
     logL.push(k ? `<b>${quienDiv.textContent}:</b> ${t}` : `<i>${t}</i>`); if (logL.length > 200) logL.shift();
     lineaCompleta = t; let i = 0; txtDiv.textContent = '';
@@ -303,7 +304,7 @@
     if (n.lugar) ponLugar(typeof n.lugar === 'function' ? n.lugar(S) : n.lugar);
     if ('mus' in n) musica(n.mus); if ('amb' in n) ambiente(n.amb);
     if (n.quien) ponQuien(typeof n.quien === 'function' ? n.quien(S) : n.quien);
-    if (n.mision) { S.mision = n.mision; sfx('campanita', { nota: 0 }); await tarjeta(`<small>Capítulo ${S.cap || 1}</small><h1>${n.mision}</h1>`, 'mision', null, 2600); }
+    if (n.mision) { S.mision = n.mision; window.MUNDO3D.calma(); sfx('campanita', { nota: 0 }); await tarjeta(`<small>Capítulo ${S.cap || 1}</small><h1>${n.mision}</h1>`, 'mision', null, 2600); }
     dondeDiv.textContent = `Cap. ${S.cap || 1}${S.mision ? ' · ' + S.mision : ''}`;
     aplicar(n.fx); bloqueo = false;
     await reproducir(n.t);
@@ -341,7 +342,7 @@
   const destino = (d) => (typeof d === 'function' ? seguro(() => d(S)) : d);
   async function despues(n) {
     if (n.final) await mostrarFinal(typeof n.final === 'function' ? n.final(S) : n.final);
-    if (n.fin) return creditos();
+    if (n.fin) { if (window.HIST_EPILOGO) { const ep = seguro(() => window.HIST_EPILOGO(S, S.nodo)) || []; if (ep.length) { bloqueo = false; await reproducir(ep); } } return creditos(); }
     const d = destino(n.ir); if (d) ir(d); else terminarHistoria();
   }
   async function mostrarFinal(f) {
@@ -379,6 +380,30 @@
     d.innerHTML = '<button type="button">✕ Cerrar</button>' + (logL.length ? logL.map((l) => `<p>${l}</p>`).join('') : '<p>Todavía no pasa nada.</p>');
     d.querySelector('button').onclick = (e) => { e.stopPropagation(); d.remove(); };
     raiz.append(d); d.scrollTop = d.scrollHeight;
+  }
+  // 📔 Diario del explorador: el mundo, los personajes y los secretos (se desbloquean al avanzar)
+  const FINALES = [['1A', 'Cap. 1 · El camino de la confianza'], ['1B', 'Cap. 1 · El mapa robado'], ['1C', 'Cap. 1 · El error que no se puede deshacer'], ['2-familia', 'Cap. 2 · Una familia de exploradores'], ['2-precio', 'Cap. 2 · El precio de la verdad'], ['2-rescate', 'Cap. 2 · El rescate'], ['2-separados', 'Cap. 2 · Caminos separados'], ['2-perdida', 'Cap. 2 · La expedición perdida'], ['2-ultima', 'Cap. 2 · La última oportunidad'],
+    ['3-1', '⭐⭐⭐ Nuestro nuevo hogar'], ['3-2', '⭐⭐⭐ La promesa cumplida'], ['3-3', '⭐⭐⭐ Una familia para siempre'], ['3-4', '⭐⭐⭐ El refugio'], ['3-5', '⭐⭐ El último rescate'], ['3-6', '⭐⭐ Los amigos nunca olvidan'], ['3-7', '⭐⭐ Dos caminos'], ['3-8', '⭐⭐ El viaje inesperado'], ['3-9', '⭐ La ruta incompleta'], ['3-10', '⭐ El explorador solitario'], ['3-11', '⭐ La última carta'], ['3-12', '🌑 El final que nadie quería']];
+  function verDiario() {
+    const cap = (S && S.cap) || 1, f = (S && S.f) || {}, ya = (k) => f[k] || meta.terminada, d = document.createElement('div'); d.className = 'hLog';
+    const sec = (t, ok, html) => `<h3 style="margin:18px 0 6px;font:900 17px system-ui;color:#7c2d12">${ok ? t : '🔒 ' + t}</h3>${ok ? html : '<p style="opacity:.6">Sigue jugando para descubrirlo.</p>'}`;
+    const pj = (n, t, ok = true) => (ok ? `<p><b>${n}.</b> ${t}</p>` : `<p style="opacity:.55"><b>???</b> Todavía no lo conoces.</p>`);
+    d.innerHTML = '<button type="button">✕ Cerrar</button><h2 style="margin:0 0 4px;font:900 22px system-ui">📔 Diario del explorador</h2><p style="opacity:.7">Lo que vas descubriendo se queda escrito aquí.</p>'
+      + sec('El Bosque de las Primeras Señales', true, '<p>Un lugar húmedo y antiguo donde casi todos sus habitantes nacen, viven y envejecen sin salir. No es que esté prohibido: simplemente los caminos se vuelven confusos pasando la colina del mirador, y quienes salían a explorarlos fueron dejando de volver. Con los años, «irse» pasó a ser una palabra que se dice en voz baja.</p><p>El sendero del arroyo, donde empieza todo, es luminoso y seguro. El cruce del letrero es el primer lugar donde elegir tiene peso. El Albergue del Roble es el hogar, el sitio al que la historia siempre regresa. Y el río es la frontera: ahí aparecen la brújula y Nox, las dos cosas que rompen la calma.</p>')
+      + sec('Más allá del bosque', cap >= 2 || meta.terminada, '<p>Según los rumores, fuera del bosque hay un puerto, unas montañas con pueblos y, mucho más allá, una ciudad donde las luces no se apagan. Nadie del bosque la llama por su nombre, porque casi nadie lo sabe: Nueva York.</p>')
+      + sec('Los personajes', true, pj('Peach', 'Mono pequeño, curioso y hablador. Quiere conocer el mundo desde que encontró, de muy chico, una postal rota arrastrada por el río. Dibuja porque es la única forma de visitar lugares que tiene. Trata a todos como si fueran interesantes. A veces se ilusiona tanto que no ve el peligro. Su miedo secreto es que un día se le quiten las ganas.')
+        + pj('Oldo', 'Tortuga anciana que administra el albergue. Habla en frases que parecen consejos, porque así evita contar lo que de verdad pasó. Pone cada noche un plato de más. No quiere impedir que los jóvenes viajen: quiere que viajen mejor que él.', cap > 1 || S.nodo !== 'c1m1')
+        + pj('Mimo', 'Mapache inventor. Lleva la cuenta de sus tuercas y de las veces que se han reído de él; la segunda lista es más larga. Su primer vehículo se incendió delante de todo el albergue. Lo que necesita no es que le digan que es un genio, sino que alguien se quede a escuchar cómo funciona.', cap > 1 || ya('conoce_mimo') || /c1m([4-9]|10)|c1s|c1x|c1_libre/.test(S.nodo))
+        + pj('Finn', 'Zorro joven, rápido y competitivo. Convierte todo en carrera porque así no tiene que conversar. Recuerda muy poco de su padre: la espalda, las tres rayas que tallaba y una brújula. Está enojado con él y a la vez lo busca. Respeta a quien juega limpio y detesta que le hagan favores.', cap > 1 || ya('conoce_finn') || /c1m([5-9]|10)|c1s|c1x|c1_libre/.test(S.nodo))
+        + pj('Nox', 'Gato negro, callado. Lleva años viajando solo de albergue en albergue, preguntando por una expedición de la que nadie quiere hablar. No pide ayuda porque cada vez que la pidió le contestaron con silencio. Si confían en él, es el más leal de todos. Sabe silbar, y enseñar a silbar es su forma de querer a alguien.', cap > 1 || /c1m(8|9|10)/.test(S.nodo))
+        + pj('Lumo', 'Conejo de sombrero de paja que conoce todos los atajos. Bueno, casi todos.', cap > 2 || ya('lumo_grupo'))
+        + pj('Bruna', 'Garza cartógrafa. Cosió la primera insignia de la estrella. Vive en una torre llena de mapas que se mecen con el viento.', cap >= 3 && ya('sabe_bruna') || meta.terminada)
+        + pj('Tú', 'Llegaste al bosque sin recordar bien cómo. Para Peach, eso te convierte en lo más interesante que ha pasado en años. Tu forma de ser la construyen tus decisiones.'))
+      + sec('La antigua expedición', meta.terminada || (cap >= 3 && /c3m([6-9]|10)|c3_/.test(S.nodo)), '<p>Hace muchos años existió una pequeña organización de exploradores que usaba como símbolo una estrella. Su regla era no abandonar a nadie. Siete de ellos salieron del Albergue del Roble buscando una ciudad lejana donde cualquiera podía empezar de nuevo. Los guiaba Bruna, una garza cartógrafa. Entre ellos iban el padre de Finn, un familiar de Nox y Oldo, que entonces era joven y ya era lento.</p><p>El viaje salió mal poco a poco. Encontraron en el camino un refugio donde varios viajeros perdidos habían formado una comunidad. Unos cazadores de tesoros siguieron a la expedición y lo saquearon. Bruna se culpó, porque ella había compartido la ruta, y el grupo se partió.</p><p>Oldo regresó al bosque. El padre de Finn volvió hacia atrás para ayudar a los que faltaban, y por eso su hijo creyó que lo había abandonado. El familiar de Nox decidió quedarse a vivir en el nuevo refugio, pero la carta que lo explicaba nunca llegó. Bruna juró que nadie volvería a reconstruir la ruta.</p><p>El cuarto del retrato guarda la lista de nombres. La brújula perteneció al padre de Finn. El mapa robado tiene marcada la primera mitad del camino.</p>')
+      + sec('Cómo se juega', true, '<p>La historia se lee como un árbol: avanza y, en ciertos puntos, se abre en ramas. Cada rama deja una huella y después las ramas vuelven a encontrarse. Lo que hiciste antes regresa más adelante, aunque nadie te avise.</p><p>Decir que no también es jugar. Ningún personaje cambia de opinión sin que tú hayas hecho algo, y perdonar no devuelve la confianza de golpe. Cuando alguien necesita ayuda, piensa: casi siempre hay una forma lógica de ayudar, y si te equivocas, puedes intentarlo otra vez.</p>')
+      + sec(`Finales descubiertos (${meta.finales.length} de ${FINALES.length})`, true, FINALES.map(([id, t]) => (meta.finales.includes(id) ? `<p>✅ ${t}</p>` : '<p style="opacity:.5">❔ ???</p>')).join(''));
+    d.querySelector('button').onclick = (e) => { e.stopPropagation(); d.remove(); };
+    raiz.append(d); d.scrollTop = 0;
   }
   async function creditos() {
     musica('estrellas'); ambiente(null); ponLugar('creditos'); ponQuien(['peach']);
