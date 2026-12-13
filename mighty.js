@@ -642,7 +642,7 @@
   // 🪶 Bajo · ⚖️ Normal · 🎯 Concentrado (igual que Fast y Pragmus)
   { const NV = { normal: ['⚖️', 'Normal'], concentrado: ['🎯', 'Concentr.'], bajo: ['🪶', 'Bajo'] }, ORD = ['normal', 'concentrado', 'bajo'], b = $('#mgNivel');
     const pinta = () => { b.innerHTML = NV[nivelM][0] + '<small>' + NV[nivelM][1] + '</small>'; b.classList.toggle('con', nivelM === 'concentrado'); b.title = 'Nivel: toca para cambiar (Normal → Concentrado → Bajo)'; };
-    if (b) { pinta(); b.onclick = () => { nivelM = ORD[(ORD.indexOf(nivelM) + 1) % 3]; try { localStorage.setItem('mg-nivel', nivelM); } catch { /* nada */ } pinta(); aviso('Nivel: ' + { normal: '⚖️ Normal', concentrado: '🎯 Concentrado (piensa más a fondo)', bajo: '🪶 Bajo (más rápido)' }[nivelM]); }; } }
+    if (b) { pinta(); b.onclick = () => { nivelM = ORD[(ORD.indexOf(nivelM) + 1) % 3]; try { localStorage.setItem('mg-nivel', nivelM); } catch { /* nada */ } pinta(); aviso('Nivel: ' + { normal: '⚖️ Normal (recomendado)', concentrado: '🎯 Concentrado (piensa más a fondo)', bajo: '🪶 Bajo (más rápido)' }[nivelM]); }; } }
   // ======================= 🔔 avisos: te avisa al celular cuando Mighty termina (aunque cierres la app) =======================
   const pintarAvisos = () => { const p = 'Notification' in window ? Notification.permission : 'denied', b = $('#mgAvisos'); b.textContent = p === 'granted' ? '🔔' : '🔕'; b.classList.toggle('on', p === 'granted'); b.title = p === 'granted' ? 'Avisos activados' : 'Activar avisos'; };
   $('#mgAvisos').onclick = async () => {
