@@ -7,6 +7,7 @@
   const HK = window.HK || {};
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, r = document) => r.querySelector(s);
+  let nivelM = (() => { try { const v = localStorage.getItem('mg-nivel'); return ['bajo', 'normal', 'concentrado'].includes(v) ? v : 'normal'; } catch { return 'normal'; } })();   // nivel del chat de Mighty
   const esc = HK.esc || ((s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   const md = (s, vivo) => (HK.md ? HK.md(s, vivo) : '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>');
   const sfx = (n, op) => { try { window.SFX && window.SFX.play(n, op); } catch { /* sin sonido */ } };
@@ -86,6 +87,7 @@
   .mgBtn{flex:none;height:46px;min-width:46px;border:none;border-radius:16px;background:linear-gradient(135deg,#ff7a1a,#ff2d55);color:#fff;font:inherit;font-weight:850;padding:0 14px;box-shadow:0 6px 20px rgba(255,70,20,.4)}
   .mgBtn:disabled{opacity:.5}
   .mgBtn.parar{background:linear-gradient(135deg,#55301f,#3a1020)}
+  .mgNivel{flex:none;align-self:stretch;min-width:58px;border-radius:14px;border:1px solid rgba(255,150,80,.4);background:rgba(20,8,4,.7);color:#ffd9b8;font:inherit;font-size:18px;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.mgNivel small{font-size:10.5px}.mgNivel.con{background:linear-gradient(135deg,#ff6a1a,#c2410c);color:#fff;box-shadow:0 0 14px rgba(255,106,26,.55)}
   .mgSug{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
   .mgSug button{flex:none;border:1px solid rgba(255,160,90,.3);background:rgba(20,8,4,.7);color:#ffd9b8;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px}
   .mgTipos{display:flex;flex-wrap:wrap;gap:7px;padding:4px 14px 10px}
@@ -334,7 +336,7 @@
     <section class="mgPanel on" data-p="chat">
       <div class="mgHilo" id="mgHilo"><div class="mgIntro">🔥 <b>Mighty</b> piensa a fondo antes de contestar y escribe con calma: tarda un poco más, pero sale completo y bien pensado.</div></div>
       <div class="mgPie"><div class="mgSug" id="mgSug"></div>
-        <form class="mgForm" id="mgForm"><textarea id="mgTxt" rows="1" placeholder="Pídele algo a Mighty…" enterkeyhint="send"></textarea><button class="mgBtn" id="mgEnviar" aria-label="Enviar">🔥</button></form></div>
+        <form class="mgForm" id="mgForm"><button type="button" class="mgNivel" id="mgNivel" aria-label="Nivel">⚖️<small>Normal</small></button><textarea id="mgTxt" rows="1" placeholder="Pídele algo a Mighty…" enterkeyhint="send"></textarea><button class="mgBtn" id="mgEnviar" aria-label="Enviar">🔥</button></form></div>
     </section>
     <section class="mgPanel" data-p="pdf">
       <div class="mgHilo" id="mgDocs"><div class="mgIntro">📄 <b>PDFs de Mighty:</b> portada a página completa, índice, tablas, gráficas y un diseño distinto cada vez. Elige el tipo o escribe lo que quieras.</div>
@@ -481,7 +483,7 @@
 
   // ---------- conversación con el puente ----------
   async function pedir(sub, extra, alEvento, signal) {
-    const r = await fetch('/api/mighty', { method: 'POST', headers: cab(), signal, body: JSON.stringify({ chat: CHAT(), modo: 'mighty', sub, desatado, previo: historial.slice(-6), ...extra }) });
+    const r = await fetch('/api/mighty', { method: 'POST', headers: cab(), signal, body: JSON.stringify({ chat: CHAT(), modo: 'mighty', sub, desatado, nivel: nivelM, previo: historial.slice(-6), ...extra }) });
     if (!r.ok) { let j = {}; try { j = await r.json(); } catch { /* nada */ } throw new Error(j.error === 'clave' ? 'No tienes acceso.' : j.error || 'Mighty no contestó (' + r.status + ').'); }
     const lector = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -637,6 +639,10 @@
   // 🎵 la música vive en musica.js (un solo reproductor para toda la app)
   window.mgIrMusica = () => { if (!raiz.classList.contains('on')) return false; pestaña('musica'); return true; };
   window.mgAviso = (t) => aviso(t);
+  // 🪶 Bajo · ⚖️ Normal · 🎯 Concentrado (igual que Fast y Pragmus)
+  { const NV = { normal: ['⚖️', 'Normal'], concentrado: ['🎯', 'Concentr.'], bajo: ['🪶', 'Bajo'] }, ORD = ['normal', 'concentrado', 'bajo'], b = $('#mgNivel');
+    const pinta = () => { b.innerHTML = NV[nivelM][0] + '<small>' + NV[nivelM][1] + '</small>'; b.classList.toggle('con', nivelM === 'concentrado'); b.title = 'Nivel: toca para cambiar (Normal → Concentrado → Bajo)'; };
+    if (b) { pinta(); b.onclick = () => { nivelM = ORD[(ORD.indexOf(nivelM) + 1) % 3]; try { localStorage.setItem('mg-nivel', nivelM); } catch { /* nada */ } pinta(); aviso('Nivel: ' + { normal: '⚖️ Normal', concentrado: '🎯 Concentrado (piensa más a fondo)', bajo: '🪶 Bajo (más rápido)' }[nivelM]); }; } }
   // ======================= 🔔 avisos: te avisa al celular cuando Mighty termina (aunque cierres la app) =======================
   const pintarAvisos = () => { const p = 'Notification' in window ? Notification.permission : 'denied', b = $('#mgAvisos'); b.textContent = p === 'granted' ? '🔔' : '🔕'; b.classList.toggle('on', p === 'granted'); b.title = p === 'granted' ? 'Avisos activados' : 'Activar avisos'; };
   $('#mgAvisos').onclick = async () => {
