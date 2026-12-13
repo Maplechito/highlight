@@ -298,7 +298,11 @@
     let mio = null, emo = 'feliz', hablaHasta = 0, mano = { d: null, i: null }, llevando = null;   // manos de Peach: {x,y,z} en el mundo o null (descansan)
     (async () => { try { mio = await window.peachGif?.(); } catch { /* sin gif */ } })();
     const NIVEL = api.nivel ?? 1; let enfado = 0, tema = null, ultimoHablo = performance.now(), turnoCharla = 0;
-    const dice = (t, e = 'feliz', voz, fuerte) => { if (!fuerte && enfado > performance.now()) return; ultimoHablo = performance.now(); api.peach(t, e, true, voz); emo = { bien: 'feliz', mal: 'triste', piensa: 'curioso', gana: 'emocionado', susto: 'asustado' }[e] || e; hablaHasta = performance.now() + Math.min(3500, 300 + t.length * 45); };
+    // Peach termina cada frase antes de decir la siguiente (la que llega mientras habla espera su turno)
+    let cola = null; const vozHasta = () => window.peachVozHasta?.() || 0;
+    const dice = (t, e = 'feliz', voz, fuerte) => { if (!fuerte && enfado > performance.now()) return; ultimoHablo = performance.now(); if (!fuerte && performance.now() < vozHasta()) { cola = [t, e, voz]; return; } cola = null; habla(t, e, voz); };
+    const turnoCola = setInterval(() => { if (!vivo) return clearInterval(turnoCola); if (cola && performance.now() >= vozHasta()) { const c = cola; cola = null; habla(...c); } }, 150);
+    const habla = (t, e = 'feliz', voz) => { ultimoHablo = performance.now(); api.peach(t, e, true, voz); emo = { bien: 'feliz', mal: 'triste', piensa: 'curioso', gana: 'emocionado', susto: 'asustado' }[e] || e; hablaHasta = performance.now() + Math.min(3500, 300 + t.length * 45); };
 
     // ---------- cámara ----------
     let C, Fw, Rr, Up, F, cx, cy;
@@ -345,7 +349,7 @@
     function pintaPeach(tt) {
       peachCaja = null; if (!mio?.p) { const q = pr(0, 1.4, -6.2); g.font = `${q.k * 2.6}px serif`; g.textAlign = 'center'; g.fillText('🐵', q.x, q.y + q.k); return; }
       const fr = mio.p.frente, base = mio.p.sin?.id || fr.c; capaP.width = base.width; capaP.height = base.height; const d = capaP.getContext('2d'); d.clearRect(0, 0, capaP.width, capaP.height); d.drawImage(base, 0, 0);
-      const abre = performance.now() < hablaHasta ? (Math.floor(tt * 9) % 3 === 0 ? 0 : 1 + (Math.floor(tt * 9) % 2)) : 0; try { window.peachCara?.(d, fr, emo, 0, 0, abre); } catch { /* sin cara */ }
+      const abre = performance.now() < Math.max(hablaHasta, vozHasta()) ? (Math.floor(tt * 9) % 3 === 0 ? 0 : 1 + (Math.floor(tt * 9) % 2)) : 0; try { window.peachCara?.(d, fr, emo, 0, 0, abre); } catch { /* sin cara */ }
       const pie = pr(0, -1.7, -5.9), cab = pr(0, 3.3 + Math.sin(tt * 2) * 0.04, -5.9), h = pie.y - cab.y, w = (h * capaP.width) / capaP.height;
       peachCaja = { x: pie.x - w / 2, y: cab.y, w, h }; g.imageSmoothingEnabled = false; g.drawImage(capaP, peachCaja.x, peachCaja.y, w, h); g.imageSmoothingEnabled = true;
     }
@@ -400,16 +404,16 @@
       const l = xz(m.fr)[0] + xz(m.to)[0] >= 0 ? 1 : -1, [fx, fz] = xz(m.fr), [tx, tz] = xz(m.to);
       if (m.cap) { // primero quita la pieza que se va a comer y la pone a un lado
         const ci = m.ep ? m.to + 8 : m.to, [kx, kz] = xz(ci), pila = [4.75 + (comidasYo.length % 2) * 0.45, 0, 3.6 - Math.floor(comidasYo.length / 2) * 0.55];
-        await manoA(l, reposo(l), [kx, 0.6, kz], 520); const b = s.b.slice(); b[ci] = ''; const capP = s.b[ci]; s = { ...s, b }; llevando = { p: capP, x: kx, z: kz, y: 0, de: -1 };
-        await anima(520, (u) => { llevando.x = lerp(kx, pila[0], u); llevando.z = lerp(kz, pila[2], u); llevando.y = Math.sin(u * Math.PI) * 1.1; const p = [llevando.x, llevando.y + 0.6, llevando.z]; if (l > 0) mano.d = p; else mano.i = p; });
+        await manoA(l, reposo(l), [kx, 0.6, kz], 832); const b = s.b.slice(); b[ci] = ''; const capP = s.b[ci]; s = { ...s, b }; llevando = { p: capP, x: kx, z: kz, y: 0, de: -1 };
+        await anima(832, (u) => { llevando.x = lerp(kx, pila[0], u); llevando.z = lerp(kz, pila[2], u); llevando.y = Math.sin(u * Math.PI) * 1.1; const p = [llevando.x, llevando.y + 0.6, llevando.z]; if (l > 0) mano.d = p; else mano.i = p; });
         comidasYo.push(capP); llevando = null; api.tono?.('toc'); api.s('golpecito');
-        await manoA(l, l > 0 ? mano.d : mano.i, [fx, 0.6, fz], 450);
-      } else await manoA(l, reposo(l), [fx, 0.6, fz], 560);
+        await manoA(l, l > 0 ? mano.d : mano.i, [fx, 0.6, fz], 720);
+      } else await manoA(l, reposo(l), [fx, 0.6, fz], 896);
       llevando = { p: s.b[m.fr], x: fx, z: fz, y: 0, de: m.fr }; api.s('whoosh', { vol: 0.4 });
-      await anima(650, (u) => { llevando.x = lerp(fx, tx, u); llevando.z = lerp(fz, tz, u); llevando.y = Math.sin(u * Math.PI) * 0.9; const p = [llevando.x, llevando.y + 0.6, llevando.z]; if (l > 0) mano.d = p; else mano.i = p; });
-      if (m.enroque) { const [rf, rt] = m.enroque === 'corto' ? [7, 5] : [0, 3], [rx, rz] = xz(rf), [qx, qz] = xz(rt); llevando = { p: s.b[rf], x: rx, z: rz, y: 0, de: rf }; await anima(450, (u) => { llevando.x = lerp(rx, qx, u); llevando.y = Math.sin(u * Math.PI) * 0.6; const p = [llevando.x, llevando.y + 0.6, rz]; if (l > 0) mano.d = p; else mano.i = p; }); }
+      await anima(1040, (u) => { llevando.x = lerp(fx, tx, u); llevando.z = lerp(fz, tz, u); llevando.y = Math.sin(u * Math.PI) * 0.9; const p = [llevando.x, llevando.y + 0.6, llevando.z]; if (l > 0) mano.d = p; else mano.i = p; });
+      if (m.enroque) { const [rf, rt] = m.enroque === 'corto' ? [7, 5] : [0, 3], [rx, rz] = xz(rf), [qx, qz] = xz(rt); llevando = { p: s.b[rf], x: rx, z: rz, y: 0, de: rf }; await anima(720, (u) => { llevando.x = lerp(rx, qx, u); llevando.y = Math.sin(u * Math.PI) * 0.6; const p = [llevando.x, llevando.y + 0.6, rz]; if (l > 0) mano.d = p; else mano.i = p; }); }
       llevando = null; api.tono?.('toc'); api.s('golpecito');
-      const desde = l > 0 ? mano.d : mano.i; await manoA(l, desde, reposo(l), 420); if (l > 0) mano.d = null; else mano.i = null;
+      const desde = l > 0 ? mano.d : mano.i; await manoA(l, desde, reposo(l), 672); if (l > 0) mano.d = null; else mano.i = null;
     }
     async function miAnim(m) {
       const [fx, fz] = xz(m.fr), [tx, tz] = xz(m.to); llevando = { p: s.b[m.fr], x: fx, z: fz, y: 0, de: m.fr };
@@ -442,7 +446,9 @@
       return true;
     }
     async function turnoPeach() {
-      ocupado = true; emo = 'curioso'; await espera(500 + Math.random() * 700);
+      ocupado = true; emo = 'curioso';
+      for (let i = 0; i < 40 && vivo && (cola || performance.now() < vozHasta()); i++) await espera(200);   // deja que termine de hablar
+      await espera(1000 + Math.random() * 1200 + NIVEL * 300);   // se queda pensando un ratito
       const antes = eval_(s), m = piensaPeach(s, NIVEL); if (!m || !vivo) { ocupado = false; return; }
       await peachMueve(m); if (!vivo) return;
       s = mueve(s, m); jugadas.push(uci(m)); ultima = m; ocupado = false;
@@ -527,8 +533,21 @@
     cont.querySelectorAll('button[data-c]').forEach((b) => { b.onclick = () => { if (enfado > performance.now()) { api.tono?.('bop'); return; } const c = b.dataset.c; if (c === 'pregunta') return pregunta(); dice(B[c](), 'piensa'); }; });
     const forma = cont.querySelector('.ajHabla'), caja = forma.querySelector('input'), mic = forma.querySelector('.ajMic');
     forma.onsubmit = (e) => { e.preventDefault(); const v = caja.value.trim(); caja.value = ''; if (v) charla(v); };
-    mic.onclick = () => { document.getElementById('mic')?.click(); setTimeout(pintaMic, 200); };
-    const pintaMic = () => mic.classList.toggle('on', !!document.getElementById('mic')?.classList.contains('on'));
+    // 🎤 micrófono propio del ajedrez: tocas, hablas, y lo que dijiste se ve en la cajita y se le manda a Peach
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, habiaOido = window.pausaOido?.();
+    let rec = null, oyendo = false;
+    const aviso = (t) => { caja.placeholder = t; };
+    mic.onclick = () => {
+      if (oyendo) { try { rec?.stop(); } catch { /* nada */ } return; }
+      if (!Rec) return aviso('Este navegador no puede oír. Abre Peach en Chrome.');
+      try { window.callarPeach?.(); } catch { /* nada */ } cola = null;
+      let final = ''; rec = new Rec(); rec.lang = 'es-MX'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec.onresult = (e) => { let t = ''; final = ''; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) final += r[0].transcript; } caja.value = t; };
+      rec.onerror = (e) => { aviso(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '🎤 Permite el micrófono en el candado de la barra' : e.error === 'no-speech' ? 'No te oí… toca 🎤 y habla' : e.error === 'network' ? 'Para oírte necesito internet' : e.error === 'audio-capture' ? 'No encuentro el micrófono' : 'No te pude oír, intenta otra vez'); };
+      rec.onend = () => { oyendo = false; mic.classList.remove('on'); if (caja.placeholder.startsWith('🎙')) aviso('Platica con Peach…'); const t = (final || caja.value).trim(); caja.value = ''; if (t && vivo) charla(t); };
+      try { rec.start(); oyendo = true; mic.classList.add('on'); caja.value = ''; aviso('🎙️ Te escucho… habla'); ultimoHablo = performance.now(); api.tono?.('bip'); } catch { aviso('No pude prender el micrófono'); }
+    };
+    const pintaMic = () => {};
     window.AJEDREZ.oir = charla;
     // si no platican, Peach saca tema solo (una pregunta, un consejo, un dato de historia…)
     const ciclo = ['pregunta', 'consejo', 'historia', 'plan', 'pregunta', 'apertura'];
@@ -540,7 +559,7 @@
     }, 3000);
     dice(BIENV_AJ[0], 'feliz');
     pinta();
-    return () => { vivo = false; clearInterval(reloj); if (window.AJEDREZ.oir === charla) window.AJEDREZ.oir = null; };
+    return () => { vivo = false; clearInterval(reloj); clearInterval(turnoCola); try { rec?.abort(); } catch { /* nada */ } if (window.AJEDREZ.oir === charla) window.AJEDREZ.oir = null; if (habiaOido) window.sigueOido?.(); };
   }
   const FRASES = [...APERTURAS.map((a) => `¡Esto es ${a[1]}! Dato: ${a[2]}`), ...Object.values(DATOS).flat(), ...Object.values(NOM).flatMap((n) => [`¡Nooo, mi ${n}!`, `Te comiste mi ${n}… no lo vi.`, `Adiós, ${n}. Te voy a extrañar.`, `¡Me como tu ${n}! Ñam.`, `Tu ${n} se ve más rico en mi lado de la mesa.`, `¡Gracias por el ${n}!`, `Ese ${n} no se puede mover ahorita.`, `Muevo mi ${n}.`, `Tu ${n}… interesante.`]), ...['¡Enrocaste!', 'Me enroco.'].map((x) => `${x} El enroque es la única jugada donde se mueven dos piezas a la vez.`)];
   window.AJEDREZ = { FRASES: [...FRASES, ...FRASES_CHARLA], abrir, _motor: { inicial, legales, mueve, enJaque, piensaPeach, casilla } };

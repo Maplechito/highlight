@@ -338,7 +338,7 @@ function nivelBoca() {
   const f = Math.sqrt(s / muestras.length) / 128;
   return f > 0.14 ? 3 : f > 0.07 ? 2 : f > 0.025 ? 1 : 0;
 }
-function callar() { turnoVoz++; try { fuente?.stop(); } catch {} fuente = null; finHabla = 0; window.speechSynthesis?.cancel(); }
+function callar() { turnoVoz++; try { fuente?.stop(); } catch {} fuente = null; finHabla = 0; vozFin = 0; window.speechSynthesis?.cancel(); }
 // voz del celular, a prueba de las mañas de Chrome: se traga la frase si va justo después de callar, se queda en pausa
 // y corta las frases largas. Por eso: espera un momentito, reanuda, y habla en pedacitos.
 const limpiaVoz = t => String(t).replace(/peach/gi, 'Pich').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u20e3]/gu, '').replace(/[*_#~`|·•→←]/g, ' ').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
@@ -349,8 +349,10 @@ function conElCelular(texto, alAcabar) {
   const t = turnoVoz; setTimeout(() => { if (t === turnoVoz) alAcabar?.(); }, Math.max(1200, limpio.length * 70));
 }
 // para los juegos y el ajedrez: que Peach también hable ahí (sin globo en el cuarto)
-window.vozPeach = (texto) => { if (!texto) return; texto = String(texto); callar(); audio(); const f = LISTA[texto]; if (!f) return conElCelular(conNombre(texto)); const turno = turnoVoz;
-  fetch('voz/' + f).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(son => { if (turno !== turnoVoz || ac.state !== 'running') throw 0; const fu = ac.createBufferSource(); fu.buffer = son; fu.connect(LUGAR.voz(ac)); fuente = fu; fu.onended = () => { if (fuente === fu) fuente = null; }; fu.start(); }).catch(() => { if (turno === turnoVoz) conElCelular(conNombre(texto)); }); };
+// hasta cuándo sigue sonando la voz de Peach (para que el ajedrez lo deje terminar sus frases)
+var vozFin = 0; window.peachVozHasta = () => vozFin;
+window.vozPeach = (texto) => { if (!texto) return; texto = String(texto); callar(); audio(); vozFin = performance.now() + 900 + texto.length * 70; const f = LISTA[texto]; if (!f) return conElCelular(conNombre(texto)); const turno = turnoVoz;
+  fetch('voz/' + f).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(son => { if (turno !== turnoVoz || ac.state !== 'running') throw 0; const fu = ac.createBufferSource(); fu.buffer = son; fu.connect(LUGAR.voz(ac)); fuente = fu; fu.onended = () => { if (fuente === fu) { fuente = null; vozFin = performance.now(); } }; vozFin = performance.now() + son.duration * 1000 + 150; fu.start(); }).catch(() => { if (turno === turnoVoz) conElCelular(conNombre(texto)); }); };
 window.callarPeach = () => callar();
 let dichos = [], sordo = 0;
 // ¿lo que oyó el micrófono es su propia voz? (eso la ponía en bucle)
@@ -635,6 +637,9 @@ function escuchar() {
 }
 function dejarDeOir() { escuchando = false; try { oido?.abort(); } catch {} oido = null; pintaOido(); }
 let quiereOir = false;
+// el ajedrez usa su propio micrófono: pausa el del cuarto y luego lo regresa como estaba
+window.pausaOido = () => { const habia = escuchando; if (habia) { escuchando = false; try { oido?.abort(); } catch {} oido = null; pintaOido(); } return habia; };
+window.sigueOido = () => { if (quiereOir && !escuchando) escuchar(); };
 $('mic').onclick = () => { audio(); ultimoTrato = reloj; if (escuchando) { quiereOir = false; dejarDeOir(); } else { quiereOir = true; callar(); escuchar(); } };
 addEventListener('pointerdown', e => {
   audio(); if (!mio || panel.contains(e.target)) return;
