@@ -176,7 +176,7 @@
     }
     pintar(); precargar(); if (!paraTi.length || paraTiDe !== c.id) cargarParaTi(c.id, false);
   }
-  function precargar() { const n = cola[i + 1]; if (n) api('pista', { id: n.id }).catch(() => {}); }   // la siguiente ya queda lista en la PC
+  function precargar() { const n = cola[i + 1]; if (n) api('pista', { id: n.id, precarga: true }).catch(() => {}); }   // precargar no gasta tokens; se cobra al sonar   // la siguiente ya queda lista en la PC
   function reproducir() { if (!actual()) { abrir(); return; } if (video) return cmd('playVideo'); if (!au.src) return poner(i); au.play().catch(() => {}); }
   function pausar() { if (video) return cmd('pauseVideo'); au.pause(); }
   async function siguiente(auto) {
@@ -199,6 +199,7 @@
   // ---------- 🎬 modo video (reproductor oficial de YouTube) ----------
   const cmd = (f, a = []) => { try { frame && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a }), YT); } catch { /* nada */ } };
   function cargarVideo(c, desde) {
+    if (window.HL_TOKENS) window.HL_TOKENS.usar('videos', { id: c.id }).then((r) => { if (r && r.ok === false && video) ponerVideo(false); });   // 🪙 3,000 por video
     const arte = q('.muArte'); arte.innerHTML = ''; arte.style.backgroundImage = '';
     frame = document.createElement('iframe'); frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.title = c.t;
     frame.src = `${YT}/embed/${c.id}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&start=${Math.floor(desde || 0)}&origin=${encodeURIComponent(location.origin)}`;

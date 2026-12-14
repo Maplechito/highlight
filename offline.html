@@ -408,7 +408,18 @@ $('f').onsubmit = e => {
   if (ocupada) return detener();
   const t = $('t').value.trim() || (foto ? 'Explica o resuelve lo que se ve en la foto.' : ''); if (!t || !ia) return;
   const f = foto; sinFoto(); $('t').value = ''; $('t').style.height = ''; estadoEnviar(); responder(t, f);
+  poner('hl-offline-pend', String((+leer('hl-offline-pend') || 0) + 1)); mandarTokens();   // 🪙 200 tokens por mensaje (se anotan cuando hay internet)
 };
+// 🪙 el modo sin internet cuesta 200 tokens por mensaje; como aquí no hay servidor, se cuentan y se mandan al volver el internet
+async function mandarTokens() {
+  const n = +leer('hl-offline-pend') || 0, k = leer('hk'); if (!n || !k || !navigator.onLine) return;
+  try {
+    const { url } = await (await fetch('enlace.json?' + Date.now(), { cache: 'no-store' })).json();
+    const r = await fetch(url.replace(/\/?$/, '/') + 'api/tokens/offline', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ k, mensajes: n }) });
+    if (r.ok || r.status === 402) poner('hl-offline-pend', String(Math.max(0, (+leer('hl-offline-pend') || 0) - n)));
+  } catch { /* sigue sin internet: se manda después */ }
+}
+addEventListener('online', mandarTokens); setTimeout(mandarTokens, 4000);
 $('t').addEventListener('input', () => { const t = $('t'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 150) + 'px'; estadoEnviar(); });
 $('llamar').onclick = () => {
   if (ocupada || !ia) return; ocupada = true; sfx('conecta'); vibrar([10, 30, 16]);
