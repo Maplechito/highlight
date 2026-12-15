@@ -330,7 +330,7 @@
       <button class="mgTab" data-p="musica" aria-pressed="false">🎵 Música</button>
       <button class="mgTab" data-p="arana" aria-pressed="false">🕷️ Araña</button>
       <button class="mgTab mant" data-m="Imágenes">🎨 Imágenes</button><button class="mgTab mant" data-m="Video">🎬 Video</button>
-      <button class="mgTab mant" data-m="Agente">🤖 Agente</button>
+      <button class="mgTab" data-plum="1" aria-pressed="false">🕶️ Agente</button>
       <button class="mgTab mant" data-m="Visión 3D">🪐 3D</button>
     </div>
     <section class="mgPanel on" data-p="chat">
@@ -1463,6 +1463,7 @@
   }
   raiz.querySelector('.mgTabs').onclick = (e) => {
     const b = e.target.closest('.mgTab'); if (!b) return;
+    if (b.dataset.plum) { sfx('modo'); return window.PLUM_UI ? window.PLUM_UI.abrir() : aviso('🕶️ Plum solo trabaja desde tu enlace de Highlight.'); }
     if (b.dataset.m) { sfx('denegado'); vibrar([30, 40, 30]); return aviso(`🔧 ${b.dataset.m}: en mantenimiento. Mighty lo está forjando.`); }
     sfx('modo'); pestaña(b.dataset.p);
   };
